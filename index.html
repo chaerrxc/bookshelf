@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>우리들의 북로그 (BOOKLOG)</title>
+  <meta name="description" content="함께 읽고 기록하는 디지털 독서 노트, 우리들의 북로그 (BOOKLOG)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="우리들의 북로그 (BOOKLOG)" />
+  <meta property="og:title" content="우리들의 북로그 (BOOKLOG)" />
+  <meta property="og:description" content="함께 읽고 기록하는 디지털 독서 노트, 우리들의 북로그 (BOOKLOG)" />
+  <meta property="og:url" content="https://chaerrxc.github.io/bookshelf/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="우리들의 북로그 (BOOKLOG)" />
+  <meta name="twitter:description" content="함께 읽고 기록하는 디지털 독서 노트, 우리들의 북로그 (BOOKLOG)" />
+  <meta name="apple-mobile-web-app-title" content="우리들의 북로그" />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     :root {
@@ -455,6 +465,55 @@
     .filter-pill:hover { background: #ece9e3; }
     .filter-pill.active { background: var(--ink); color: #fff; }
     .filter-pill sup { font-size: .66em; font-weight: 700; margin-left: 3px; position: relative; top: -3px; opacity: .72; }
+    /* ---------- v5.6 교사 전용 학년·학급·기간 필터 ---------- */
+    .teacher-filter-card {
+      background: var(--card); border: 1px solid var(--line-strong); border-radius: 18px;
+      padding: 14px 16px 15px; margin: 2px 0 18px;
+    }
+    .tf-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 12px; }
+    .tf-title { font-size: .86rem; font-weight: 800; color: var(--ink); letter-spacing: -.02em; white-space: nowrap; }
+    .tf-count { margin-left: auto; font-size: .8rem; color: #52525b; font-weight: 600; white-space: nowrap; }
+    .tf-count b { font-weight: 800; color: var(--ink); }
+    .tf-reset {
+      flex: 0 0 auto; border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft);
+      border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: .76rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; line-height: 1.2;
+    }
+    .tf-reset:hover { background: #faf8f5; }
+    .tf-reset:disabled { opacity: .42; cursor: default; }
+    .tf-group { display: flex; align-items: flex-start; gap: 10px; padding-top: 10px; border-top: 1px solid #e7e3dd; }
+    .tf-group:first-of-type { padding-top: 0; border-top: none; }
+    .tf-label { flex: 0 0 34px; font-size: .78rem; font-weight: 700; color: var(--muted); padding-top: 8px; white-space: nowrap; }
+    .tf-main { flex: 1; min-width: 0; }
+    .tf-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tf-pill {
+      border: none; border-radius: 999px; background: #fff; color: #52525b;
+      font-family: inherit; font-size: .82rem; font-weight: 600; padding: 8px 13px;
+      cursor: pointer; white-space: nowrap; line-height: 1.25; transition: background .15s ease, color .15s ease;
+    }
+    .tf-pill:hover { background: #ece9e3; }
+    .tf-pill.active { background: var(--ink); color: #fff; }
+    .tf-custom { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 9px; }
+    .tf-date-field {
+      display: inline-flex; align-items: center; gap: 6px; flex: 1 1 150px; min-width: 0;
+      background: #fff; border-radius: 11px; padding: 0 10px;
+    }
+    .tf-date-field:focus-within { box-shadow: 0 0 0 2px #d6d1c8 inset; }
+    .tf-date-label { font-size: .74rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .tf-date {
+      flex: 1; min-width: 0; width: 100%; border: none; background: transparent; padding: 9px 0;
+      font-family: inherit; font-size: .82rem; color: var(--ink); outline: none;
+    }
+    .tf-tilde { color: var(--muted); font-size: .82rem; font-weight: 600; }
+    .tf-hint { flex: 1 0 100%; margin: 0; font-size: .74rem; color: var(--muted); font-weight: 500; line-height: 1.45; }
+    .tf-hint.tf-warn { color: #b45309; font-weight: 600; }
+    @media (max-width: 560px) {
+      .teacher-filter-card { padding: 13px 13px 14px; border-radius: 16px; }
+      .tf-group { flex-direction: column; gap: 7px; }
+      .tf-label { flex: none; padding-top: 0; }
+      .tf-main { width: 100%; }
+      .tf-date-field { flex: 1 1 140px; }
+    }
     .notes-grid { columns: 1; column-gap: 20px; }
     @media (min-width: 768px) { .notes-grid { columns: 2; } }
     @media (min-width: 1100px) { .notes-grid { columns: 3; } }
@@ -1390,6 +1449,12 @@
     data: { items: [], notes: [], comments: [], profiles: {}, teachers: [] },
     view: 'shelf',
     noteFilter: 'all',
+    /* v5.6 교사 전용 학년·학급·기간(학기/날짜) 필터 — 승인 선생님·관리자 모드에서만 사용 */
+    noteGradeFilter: 'all',
+    noteClassFilter: 'all',
+    noteTermFilter: 'all',
+    noteDateFrom: '',
+    noteDateTo: '',
     currentUser: null,
     adminPin: '',
     loginRole: 'student',
@@ -2313,20 +2378,204 @@
     h += '</article>';
     return h;
   }
+  /* ---------- v5.6 교사 전용 학년·학급·기간(학기/날짜) 필터 ---------- */
+  var NOTE_TEACHER_DEFAULT = { grade: 'all', cls: 'all', term: 'all', from: '', to: '' };
+  /** 승인된 선생님(명부 등록·isTeacherVerified) 또는 관리자 모드 ON일 때만 true — teacherUnlockedFor 와 동일 판별 */
+  function teacherFilterVisible() {
+    var u = state.currentUser;
+    var prof = u ? (decoProfileFor(u.id, u.label) || {}) : {};
+    return teacherUnlockedFor(u, prof);
+  }
+  function normGradeClassNum(v) {
+    var n = parseInt(String(v === null || v === undefined ? '' : v).replace(/[^\d]/g, ''), 10);
+    return (n > 0) ? String(n) : '';
+  }
+  function noteTeacherFilterState() {
+    var t = {
+      grade: state.noteGradeFilter || 'all',
+      cls: state.noteClassFilter || 'all',
+      term: state.noteTermFilter || 'all',
+      from: state.noteDateFrom || '',
+      to: state.noteDateTo || ''
+    };
+    if (['all', '1', '2', '3'].indexOf(t.grade) < 0) t.grade = 'all';
+    if (t.cls !== 'all' && !/^\d{1,2}$/.test(String(t.cls))) t.cls = 'all';
+    t.cls = (t.cls === 'all') ? 'all' : normGradeClassNum(t.cls);
+    if (['all', 'term1', 'term2', 'custom'].indexOf(t.term) < 0) t.term = 'all';
+    if (t.term !== 'custom') { t.from = ''; t.to = ''; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(t.from)) t.from = '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(t.to)) t.to = '';
+    return t;
+  }
+  function teacherNoteFilterActive(t) {
+    if (!t) return false;
+    return !!(t.grade !== 'all' || t.cls !== 'all' || t.term === 'term1' || t.term === 'term2' || (t.term === 'custom' && (t.from || t.to)));
+  }
+  function resetTeacherNoteFilter() {
+    state.noteGradeFilter = 'all';
+    state.noteClassFilter = 'all';
+    state.noteTermFilter = 'all';
+    state.noteDateFrom = '';
+    state.noteDateTo = '';
+    render();
+  }
+  /** 독서노트 작성자의 학년·학급 — profile.grade/cls 우선, 없으면 profile.userKey → items.studentId → currentUser 순으로 파싱 */
+  function noteGradeClass(n) {
+    var label = String(n.authorNickname || '').trim();
+    var g = '', c = '';
+    var profiles = (state.data && state.data.profiles) || {};
+    if (label) {
+      var p = null, pk = '';
+      for (var k in profiles) {
+        if (Object.prototype.hasOwnProperty.call(profiles, k) && profiles[k] && String(profiles[k].nickname || '').trim() === label) {
+          p = profiles[k]; pk = k; break;
+        }
+      }
+      if (p) {
+        g = normGradeClassNum(p.grade);
+        c = normGradeClassNum(p.cls !== undefined && p.cls !== '' ? p.cls : p.classNum);
+        if (!g || !c) {
+          var pn = parseStudentKey(p.userKey || pk);
+          if (!g) g = normGradeClassNum(pn.grade);
+          if (!c) c = normGradeClassNum(pn.cls);
+        }
+      }
+    }
+    if ((!g || !c) && label) {
+      var items = (state.data && state.data.items) || [];
+      for (var i = 0; i < items.length; i++) {
+        if (String(items[i].studentLabel || '').trim() !== label) continue;
+        var si = parseStudentKey(items[i].studentId);
+        if (!g) g = normGradeClassNum(si.grade);
+        if (!c) c = normGradeClassNum(si.cls);
+        if (g && c) break;
+      }
+    }
+    if ((!g || !c) && label && state.currentUser && String(state.currentUser.label || '').trim() === label) {
+      var cu = state.currentUser;
+      var cp = parseStudentKey(cu.id);
+      if (!g) g = normGradeClassNum(cu.grade || cp.grade);
+      if (!c) c = normGradeClassNum(cu.cls || cp.cls);
+    }
+    return { grade: g, cls: c };
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  /** createdAt을 한국 시간(Asia/Seoul) 기준 날짜(YYYY-MM-DD)로 변환 */
+  function kstDateParts(v) {
+    if (!v) return null;
+    var d = new Date(v);
+    if (isNaN(d.getTime())) {
+      var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(v).trim());
+      if (!m) return null;
+      var mm = parseInt(m[2], 10), dd = parseInt(m[3], 10);
+      return { date: m[1] + '-' + pad2(mm) + '-' + pad2(dd), year: parseInt(m[1], 10), month: mm, day: dd };
+    }
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    var y = k.getUTCFullYear(), mo = k.getUTCMonth() + 1, da = k.getUTCDate();
+    return { date: y + '-' + pad2(mo) + '-' + pad2(da), year: y, month: mo, day: da };
+  }
+  /** 학기 판별 — 3~7월 = 1학기, 8~12월 및 1~2월 = 2학기 */
+  function noteTermOf(n) {
+    var p = kstDateParts(n.createdAt);
+    if (!p) return '';
+    return (p.month >= 3 && p.month <= 7) ? 'term1' : 'term2';
+  }
+  /** 학급 필 버튼 목록 — 기본 1~5반, 데이터에 6반 이상이 있으면 동적으로 추가 */
+  function teacherClassOptions() {
+    var set = {}, max = 0, i;
+    var add = function (v) {
+      var n = parseInt(normGradeClassNum(v), 10);
+      if (n >= 1 && n <= 15) { set[n] = true; if (n > max) max = n; }
+    };
+    var profiles = (state.data && state.data.profiles) || {};
+    Object.keys(profiles).forEach(function (k) {
+      var p = profiles[k] || {};
+      add(p.cls !== undefined && p.cls !== '' ? p.cls : p.classNum);
+      add(parseStudentKey(p.userKey || k).cls);
+    });
+    ((state.data && state.data.items) || []).forEach(function (it) {
+      add(parseStudentKey(it.studentId).cls);
+    });
+    var out = [];
+    for (i = 1; i <= 5; i++) out.push(String(i));
+    for (i = 6; i <= max; i++) if (set[i]) out.push(String(i));
+    return out;
+  }
+  function teacherNoteMatches(n, t) {
+    if (t.grade !== 'all' || t.cls !== 'all') {
+      var gc = noteGradeClass(n);
+      if (t.grade !== 'all' && gc.grade !== t.grade) return false;
+      if (t.cls !== 'all' && gc.cls !== t.cls) return false;
+    }
+    if (t.term === 'term1' || t.term === 'term2') {
+      if (noteTermOf(n) !== t.term) return false;
+    } else if (t.term === 'custom' && (t.from || t.to)) {
+      var d = kstDateParts(n.createdAt);
+      if (!d) return false;
+      if (t.from && d.date < t.from) return false;
+      if (t.to && d.date > t.to) return false;
+    }
+    return true;
+  }
+  function teacherFilterCardHtml(shownCount, t) {
+    var active = teacherNoteFilterActive(t);
+    function pill(action, val, label, sel) {
+      return '<button type="button" class="tf-pill' + (sel ? ' active' : '') + '" data-action="' + action + '" data-value="' + esc(val) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + esc(label) + '</button>';
+    }
+    var h = '<div class="teacher-filter-card" role="group" aria-label="교사 전용 학년·학급·기간 필터">' +
+      '<div class="tf-head"><span class="tf-title">👩‍🏫 교사 전용 필터</span>' +
+      '<span class="tf-count">표시 <b>' + shownCount + '</b>건</span>' +
+      '<button type="button" class="tf-reset" data-action="teacher-filter-reset"' + (active ? '' : ' disabled') + '>초기화</button></div>' +
+      '<div class="tf-group"><span class="tf-label">학년</span><div class="tf-main"><div class="tf-pills">' +
+      pill('teacher-filter-grade', 'all', '전체', t.grade === 'all') +
+      pill('teacher-filter-grade', '1', '1학년', t.grade === '1') +
+      pill('teacher-filter-grade', '2', '2학년', t.grade === '2') +
+      pill('teacher-filter-grade', '3', '3학년', t.grade === '3') +
+      '</div></div></div>' +
+      '<div class="tf-group"><span class="tf-label">학급</span><div class="tf-main"><div class="tf-pills">' +
+      pill('teacher-filter-class', 'all', '전체', t.cls === 'all') +
+      teacherClassOptions().map(function (c) { return pill('teacher-filter-class', c, c + '반', t.cls === c); }).join('') +
+      '</div></div></div>' +
+      '<div class="tf-group"><span class="tf-label">기간</span><div class="tf-main"><div class="tf-pills">' +
+      pill('teacher-filter-term', 'all', '전체', t.term === 'all') +
+      pill('teacher-filter-term', 'term1', '1학기 (3~7월)', t.term === 'term1') +
+      pill('teacher-filter-term', 'term2', '2학기 (8~2월)', t.term === 'term2') +
+      pill('teacher-filter-term', 'custom', '직접 선택', t.term === 'custom') +
+      '</div>';
+    if (t.term === 'custom') {
+      var invalidRange = !!(t.from && t.to && t.from > t.to);
+      h += '<div class="tf-custom">' +
+        '<label class="tf-date-field"><span class="tf-date-label">시작일</span>' +
+        '<input class="tf-date" id="tfDateFrom" type="date" data-tf-date="from" value="' + esc(t.from) + '" aria-label="시작일"></label>' +
+        '<span class="tf-tilde">~</span>' +
+        '<label class="tf-date-field"><span class="tf-date-label">종료일</span>' +
+        '<input class="tf-date" id="tfDateTo" type="date" data-tf-date="to" value="' + esc(t.to) + '" aria-label="종료일"></label>' +
+        (invalidRange ? '<p class="tf-hint tf-warn">시작일이 종료일보다 늦어요. 날짜를 바꿔 주세요.</p>' : '<p class="tf-hint">날짜를 비워 두면 그쪽 기간은 제한하지 않아요.</p>') +
+        '</div>';
+    }
+    h += '</div></div></div>';
+    return h;
+  }
+
   function viewNotes() {
     var notes = state.data.notes || [];
     var filter = state.noteFilter || 'all';
     if (['all', 'review', 'summary', 'quotes'].indexOf(filter) < 0) filter = state.noteFilter = 'all';
+
+    /* v5.6 교사 전용 필터 — 승인된 선생님·관리자 모드에서만 표시, 기존 유형 필터와 AND 조합 */
+    var showTeacherFilter = teacherFilterVisible();
+    var tf = showTeacherFilter ? noteTeacherFilterState() : NOTE_TEACHER_DEFAULT;
+    var tfActive = showTeacherFilter && teacherNoteFilterActive(tf);
 
     var cReview = notes.filter(function (n) { return hasRichText(n.reviewHtml); }).length;
     var cSummary = notes.filter(function (n) { return hasRichText(n.summaryHtml); }).length;
     var cQuotes = notes.filter(function (n) { return hasRichText(n.quotesHtml); }).length;
 
     var filtered = notes.filter(function (n) {
-      if (filter === 'all') return true;
-      if (filter === 'review') return hasRichText(n.reviewHtml);
-      if (filter === 'summary') return hasRichText(n.summaryHtml);
-      if (filter === 'quotes') return hasRichText(n.quotesHtml);
+      if (filter === 'review' && !hasRichText(n.reviewHtml)) return false;
+      if (filter === 'summary' && !hasRichText(n.summaryHtml)) return false;
+      if (filter === 'quotes' && !hasRichText(n.quotesHtml)) return false;
+      if (showTeacherFilter && !teacherNoteMatches(n, tf)) return false;
       return true;
     });
 
@@ -2342,11 +2591,19 @@
     var h = '<div class="view-notes">' +
       '<div class="notes-head"><h1>독서노트</h1><span class="notes-total">' + notes.length + '개의 글</span></div>' +
       '<div class="filter-row">' + pills + '</div>';
+    if (showTeacherFilter) h += teacherFilterCardHtml(filtered.length, tf);
     if (!filtered.length) {
-      h += notes.length
-        ? emptyStateHtml('이 분류의 글은 아직 없어요.', '다른 필터를 눌러 보세요.')
-        : emptyStateHtml('아직 독서노트가 없어요.', '책장에서 책을 누르고 ‘이 책으로 글 쓰기’를 눌러 첫 글을 남겨 보세요.',
+      if (notes.length) {
+        if (tfActive) {
+          h += emptyStateHtml('선택한 조건에 맞는 독서노트가 없어요.', '학년·학급·기간 조건을 바꾸거나 초기화를 눌러 전체 독서노트를 다시 볼 수 있어요.',
+            '<button type="button" class="btn-dark" data-action="teacher-filter-reset">초기화</button>');
+        } else {
+          h += emptyStateHtml('이 분류의 글은 아직 없어요.', '다른 필터를 눌러 보세요.');
+        }
+      } else {
+        h += emptyStateHtml('아직 독서노트가 없어요.', '책장에서 책을 누르고 ‘이 책으로 글 쓰기’를 눌러 첫 글을 남겨 보세요.',
           '<button type="button" class="btn-dark" data-action="side-first-note">첫 글 쓰기</button>');
+      }
     } else {
       h += '<div class="notes-grid">' + filtered.map(noteCardHtml).join('') + '</div>';
     }
@@ -5225,6 +5482,14 @@
       case 'export-print': exportPrintView(); break;
       case 'export-csv': exportCsv(); break;
       case 'note-filter': state.noteFilter = el.getAttribute('data-filter') || 'all'; render(); break;
+      case 'teacher-filter-grade': state.noteGradeFilter = el.getAttribute('data-value') || 'all'; render(); break;
+      case 'teacher-filter-class': state.noteClassFilter = el.getAttribute('data-value') || 'all'; render(); break;
+      case 'teacher-filter-term':
+        state.noteTermFilter = el.getAttribute('data-value') || 'all';
+        if (state.noteTermFilter !== 'custom') { state.noteDateFrom = ''; state.noteDateTo = ''; }
+        render();
+        break;
+      case 'teacher-filter-reset': resetTeacherNoteFilter(); break;
       case 'note-edit': openEditor({ noteId: el.getAttribute('data-note-id') }); break;
       case 'note-delete': askDeleteNote(el.getAttribute('data-note-id')); break;
       case 'comment-submit': submitComment(el.getAttribute('data-note-id')); break;
@@ -5345,6 +5610,14 @@
   function onDocChange(e) {
     var t = e.target;
     if (!t) return;
+    var tfDate = t.getAttribute ? t.getAttribute('data-tf-date') : null;
+    if (tfDate) {
+      var tfVal = String(t.value || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(tfVal)) tfVal = '';
+      if (tfDate === 'from') state.noteDateFrom = tfVal; else state.noteDateTo = tfVal;
+      render();
+      return;
+    }
     if (t.id === 'noteBookSelect' && state.editor) {
       state.editor.bookIsbn = t.value;
       saveDraftFromEditor();
