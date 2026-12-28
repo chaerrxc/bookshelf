@@ -40,13 +40,262 @@
 
     /* ---------- avatar ---------- */
     .avatar {
+      position: relative;
       width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
       font-weight: 700; font-size: .95rem; color: #18181b; line-height: 1;
-      user-select: none;
+      user-select: none; background: var(--av-bg, #e7e3dc); box-sizing: border-box;
+      isolation: isolate;
     }
     .avatar.sm { width: 30px; height: 30px; flex: 0 0 30px; font-size: .85rem; }
     .avatar.lg { width: 54px; height: 54px; flex: 0 0 54px; font-size: 1.4rem; }
+    .avatar .av-face { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; line-height: 1; pointer-events: none; }
+    .avatar .av-emoji { font-weight: 400; font-size: 1em; transform: translateY(-.02em); }
+
+    /* v5.0 프로필 꾸미기 링 (파스텔 → 투톤 → 그라데이션 → 메탈릭 → 로얄골드 → 마스터) */
+    .avatar.ring-pastel-mint, .deco-ring-swatch.ring-pastel-mint { border: 3px solid #9FE8D0; background: var(--av-bg, #F4F2EE) padding-box; }
+    .avatar.ring-pastel-peach, .deco-ring-swatch.ring-pastel-peach { border: 3px solid #FFC4A3; background: var(--av-bg, #F4F2EE) padding-box; }
+    .avatar.ring-pastel-sky, .deco-ring-swatch.ring-pastel-sky { border: 3px solid #A5D8FF; background: var(--av-bg, #F4F2EE) padding-box; }
+    .avatar.ring-pastel-lavender, .deco-ring-swatch.ring-pastel-lavender { border: 3px solid #D5C6FF; background: var(--av-bg, #F4F2EE) padding-box; }
+    .avatar.ring-pastel-butter, .deco-ring-swatch.ring-pastel-butter { border: 3px solid #FFE7A3; background: var(--av-bg, #F4F2EE) padding-box; }
+    .avatar.ring-pastel-rose, .deco-ring-swatch.ring-pastel-rose { border: 3px solid #FFC2D1; background: var(--av-bg, #F4F2EE) padding-box; }
+
+    .avatar.ring-twotone-sunset, .deco-ring-swatch.ring-twotone-sunset {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(135deg, #FFB37B 0 50%, #FF8FA3 50% 100%) border-box;
+    }
+    .avatar.ring-twotone-berry, .deco-ring-swatch.ring-twotone-berry {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(135deg, #E879F9 0 50%, #A78BFA 50% 100%) border-box;
+    }
+    .avatar.ring-twotone-aurora, .deco-ring-swatch.ring-twotone-aurora {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(135deg, #6EE7B7 0 33%, #93C5FD 33% 66%, #C4B5FD 66% 100%) border-box;
+    }
+    .avatar.ring-twotone-forest, .deco-ring-swatch.ring-twotone-forest {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(135deg, #7EE0A8 0 50%, #3B9B6E 50% 100%) border-box;
+    }
+
+    .avatar.ring-grad-prism, .deco-ring-swatch.ring-grad-prism {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(135deg, #FDA4AF, #FDE68A, #86EFAC, #93C5FD, #C4B5FD) border-box;
+    }
+    .avatar.ring-grad-rosegold, .deco-ring-swatch.ring-grad-rosegold {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(135deg, #F7C6C7, #E8A598, #F9E0C0, #D98C8C) border-box;
+    }
+    .avatar.ring-grad-ocean, .deco-ring-swatch.ring-grad-ocean {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(135deg, #67E8F9, #3B82F6, #A5B4FC, #0EA5E9) border-box;
+    }
+
+    .avatar.ring-metal-silver, .deco-ring-swatch.ring-metal-silver {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(135deg, #E5E7EB 0%, #9CA3AF 24%, #F9FAFB 48%, #9CA3AF 72%, #D1D5DB 100%) border-box;
+    }
+    .avatar.ring-metal-champagne, .deco-ring-swatch.ring-metal-champagne {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(135deg, #F7E7CE 0%, #D4AF6A 25%, #FFF6E0 50%, #C9A24B 75%, #F1D9A8 100%) border-box;
+    }
+
+    .avatar.ring-royal-gold, .deco-ring-swatch.ring-royal-gold {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(135deg, #8B6914, #F6D365, #FFF3B0, #E0A800, #B8860B) border-box;
+      box-shadow: 0 2px 9px rgba(212, 175, 55, .34);
+    }
+
+    .avatar.ring-master-holo, .deco-ring-swatch.ring-master-holo {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(120deg, #FBCFE8, #C7D2FE, #A5F3FC, #FDE68A, #BBF7D0, #C4B5FD, #FBCFE8) border-box;
+      background-size: 100% 100%, 320% 320%;
+      animation: ringShift 4.5s ease-in-out infinite alternate;
+      box-shadow: 0 2px 11px rgba(167, 139, 250, .34);
+    }
+    .avatar.ring-master-starlight, .deco-ring-swatch.ring-master-starlight {
+      border: 3px solid transparent;
+      background: linear-gradient(var(--av-bg, #F4F2EE), var(--av-bg, #F4F2EE)) padding-box, linear-gradient(120deg, #4C1D95, #8B5CF6, #FDE68A, #60A5FA, #F5D0FE, #4C1D95) border-box;
+      background-size: 100% 100%, 320% 320%;
+      animation: ringShift 5.2s ease-in-out infinite alternate;
+      box-shadow: 0 2px 11px rgba(99, 102, 241, .38);
+    }
+    @keyframes ringShift {
+      0% { background-position: 0% 50%, 0% 50%; }
+      100% { background-position: 0% 50%, 100% 50%; }
+    }
+
+    /* 선생님 추천 하트 부스트 — 은은한 반짝이 링 + ✦ */
+    .avatar.has-boost::before {
+      content: ""; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none; z-index: 1;
+      background: conic-gradient(from 0deg, rgba(253,224,71,0), #FDE68A 12%, #FBCFE8 30%, #93C5FD 50%, #FDE68A 68%, #F9A8D4 85%, rgba(253,224,71,0) 100%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.2px), #000 calc(100% - 1.8px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 2.2px), #000 calc(100% - 1.8px));
+      animation: boostSpin 4.8s linear infinite; opacity: .95;
+    }
+    .avatar.has-boost::after {
+      content: ""; position: absolute; inset: -7px; border-radius: 50%; pointer-events: none; z-index: 0;
+      box-shadow: 0 0 12px 2px rgba(253, 224, 71, .28);
+      animation: boostGlow 2.8s ease-in-out infinite;
+    }
+    @keyframes boostSpin { to { transform: rotate(360deg); } }
+    @keyframes boostGlow { 0%, 100% { opacity: .32; } 50% { opacity: .85; } }
+    .avatar .av-spark {
+      position: absolute; z-index: 4; color: #F5B301; font-size: .72rem; line-height: 1; pointer-events: none;
+      text-shadow: 0 0 5px rgba(253, 224, 71, .9); animation: sparkle 2.4s ease-in-out infinite;
+    }
+    .avatar .av-spark.s1 { top: -7px; left: -5px; }
+    .avatar .av-spark.s2 { bottom: -4px; right: -5px; font-size: .6rem; animation-delay: .8s; color: #F9A8D4; }
+    .avatar .av-spark.s3 { top: 40%; right: -9px; font-size: .54rem; animation-delay: 1.5s; color: #93C5FD; }
+    .avatar .av-spark.s4 { bottom: 16%; left: -9px; font-size: .52rem; animation-delay: .35s; }
+    @keyframes sparkle {
+      0%, 100% { opacity: .2; transform: scale(.65) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.18) rotate(24deg); }
+    }
+
+    /* 독서노트 TOP 3 메달 배지 */
+    .avatar .avatar-medal {
+      position: absolute; top: -7px; right: -7px; width: 19px; height: 19px; border-radius: 50%;
+      background: #fff; border: 1px solid #FDE68A; display: inline-flex; align-items: center; justify-content: center;
+      font-size: .74rem; line-height: 1; font-weight: 400; z-index: 5; pointer-events: none;
+      box-shadow: 0 2px 6px rgba(24, 24, 27, .16), 0 0 0 2px rgba(255, 255, 255, .92);
+    }
+    .avatar .avatar-medal.medal-1 { border-color: #F5D36B; }
+    .avatar .avatar-medal.medal-2 { border-color: #CBD5E1; }
+    .avatar .avatar-medal.medal-3 { border-color: #FDBA74; }
+    .detail-note-author .avatar .avatar-medal, .side-note-top .avatar .avatar-medal {
+      width: 14px; height: 14px; font-size: .55rem; top: -4px; right: -4px;
+    }
+
+    /* ---------- v5.0 독서노트 선생님 추천 하트 ---------- */
+    .note-heart-row { display: flex; justify-content: flex-end; align-items: center; margin-top: 12px; }
+    .heart-btn {
+      display: inline-flex; align-items: center; gap: 5px; border: none; background: transparent;
+      padding: 5px 8px; border-radius: 999px; cursor: pointer; font-family: inherit; color: #8a8a93;
+      transition: background .15s ease, color .15s ease;
+    }
+    .heart-btn:hover { background: #fff; color: #F43F5E; }
+    .heart-btn .heart-glyph {
+      font-size: 1.3rem; line-height: 1; color: #b6b3ad; display: inline-block; position: relative; top: 1px;
+      transition: color .15s ease;
+    }
+    .heart-btn:hover .heart-glyph { color: #FB7185; }
+    .heart-btn.liked .heart-glyph { color: #F43F5E; }
+    .heart-btn .heart-text { font-size: .78rem; font-weight: 700; letter-spacing: -.01em; color: #8a8a93; }
+    .heart-btn.liked .heart-text { color: #E11D48; font-weight: 800; }
+    .heart-glyph.heart-pop { animation: heartPop .55s cubic-bezier(.2, .9, .3, 1.25); }
+    @keyframes heartPop {
+      0% { transform: scale(.55); }
+      45% { transform: scale(1.45); }
+      100% { transform: scale(1); }
+    }
+    .teacher-loved-chip {
+      display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #FFF1F5, #FFE4EC);
+      color: #E11D48; border: 1px solid #FECDD3; border-radius: 999px; padding: 5px 11px;
+      font-size: .78rem; font-weight: 800; letter-spacing: -.01em; box-shadow: 0 2px 8px rgba(244, 63, 94, .08);
+    }
+
+    /* ---------- v5.0 프로필 꾸미기 ---------- */
+    .profile-rank-chip {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; background: #FFFBEB; color: #92400E;
+      border: 1px solid #FDE68A; border-radius: 999px; padding: 3px 9px; font-size: .74rem; font-weight: 800;
+    }
+    .deco-section { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 22px; }
+    .deco-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .deco-top h2 { font-size: 1.08rem; font-weight: 800; letter-spacing: -.03em; margin: 0 0 4px; }
+    .deco-sub { font-size: .82rem; color: #71717a; margin: 0; line-height: 1.5; word-break: keep-all; }
+    .deco-teacher-badge {
+      display: inline-flex; align-items: center; gap: 5px; background: linear-gradient(135deg, #EEF2FF, #E0F2FE);
+      color: #4338CA; border: 1px solid #C7D2FE; border-radius: 999px; padding: 6px 11px;
+      font-size: .76rem; font-weight: 800; white-space: nowrap;
+    }
+    .deco-card {
+      display: flex; align-items: center; gap: 18px; background: linear-gradient(135deg, #FAF8F4, #F4F2EE);
+      border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-bottom: 14px;
+    }
+    .deco-preview-wrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 88px; }
+    .deco-preview { display: inline-flex; align-items: center; justify-content: center; width: 78px; height: 78px; }
+    .deco-preview .avatar { width: 66px !important; height: 66px !important; flex: 0 0 66px !important; font-size: 1.7rem !important; }
+    .deco-preview-name { font-size: .82rem; font-weight: 800; color: var(--ink); max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .deco-stats { flex: 1; min-width: 0; }
+    .deco-stat-row { display: flex; align-items: baseline; gap: 6px; font-size: .86rem; color: #52525b; }
+    .deco-stat-row b { color: var(--ink); font-size: 1rem; }
+    .deco-next { margin-top: 8px; font-size: .84rem; font-weight: 700; color: var(--ink); }
+    .deco-next span { color: #8a8a93; font-weight: 600; }
+    .deco-progress { height: 9px; border-radius: 999px; background: #E7E3DC; margin-top: 8px; overflow: hidden; }
+    .deco-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #A7E8D2, #FBD38D, #F9A8D4); transition: width .35s ease; }
+    .deco-progress.master .deco-progress-fill { background: linear-gradient(90deg, #FDE68A, #C4B5FD, #93C5FD, #FBCFE8); }
+    .deco-markers { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+    .deco-marker { font-size: .68rem; font-weight: 700; color: #a1a1aa; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 2px 7px; }
+    .deco-marker.done { color: #15803d; border-color: #BBF7D0; background: #F0FDF4; }
+    .deco-marker.next { color: #4338ca; border-color: #C7D2FE; background: #EEF2FF; }
+    .deco-likes { margin-top: 9px; font-size: .82rem; color: #52525b; font-weight: 600; }
+    .deco-likes b { color: #E11D48; }
+    .deco-groups { display: flex; flex-direction: column; gap: 12px; }
+    .deco-group { background: var(--card); border-radius: 18px; padding: 15px 16px 14px; }
+    .deco-group.is-locked { background: #F7F5F2; }
+    .deco-group.is-unlocked { box-shadow: inset 0 0 0 1px rgba(22, 163, 74, .10); }
+    .deco-group-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .deco-group-title { font-size: .92rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); line-height: 1.45; }
+    .deco-group-title .deco-tier-num {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 34px; padding: 2px 8px; margin-right: 5px;
+      border-radius: 999px; background: #fff; color: var(--ink); font-size: .74rem; font-weight: 800; box-shadow: 0 0 0 1px var(--line);
+    }
+    .deco-group-title .deco-group-tag { font-size: .73rem; color: #8a8a93; font-weight: 600; margin-left: 4px; }
+    .deco-group-state { font-size: .7rem; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+    .deco-group-state.locked { background: #fff; color: #8a8a93; border: 1px solid var(--line); }
+    .deco-group-state.unlocked { background: #DCFCE7; color: #15803D; }
+    .deco-group-state.teacher { background: #E0E7FF; color: #4338CA; }
+    .deco-opt-label { font-size: .7rem; font-weight: 700; color: #8a8a93; margin: 6px 0 6px; letter-spacing: .02em; }
+    .deco-opt-label:first-child { margin-top: 0; }
+    .deco-emoji-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    @media (min-width: 640px) { .deco-emoji-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; } }
+    .deco-emoji-btn {
+      position: relative; aspect-ratio: 1 / 1; border: 1.5px solid transparent; border-radius: 13px; background: #fff;
+      font-family: inherit; font-size: 1.34rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0; transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease, opacity .12s ease;
+    }
+    .deco-emoji-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(24, 24, 27, .10); }
+    .deco-emoji-btn.selected { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(24, 24, 27, .06), 0 3px 9px rgba(24, 24, 27, .12); }
+    .deco-emoji-btn:disabled { cursor: default; opacity: .42; background: #F1EFEB; }
+    .deco-emoji-btn .deco-tile-lock { position: absolute; right: 3px; bottom: 3px; font-size: .56rem; line-height: 1; opacity: .95; }
+    .deco-ring-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    @media (min-width: 640px) { .deco-ring-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; } }
+    .deco-ring-btn {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      min-height: 74px; border: 1.5px solid transparent; border-radius: 14px; background: #fff; font-family: inherit;
+      cursor: pointer; padding: 8px 4px 7px; transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease, opacity .12s ease;
+    }
+    .deco-ring-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(24, 24, 27, .10); }
+    .deco-ring-btn.selected { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(24, 24, 27, .06), 0 3px 9px rgba(24, 24, 27, .12); }
+    .deco-ring-btn:disabled { cursor: default; opacity: .45; background: #F1EFEB; }
+    .deco-ring-btn .deco-tile-lock { position: absolute; right: 5px; top: 5px; font-size: .58rem; line-height: 1; }
+    .deco-ring-swatch { --av-bg: #FFFFFF; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; display: inline-block; box-sizing: border-box; }
+    .deco-ring-swatch.ring-none { border: 2px solid #D6D1C8; background: #fff; }
+    .deco-ring-name { font-size: .68rem; font-weight: 700; color: #52525b; line-height: 1.2; text-align: center; word-break: keep-all; }
+    .deco-basic-glyph { font-size: 1.15rem; font-weight: 800; color: #3f3f46; line-height: 1; }
+    .deco-medal-note {
+      margin-top: 8px; display: flex; align-items: center; gap: 5px; background: #fff; border: 1px dashed #F5D36B;
+      border-radius: 12px; padding: 7px 10px; font-size: .74rem; font-weight: 700; color: #92400E; line-height: 1.4; word-break: keep-all;
+    }
+    .deco-save-row { margin-top: 14px; }
+    .deco-save-note { margin-top: 8px; text-align: center; }
+    .deco-lock-hint { margin-top: 8px; font-size: .78rem; color: #6d28d9; background: #F5F3FF; border: 1px solid #DDD6FE; border-radius: 11px; padding: 8px 11px; line-height: 1.45; }
+    .deco-empty { background: var(--card); border-radius: 18px; padding: 20px 16px; text-align: center; font-size: .88rem; color: #52525b; line-height: 1.55; }
+    @media (max-width: 480px) {
+      .deco-card { padding: 14px; gap: 12px; }
+      .deco-preview-wrap { min-width: 74px; }
+      .deco-preview { width: 66px; height: 66px; }
+      .deco-preview .avatar { width: 56px !important; height: 56px !important; flex-basis: 56px !important; font-size: 1.45rem !important; }
+      .deco-group { padding: 13px 12px 12px; }
+      .deco-ring-grid { gap: 6px; }
+      .deco-emoji-grid { gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .avatar.has-boost::before, .avatar.has-boost::after, .avatar .av-spark,
+      .avatar.ring-master-holo, .deco-ring-swatch.ring-master-holo,
+      .avatar.ring-master-starlight, .deco-ring-swatch.ring-master-starlight,
+      .heart-glyph.heart-pop { animation: none; }
+    }
 
     /* ---------- shelf view ---------- */
     .view-shelf { max-width: 720px; margin: 0 auto; padding: 30px 20px 150px; }
@@ -641,6 +890,85 @@
       .editor-save-bar { padding-left: 14px; padding-right: 14px; }
       .nav-btn { padding: 0 17px; }
     }
+    /* ---------- v5.0 teachers · users page · pending ---------- */
+    .profile-pending, .deco-pending-badge {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; background: #F5F3FF; color: #6D28D9;
+      border: 1px solid #DDD6FE; border-radius: 999px; padding: 2px 8px; font-size: .7rem; font-weight: 800; white-space: nowrap;
+    }
+    .deco-locked-head { display: flex; align-items: baseline; gap: 7px; margin: 4px 2px 0; flex-wrap: wrap; }
+    .deco-locked-title { font-size: .88rem; font-weight: 800; color: var(--ink); }
+    .deco-locked-sub { font-size: .74rem; color: #8a8a93; }
+    .deco-emoji-btn .deco-tile-lock { background: rgba(255,255,255,.9); border-radius: 4px; padding: 0 2px; right: 2px; bottom: 2px; }
+    .admin-on-wrap { flex-wrap: wrap; }
+    .admin-users-open { margin-left: auto; padding: 12px 18px; font-size: .9rem; }
+    .admin-banner-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .admin-banner-users {
+      flex: 0 0 auto; border: 1px solid #4F46E5; background: #4F46E5; color: #fff; border-radius: 999px;
+      padding: 6px 12px; font-family: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .admin-banner-users:hover { background: #4338CA; }
+    .teacher-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .teacher-row { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 16px; padding: 12px 13px; }
+    .teacher-row .avatar { width: 32px; height: 32px; flex: 0 0 32px; font-size: .88rem; }
+    .mini-tag { display: inline-flex; padding: 1px 6px; border-radius: 999px; background: #EEF2FF; color: #4338CA; font-size: .64rem; font-weight: 800; margin-left: 4px; vertical-align: middle; }
+    .teacher-add-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .teacher-add-form .warm-input { background: #fff; padding: 13px 15px; font-size: .9rem; }
+    .teacher-add-form .btn-dark { padding: 12px 16px; font-size: .9rem; }
+    @media (min-width: 560px) {
+      .teacher-add-form { flex-direction: row; flex-wrap: wrap; }
+      .teacher-add-form .warm-input { flex: 1 1 170px; }
+      .teacher-add-form .btn-dark { flex: 0 0 auto; }
+    }
+    .view-users { max-width: 980px; margin: 0 auto; padding: 22px 20px 120px; }
+    .users-topbar { margin-bottom: 6px; }
+    .users-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .users-head h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -.05em; margin: 0 0 4px; }
+    .users-summary { font-size: .86rem; color: #71717a; margin: 0; font-weight: 500; }
+    .users-summary b { color: var(--ink); font-weight: 800; }
+    .users-search-row { margin-bottom: 10px; }
+    .users-search { background: var(--card-2); padding: 14px 16px; font-size: .94rem; }
+    .users-filters { margin-bottom: 14px; }
+    .users-add-bar { background: var(--card); border-radius: 18px; padding: 15px 16px; margin-bottom: 14px; }
+    .users-add-title { font-size: .9rem; font-weight: 800; margin-bottom: 9px; }
+    .users-add-form { display: flex; flex-direction: column; gap: 8px; }
+    .users-add-form .warm-input { background: #fff; padding: 12px 14px; font-size: .9rem; }
+    .users-add-form .btn-dark { padding: 12px 16px; font-size: .9rem; }
+    @media (min-width: 700px) {
+      .users-add-form { flex-direction: row; }
+      .users-add-form .warm-input { flex: 1 1 200px; }
+      .users-add-form #teacherNoteInput { flex: 1.3 1 240px; }
+      .users-add-form .btn-dark { flex: 0 0 auto; }
+    }
+    .users-list { display: flex; flex-direction: column; gap: 10px; }
+    .user-row { display: flex; align-items: flex-start; gap: 13px; background: var(--card); border-radius: 20px; padding: 15px 16px; }
+    .user-row > .avatar { margin-top: 2px; }
+    .user-main { flex: 1; min-width: 0; }
+    .user-name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .user-name { font-size: 1rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+    .user-badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 8px; font-size: .68rem; font-weight: 800; line-height: 1.5; white-space: nowrap; }
+    .user-badge.teacher { background: #E0E7FF; color: #4338CA; }
+    .user-badge.student { background: #fff; color: #52525b; border: 1px solid var(--line); }
+    .user-badge.demo { background: #FEF3C7; color: #92400E; }
+    .user-badge.pending { background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
+    .user-stats { font-size: .8rem; color: #71717a; margin-top: 4px; font-weight: 600; }
+    .user-heart { color: #F43F5E; }
+    .user-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .user-btn { border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft); border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .user-btn:hover { background: #faf8f5; }
+    .user-btn.teacher { border-color: #C7D2FE; color: #4338CA; background: #EEF2FF; }
+    .user-btn.teacher:hover { background: #E0E7FF; }
+    .user-btn.danger { border-color: #fecaca; color: var(--danger); }
+    .user-btn.danger:hover { background: #fef2f2; }
+    .users-empty { text-align: center; color: var(--muted); padding: 36px 10px; font-size: .9rem; }
+    .users-danger-zone { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 18px; }
+    .users-danger-zone .admin-tool-title { font-size: .95rem; }
+    @media (max-width: 560px) {
+      .view-users { padding: 14px 14px 110px; }
+      .admin-banner { flex-wrap: wrap; }
+      .admin-banner-text { flex: 1 1 100%; }
+      .admin-banner-actions { margin-left: auto; }
+      .user-actions { gap: 5px; }
+    }
   </style>
   <!-- GitHub Pages 등 google.script.run 이 없는 환경에서 Apps Script JSON API 로 연결하는 어댑터 -->
   <script>
@@ -651,7 +979,8 @@
         'getAppData', 'searchBooksApi', 'addBookToShelf', 'deleteShelfItem', 'updateShelfStatus',
         'saveNote', 'deleteNote', 'addComment', 'deleteComment', 'verifyAdminPin',
         'adminRenameStudent', 'adminDeleteStudent', 'adminBulkDeleteByOwner',
-        'adminClearAllDemo', 'adminClearAllRecords', 'getBookSourceStatus'
+        'adminClearAllDemo', 'adminClearAllRecords', 'getBookSourceStatus',
+        'saveProfileStyle', 'toggleNoteHeart', 'adminAddTeacher', 'adminRemoveTeacher'
       ];
 
       function callApi(action, args) {
@@ -739,6 +1068,28 @@
       '작가와 직접 만난다면 딱 하나 묻고 싶은 질문은 무엇인가요?'
     ] }
   ];
+  var DECO_STEPS = [
+    { threshold: 5, title: '책 3 · 파스텔 2색', emojis: ['📒', '📕', '📖'], rings: ['pastel-mint', 'pastel-sky'] },
+    { threshold: 8, title: '하트 2·과일 1 · 피치', emojis: ['🩷', '💛', '🍏'], rings: ['pastel-peach'] },
+    { threshold: 10, title: '책 2·하트 1·과일 1 · 라벤더·선셋', emojis: ['📗', '📘', '🧡', '🍓'], rings: ['pastel-lavender', 'twotone-sunset'] },
+    { threshold: 12, title: '하트 2·과일 1·간식 1 · 버터', emojis: ['❤️', '💚', '🍌', '🧀'], rings: ['pastel-butter'] },
+    { threshold: 15, title: '책 2·하트 2·과일 2 · 로즈·베리', emojis: ['📔', '📓', '🩵', '💜', '🍎', '🍑'], rings: ['pastel-rose', 'twotone-berry'] },
+    { threshold: 18, title: '과일 2·간식 2 · 오로라', emojis: ['🍊', '🍇', '🥞', '🥐'], rings: ['twotone-aurora'] },
+    { threshold: 20, title: '책 2·하트 1·과일 2·간식 1 · 포레스트·프리즘', emojis: ['📙', '📚', '💙', '🍉', '🍒', '🍰'], rings: ['twotone-forest', 'grad-prism'] },
+    { threshold: 25, title: '과일 3·간식 3 · 로즈골드·실버', emojis: ['🍐', '🍋', '🥭', '🍕', '🍔', '🧃'], rings: ['grad-rosegold', 'metal-silver'] },
+    { threshold: 30, title: '👑 왕관 · 스포츠·하트 · 오션·로얄골드', emojis: ['👑', '⚽️', '🏀', '⚾️', '🖤', '🤍', '🫐', '🥝', '🍡', '🍧', '🍭'], rings: ['grad-ocean', 'royal-gold'] },
+    { threshold: 40, title: '그레이·브라운·과일·간식·스포츠 · 샴페인', emojis: ['🩶', '🤎', '🍋‍🟩', '🍈', '🍍', '🥥', '🍅', '🥑', '🥟', '🍙', '🍥', '🍨', '🍫', '🎂', '🎾', '🏐', '🎱', '🥋', '🥊', '🏅', '🎖️'], rings: ['metal-champagne'] },
+    { threshold: 50, title: '✨ 마스터 스페셜', emojis: ['🚀', '🦄', '💎', '🏆', '✨', '🔥'], rings: ['master-holo', 'master-starlight'] }
+  ];
+  var DECO_RING_NAMES = {
+    'pastel-mint': '민트', 'pastel-peach': '피치', 'pastel-sky': '하늘', 'pastel-lavender': '라벤더', 'pastel-butter': '버터', 'pastel-rose': '로즈',
+    'twotone-sunset': '선셋', 'twotone-berry': '베리', 'twotone-aurora': '오로라', 'twotone-forest': '포레스트',
+    'grad-prism': '프리즘', 'grad-rosegold': '로즈골드', 'grad-ocean': '오션',
+    'metal-silver': '실버', 'metal-champagne': '샴페인',
+    'royal-gold': '로얄 골드',
+    'master-holo': '홀로그램', 'master-starlight': '스타라이트'
+  };
+  var MEDAL_EMOJI = ['🥇', '🥈', '🥉'];
   var USER_KEY = 'school_shelf_user';
   var ADMIN_KEY = 'school_shelf_admin_pin';
   var DRAFT_KEY = 'school_shelf_note_draft';
@@ -747,7 +1098,7 @@
   var state = {
     loaded: false,
     loadError: '',
-    data: { items: [], notes: [], comments: [] },
+    data: { items: [], notes: [], comments: [], profiles: {}, teachers: [] },
     view: 'shelf',
     noteFilter: 'all',
     currentUser: null,
@@ -769,7 +1120,15 @@
     questionTab: 'character',
     renameTarget: null,
     shelfMode: 'spine',
-    shelfTab: 'read'
+    shelfTab: 'read',
+    decoDraft: null,
+    decoDraftKey: '',
+    decoSaving: false,
+    heartBusy: {},
+    heartPopNoteId: null,
+    userAdminFilter: 'all',
+    userAdminQuery: '',
+    _medalCache: null
   };
   var activeMla = { html: '', text: '' };
   var toastTimer = null;
@@ -824,9 +1183,141 @@
     if (hasRichText(n.quotesHtml)) return plainOfHtml(n.quotesHtml);
     return '';
   }
-  function avatarHtml(label, color, cls) {
+  /* ---------- v5.0 꾸미기 · 선생님 추천 부스트 · TOP 3 메달 ---------- */
+  function normEmoji(v) {
+    // VARIATION SELECTOR-16(\uFE0F)만 지운다. ZWJ(\u200D)는 유지해 🍋‍🟩 같은 시퀀스를 보존한다.
+    return String(v === null || v === undefined ? '' : v).replace(/\uFE0F/g, '').trim();
+  }
+  function decoStepForRing(ring) {
+    var r = String(ring || '').trim();
+    if (!r || r === 'none') return null;
+    for (var i = 0; i < DECO_STEPS.length; i++) if (DECO_STEPS[i].rings.indexOf(r) >= 0) return DECO_STEPS[i];
+    return null;
+  }
+  function decoStepForEmoji(emoji) {
+    var n = normEmoji(emoji);
+    if (!n) return null;
+    for (var i = 0; i < DECO_STEPS.length; i++) {
+      for (var j = 0; j < DECO_STEPS[i].emojis.length; j++) if (normEmoji(DECO_STEPS[i].emojis[j]) === n) return DECO_STEPS[i];
+    }
+    return null;
+  }
+  function decoThresholdForCount(count) {
+    var t = 0;
+    for (var i = 0; i < DECO_STEPS.length; i++) if (count >= DECO_STEPS[i].threshold) t = DECO_STEPS[i].threshold;
+    return t;
+  }
+  function nextDecoStepForCount(count) {
+    for (var i = 0; i < DECO_STEPS.length; i++) if (count < DECO_STEPS[i].threshold) return DECO_STEPS[i];
+    return null;
+  }
+  function decoProfileFor(userKey, label) {
+    var profiles = (state.data && state.data.profiles) || {};
+    var key = String(userKey || '').trim();
+    if (key && profiles[key]) return profiles[key];
+    var target = String(label || '').trim();
+    if (target) {
+      for (var k in profiles) {
+        if (Object.prototype.hasOwnProperty.call(profiles, k) && String(profiles[k].nickname || '').trim() === target) return profiles[k];
+      }
+    }
+    return null;
+  }
+  function findTeacherEntry(userKey, label) {
+    var list = (state.data && state.data.teachers) || [];
+    var uk = String(userKey || '').trim(), nk = String(label || '').trim();
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (uk && t.userKey && String(t.userKey).trim() === uk) return t;
+      if (nk && t.nickname && String(t.nickname).trim() === nk) return t;
+    }
+    return null;
+  }
+  function isRegisteredTeacher(user) {
+    if (!user) return false;
+    return !!findTeacherEntry(user.id, user.label);
+  }
+  function teacherUnlockedFor(u, profile) {
+    if (state.adminPin) return true;
+    if (u && findTeacherEntry(u.id, u.label)) return true;
+    if (profile && profile.isTeacherVerified === true) return true;
+    return false;
+  }
+  function canToggleHearts() {
+    return !!(state.adminPin || isRegisteredTeacher(state.currentUser));
+  }
+  function heartTeacherIdentity() {
+    var u = state.currentUser;
+    if (u && isRegisteredTeacher(u)) return { name: u.label, key: u.id };
+    return { name: '사서쌤', key: 'teacher_사서쌤' };
+  }
+  function teacherLikedCountFor(label, userKey) {
+    var names = {};
+    var l = String(label || '').trim();
+    if (l) names[l] = true;
+    var p = decoProfileFor(userKey, label);
+    if (p && p.nickname) names[String(p.nickname).trim()] = true;
+    var count = 0;
+    (state.data.notes || []).forEach(function (n) {
+      if (n.teacherLiked === true && names[String(n.authorNickname || '').trim()]) count++;
+    });
+    return count;
+  }
+  /** 독서노트 작성 수 TOP 3 학생(교사 제외)에게 🥇🥈🥉 — 동점 시 최근 작성일이 빠른 순 */
+  function topNoteMedals() {
+    var data = state.data || {};
+    if (state._medalCache && state._medalCache.data === data && state._medalCache.userRef === state.currentUser) return state._medalCache.result;
+    var teacherLabels = {};
+    (data.teachers || []).forEach(function (t) { if (t.nickname) teacherLabels[String(t.nickname).trim()] = true; });
+    var profiles = data.profiles || {};
+    Object.keys(profiles).forEach(function (k) {
+      var p = profiles[k];
+      if (p && p.nickname && (p.role === 'teacher' || p.isTeacherVerified === true)) teacherLabels[String(p.nickname).trim()] = true;
+    });
+    if (state.currentUser && state.currentUser.role === 'teacher') teacherLabels[String(state.currentUser.label || '').trim()] = true;
+    var counts = {};
+    (data.notes || []).forEach(function (n) {
+      var label = String(n.authorNickname || '').trim();
+      if (!label || teacherLabels[label]) return;
+      if (!counts[label]) counts[label] = { label: label, count: 0, latest: '' };
+      counts[label].count++;
+      var ts = String(n.createdAt || n.updatedAt || '');
+      if (ts > counts[label].latest) counts[label].latest = ts;
+    });
+    var list = Object.keys(counts).map(function (k) { return counts[k]; }).filter(function (x) { return x.count > 0; });
+    list.sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      if (a.latest !== b.latest) return a.latest < b.latest ? 1 : -1;
+      return a.label.localeCompare(b.label, 'ko');
+    });
+    var byName = {};
+    list.slice(0, 3).forEach(function (x, i) { byName[x.label] = { rank: i + 1, medal: MEDAL_EMOJI[i], count: x.count, latest: x.latest }; });
+    var result = { byName: byName, list: list };
+    state._medalCache = { data: data, userRef: state.currentUser, result: result };
+    return result;
+  }
+  function medalForLabel(label) {
+    var key = String(label || '').trim();
+    if (!key) return null;
+    return topNoteMedals().byName[key] || null;
+  }
+  function avatarInnerHtml(label, color, cls, emoji, ring, likedCount, medal) {
     var c = color || pastelFor(label || '');
-    return '<span class="avatar' + (cls ? ' ' + cls : '') + '" style="background:' + esc(c) + '">' + esc(initialOf(label)) + '</span>';
+    var ringKey = ring && ring !== 'none' ? ring : '';
+    var classes = 'avatar' + (cls ? ' ' + cls : '') + (ringKey ? ' ring-' + ringKey : '') + (likedCount > 0 ? ' has-boost' : '');
+    var title = likedCount > 0 ? ' title="선생님 추천 ' + likedCount + '개"' : '';
+    var face = emoji ? '<span class="av-face av-emoji">' + esc(emoji) + '</span>' : '<span class="av-face">' + esc(initialOf(label)) + '</span>';
+    var sparks = likedCount > 0 ? '<span class="av-spark s1" aria-hidden="true">✦</span><span class="av-spark s2" aria-hidden="true">✦</span><span class="av-spark s3" aria-hidden="true">✦</span><span class="av-spark s4" aria-hidden="true">✦</span>' : '';
+    var medalHtml = medal ? '<span class="avatar-medal medal-' + medal.rank + '" aria-label="독서노트 ' + medal.rank + '위 메달">' + medal.medal + '</span>' : '';
+    return '<span class="' + classes + '" style="--av-bg:' + esc(c) + '"' + title + '>' + face + sparks + medalHtml + '</span>';
+  }
+  function avatarHtml(label, color, cls, userKey) {
+    var p = decoProfileFor(userKey, label);
+    var emoji = (p && p.emoji) ? p.emoji : '';
+    var ring = (p && p.ring) ? p.ring : 'none';
+    var liked = teacherLikedCountFor(label, userKey);
+    var medal = medalForLabel(label);
+    return avatarInnerHtml(label, color, cls, emoji, ring, liked, medal);
   }
   function toast(msg) {
     var t = document.getElementById('toast');
@@ -858,10 +1349,20 @@
       it.book = it.book || {};
       if (!it.avatarColor) it.avatarColor = pastelFor(it.studentLabel || '');
     });
+    var notes = Array.isArray(d.notes) ? d.notes : [];
+    notes.forEach(function (n) {
+      var flag = n.teacherLiked;
+      n.teacherLiked = (flag === true || String(flag || '').trim().toUpperCase() === 'TRUE');
+      n.teacherLikedBy = n.teacherLikedBy ? String(n.teacherLikedBy) : '';
+    });
+    var profiles = (d.profiles && typeof d.profiles === 'object' && !Array.isArray(d.profiles)) ? d.profiles : {};
+    var teachers = Array.isArray(d.teachers) ? d.teachers : [];
     return {
       items: items,
-      notes: Array.isArray(d.notes) ? d.notes : [],
-      comments: Array.isArray(d.comments) ? d.comments : []
+      notes: notes,
+      comments: Array.isArray(d.comments) ? d.comments : [],
+      profiles: profiles,
+      teachers: teachers
     };
   }
 
@@ -1059,7 +1560,7 @@
         '</div>';
     }
     return '<section class="shelf-block" data-shelf-id="' + esc(g.studentId) + '" style="--shelf-color:' + esc(color) + '">' +
-      '<div class="shelf-head">' + avatarHtml(g.label, color) +
+      '<div class="shelf-head">' + avatarHtml(g.label, color, '', g.studentId) +
         '<span class="shelf-name">' + esc(g.label) + '</span>' +
         '<sup class="shelf-count">' + g.items.length + '</sup>' + adminBtns + '</div>' +
       '<div class="shelf-row' + (coverMode ? ' cover-mode' : '') + '" data-shelf-row="' + esc(g.studentId) + '">' + cells +
@@ -1268,6 +1769,13 @@
     if (hasRichText(n.reviewHtml)) h += sectionBlock('독후감', n.reviewHtml);
     if (hasRichText(n.summaryHtml)) h += sectionBlock('내용 정리', n.summaryHtml);
     if (hasRichText(n.quotesHtml)) h += sectionBlock('밑줄 친 문장', n.quotesHtml);
+    if (canToggleHearts()) {
+      h += '<div class="note-heart-row"><button type="button" class="heart-btn' + (n.teacherLiked ? ' liked' : '') + '" data-action="note-heart" data-note-id="' + esc(n.noteId) + '" aria-pressed="' + (n.teacherLiked ? 'true' : 'false') + '" aria-label="' + (n.teacherLiked ? '선생님 추천 취소' : '선생님 추천 누르기') + '">' +
+        '<span class="heart-glyph' + (state.heartPopNoteId === n.noteId ? ' heart-pop' : '') + '">' + (n.teacherLiked ? '♥' : '♡') + '</span>' +
+        '<span class="heart-text">선생님 추천</span></button></div>';
+    } else if (n.teacherLiked) {
+      h += '<div class="note-heart-row"><span class="teacher-loved-chip" title="' + esc((n.teacherLikedBy || '선생님') + ' 님 추천') + '">♥ 선생님 추천</span></div>';
+    }
     if (cmts.length) {
       h += '<div class="note-comments">' + cmts.map(function (c) {
         return '<div class="comment-line">' +
@@ -1381,9 +1889,17 @@
     var selColor = state.profileColor || (u && u.color) || '';
     var h = '<div class="view-profile"><h1>프로필</h1>';
     if (u) {
-      h += '<div class="profile-card">' + avatarHtml(u.label, u.color || pastelFor(u.label), 'lg') +
-        '<div><div class="profile-name">' + esc(u.label) + '</div>' +
-        '<div class="profile-role">' + (u.role === 'teacher' ? '교사' : '학생') + ' 책장</div></div>' +
+      var prof = decoProfileFor(u.id, u.label) || {};
+      var verified = teacherUnlockedFor(u, prof);
+      var pendingTeacher = u.role === 'teacher' && !verified;
+      var rank = medalForLabel(u.label);
+      h += '<div class="profile-card">' + avatarHtml(u.label, u.color || pastelFor(u.label), 'lg', u.id) +
+        '<div style="min-width:0;">' +
+          '<div class="profile-name">' + esc(u.label) + '</div>' +
+          '<div class="profile-role">' + (u.role === 'teacher' ? '교사' : '학생') + ' 책장' + (verified ? ' · 👩‍🏫 선생님 인증 완료' : '') + '</div>' +
+          (pendingTeacher ? '<div class="profile-pending">🔒 사서쌤 명부 등록 대기 중</div>' : '') +
+          (rank ? '<div class="profile-rank-chip">현재 독서노트 ' + rank.rank + '위 ' + rank.medal + '</div>' : '') +
+        '</div>' +
         '<button type="button" class="text-btn" data-action="logout">다른 이름으로 로그인</button></div>';
     }
     h += '<label class="field-label">구분</label>' +
@@ -1400,19 +1916,21 @@
         '<input class="warm-input" id="inClass" type="number" inputmode="numeric" placeholder="반" min="1" max="15" value="' + esc(u && u.cls ? u.cls : '') + '">' +
         '<input class="warm-input" id="inNum" type="number" inputmode="numeric" placeholder="번호" min="1" max="40" value="' + esc(u && u.num ? u.num : '') + '">' +
       '</div></div>';
-    h += '<p class="field-note" id="teacherNote" style="display:' + (role === 'teacher' ? 'block' : 'none') + '; margin-top:10px;">선생님은 이름(닉네임)만 입력하면 됩니다.</p>';
+    h += '<p class="field-note" id="teacherNote" style="display:' + (role === 'teacher' ? 'block' : 'none') + '; margin-top:10px;">선생님은 이름(닉네임)만 입력하면 됩니다. 등록은 사서쌤이 선생님 명부에서 확인해요.</p>';
     h += '<label class="field-label">아바타 색</label><div class="swatches" id="swatches">' +
       AVATAR_COLORS.map(function (c) {
         return '<button type="button" class="swatch' + (selColor === c ? ' selected' : '') + '" data-action="pick-color" data-color="' + c + '" style="background:' + c + '" aria-label="아바타 색 ' + c + '"></button>';
       }).join('') + '</div>';
     h += '<button type="button" class="btn-dark wide" data-action="save-profile">' + (u ? '프로필 저장' : '저장하고 시작하기') + '</button>';
+    h += decoSectionHtml(u);
     h += myNotesSectionHtml(u);
     h += exportSectionHtml(u);
     h += '<section class="admin-section"><h2>교사 관리자</h2>' +
       '<p class="field-note">관리자 PIN을 켜면 모든 학생의 책장 기록·독서노트·댓글을 고치거나 지울 수 있어요.</p>';
     if (state.adminPin) {
-      h += '<div class="admin-on-row"><span class="admin-pill">관리자 모드 켜짐</span>' +
-        '<button type="button" class="btn-soft" data-action="admin-off">관리자 해제</button></div>';
+      h += '<div class="admin-on-row admin-on-wrap"><span class="admin-pill">관리자 모드 켜짐</span>' +
+        '<button type="button" class="btn-soft" data-action="admin-off">관리자 해제</button>' +
+        '<button type="button" class="btn-dark admin-users-open" data-action="open-users">이용자 관리 페이지 열기 →</button></div>';
       h += adminToolsHtml();
     } else {
       h += '<div class="admin-form"><input class="warm-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 PIN">' +
@@ -1420,6 +1938,196 @@
     }
     h += '</section></div>';
     return h;
+  }
+
+  /* ---------- v5.0 내 동그라미 꾸미기 (프로필 탭) ---------- */
+  function ensureDecoDraft(u) {
+    if (!u) return;
+    var key = u.id + '|' + u.label + '|' + (u.role || '');
+    if (state.decoDraftKey === key && state.decoDraft) return;
+    var p = decoProfileFor(u.id, u.label) || {};
+    state.decoDraft = { emoji: p.emoji || '', ring: p.ring || 'none' };
+    state.decoDraftKey = key;
+  }
+  function decoRingBtnHtml(ring, selected, locked, threshold) {
+    var name = ring === 'none' ? '기본' : (DECO_RING_NAMES[ring] || ring);
+    var lockBadge = locked ? '<span class="deco-tile-lock">🔒 ' + threshold + '</span>' : '';
+    var title = locked ? ' title="🔒 독서노트 ' + threshold + '개를 쓰면 열려요"' : '';
+    return '<button type="button" class="deco-ring-btn' + (selected ? ' selected' : '') + (locked ? ' locked' : '') + '" data-action="pick-deco-ring" data-ring="' + esc(ring) + '" aria-pressed="' + (selected ? 'true' : 'false') + '" aria-label="' + esc(name) + ' 띠지' + (locked ? ' (잠김, 독서노트 ' + threshold + '개 필요)' : '') + '"' + title + (locked ? ' disabled' : '') + '>' +
+      '<span class="deco-ring-swatch ring-' + esc(ring) + '" aria-hidden="true"></span>' +
+      '<span class="deco-ring-name">' + esc(name) + '</span>' + lockBadge + '</button>';
+  }
+  function decoEmojiBtnHtml(emoji, selected, locked, threshold, basicGlyph) {
+    var inner = emoji ? '<span class="deco-emoji-glyph" aria-hidden="true">' + esc(emoji) + '</span>' : '<span class="deco-basic-glyph" aria-hidden="true">' + esc(basicGlyph || '?') + '</span>';
+    var lockBadge = locked ? '<span class="deco-tile-lock">🔒 ' + threshold + '</span>' : '';
+    var title = locked ? ' title="🔒 독서노트 ' + threshold + '개를 쓰면 열려요"' : '';
+    var label = emoji ? emoji + ' 이모티콘' : '기본 이니셜';
+    return '<button type="button" class="deco-emoji-btn' + (selected ? ' selected' : '') + (locked ? ' locked' : '') + '" data-action="pick-deco-emoji" data-emoji="' + esc(emoji) + '" aria-pressed="' + (selected ? 'true' : 'false') + '" aria-label="' + esc(label) + (locked ? ' (잠김, 독서노트 ' + threshold + '개 필요)' : '') + '"' + title + (locked ? ' disabled' : '') + '>' + inner + lockBadge + '</button>';
+  }
+  function decoSectionHtml(u) {
+    var h = '<section class="deco-section" id="decoSection">';
+    if (!u) {
+      h += '<div class="deco-top"><div><h2>내 동그라미 꾸미기</h2><p class="deco-sub">독서노트를 쓰면 동그라미 꾸미기가 하나씩 열려요.</p></div></div>' +
+        '<div class="deco-empty">프로필을 저장하면 내 동그라미를 꾸밀 수 있어요! ✨</div></section>';
+      return h;
+    }
+    ensureDecoDraft(u);
+    var draft = state.decoDraft || { emoji: '', ring: 'none' };
+    var prof = decoProfileFor(u.id, u.label) || {};
+    var verified = teacherUnlockedFor(u, prof);
+    var noteCount = myNotesOf(u).length;
+    var unlockedT = decoThresholdForCount(noteCount);
+    var nextStep = nextDecoStepForCount(noteCount);
+    var liked = teacherLikedCountFor(u.label, u.id);
+    var rank = medalForLabel(u.label);
+    var draftEmoji = draft.emoji || '', draftRing = draft.ring || 'none';
+    var pct = 100, nextText = '';
+    if (verified) {
+      nextText = '선생님 인증 완료 · <span>전체 꾸미기 해금!</span>';
+    } else if (nextStep) {
+      var span = nextStep.threshold - unlockedT;
+      var done = Math.max(0, noteCount - unlockedT);
+      pct = Math.max(0, Math.min(100, Math.round(done / span * 100)));
+      nextText = '다음 해금까지 <b>' + (nextStep.threshold - noteCount) + '개</b> <span>· ' + nextStep.threshold + '개 해금: ' + esc(nextStep.title) + '</span>';
+    } else {
+      nextText = '모든 꾸미기 해금! ✨ <span>· 50개 마스터 달성</span>';
+    }
+    var markersHtml = DECO_STEPS.map(function (s) {
+      var cls = (verified || noteCount >= s.threshold) ? 'done' : (nextStep && s.threshold === nextStep.threshold ? 'next' : '');
+      return '<span class="deco-marker ' + cls + '">' + s.threshold + '</span>';
+    }).join('');
+    h += '<div class="deco-top"><div><h2>내 동그라미 꾸미기</h2><p class="deco-sub">독서노트를 쓸 때마다 꾸미기가 하나씩 열려요. 이모티콘과 띠지를 골라 나만의 동그라미를 만들어 보세요.</p></div>';
+    if (verified) h += '<span class="deco-teacher-badge">👩‍🏫 선생님 인증 완료 · 전체 꾸미기 해금!</span>';
+    else if (u.role === 'teacher') h += '<span class="deco-pending-badge">🔒 사서쌤 명부 등록 대기 중</span>';
+    h += '</div>';
+    h += '<div class="deco-card"><div class="deco-preview-wrap"><div class="deco-preview" id="decoPreview">' +
+      avatarInnerHtml(u.label, u.color || pastelFor(u.label), 'lg', draftEmoji, draftRing, liked, rank) +
+      '</div><div class="deco-preview-name">' + esc(u.label) + '</div></div>' +
+      '<div class="deco-stats">' +
+        '<div class="deco-stat-row"><span>작성한 독서노트</span><b>' + noteCount + '개</b></div>' +
+        '<div class="deco-next">' + nextText + '</div>' +
+        '<div class="deco-progress' + (verified || !nextStep ? ' master' : '') + '" role="progressbar" aria-label="다음 꾸미기 해금 진행도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="deco-progress-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="deco-markers" aria-label="해금 단계">' + markersHtml + '</div>' +
+        '<div class="deco-likes">받은 선생님 추천 <span class="heart-inline">♥</span> <b>' + liked + '개</b></div>' +
+      '</div></div>';
+    if (u.role === 'teacher' && !verified) {
+      h += '<div class="deco-lock-hint">역할을 ‘교사’로 골라도 사서쌤이 <b>선생님 명부</b>에 등록하기 전에는 전체 해금·추천 하트가 열리지 않아요. 아래 <b>교사 관리자</b>에서 관리자 PIN을 확인하면 사서쌤 권한으로 바로 열려요.</div>';
+    }
+    h += '<div class="deco-groups">';
+    var unlockedSteps = DECO_STEPS.filter(function (s) { return verified || noteCount >= s.threshold; });
+    var ringsUnlocked = [], emojisUnlocked = [];
+    unlockedSteps.forEach(function (s) { ringsUnlocked = ringsUnlocked.concat(s.rings); emojisUnlocked = emojisUnlocked.concat(s.emojis); });
+    var unlockedTag = verified ? '선생님 전체 해금' : (unlockedSteps.length ? unlockedSteps.map(function (s) { return s.threshold + '개'; }).join(' · ') + ' 달성' : '아직 기본만 열렸어요');
+    h += '<div class="deco-group is-unlocked">' +
+      '<div class="deco-group-head"><div class="deco-group-title"><span class="deco-tier-num">열림</span> 지금 사용할 수 있는 꾸미기 <span class="deco-group-tag">' + esc(unlockedTag) + '</span></div>' +
+      '<span class="deco-group-state unlocked">' + (verified ? '전체 해금' : (unlockedSteps.length ? unlockedSteps.length + '단계 달성' : '기본')) + '</span></div>' +
+      '<div class="deco-opt-label">띠지</div><div class="deco-ring-grid">' +
+        decoRingBtnHtml('none', draftRing === 'none', false, 0) +
+        ringsUnlocked.map(function (r) { return decoRingBtnHtml(r, draftRing === r, false, 0); }).join('') +
+      '</div>' +
+      '<div class="deco-opt-label">이모티콘</div><div class="deco-emoji-grid">' +
+        decoEmojiBtnHtml('', normEmoji(draftEmoji) === '', false, 0, initialOf(u.label)) +
+        emojisUnlocked.map(function (e) { return decoEmojiBtnHtml(e, normEmoji(draftEmoji) === normEmoji(e), false, 0, initialOf(u.label)); }).join('') +
+      '</div></div>';
+    var lockedSteps = verified ? [] : DECO_STEPS.filter(function (s) { return noteCount < s.threshold; });
+    if (lockedSteps.length) {
+      h += '<div class="deco-locked-head"><div class="deco-locked-title">🔒 잠긴 꾸미기</div><div class="deco-locked-sub">기록을 쓸수록 위에서부터 차례로 열려요</div></div>';
+      lockedSteps.forEach(function (s) {
+        h += '<div class="deco-group is-locked">' +
+          '<div class="deco-group-head"><div class="deco-group-title"><span class="deco-tier-num">🔒 ' + s.threshold + '개</span> ' + esc(s.title) + '</div>' +
+          '<span class="deco-group-state locked">🔒 ' + s.threshold + '개 해금</span></div>' +
+          (s.rings.length ? '<div class="deco-opt-label">띠지</div><div class="deco-ring-grid">' + s.rings.map(function (r) { return decoRingBtnHtml(r, draftRing === r, true, s.threshold); }).join('') + '</div>' : '') +
+          '<div class="deco-opt-label">이모티콘</div><div class="deco-emoji-grid">' + s.emojis.map(function (e) { return decoEmojiBtnHtml(e, normEmoji(draftEmoji) === normEmoji(e), true, s.threshold, initialOf(u.label)); }).join('') + '</div>' +
+          '</div>';
+      });
+    }
+    h += '</div>';
+    h += '<div class="deco-medal-note">🥇🥈🥉은 독서노트 작성 TOP 3 학생에게 자동 지급!</div>';
+    h += '<div class="deco-save-row"><button type="button" class="btn-dark wide" data-action="save-deco" id="decoSaveBtn"' + (state.decoSaving ? ' disabled' : '') + '>' + (state.decoSaving ? '저장 중...' : '꾸미기 저장') + '</button>' +
+      '<p class="field-note deco-save-note">저장하면 책장·독서노트·프로필의 내 동그라미에 바로 반영돼요.</p></div>';
+    h += '</section>';
+    return h;
+  }
+  function refreshDecoSelectionDom() {
+    var draft = state.decoDraft || { emoji: '', ring: 'none' };
+    var eb = document.querySelectorAll('[data-action="pick-deco-emoji"]');
+    for (var i = 0; i < eb.length; i++) {
+      var isSel = normEmoji(eb[i].getAttribute('data-emoji')) === normEmoji(draft.emoji);
+      eb[i].classList.toggle('selected', isSel);
+      eb[i].setAttribute('aria-pressed', isSel ? 'true' : 'false');
+    }
+    var rb = document.querySelectorAll('[data-action="pick-deco-ring"]');
+    for (var j = 0; j < rb.length; j++) {
+      var cur = rb[j].getAttribute('data-ring') || 'none';
+      var sel = cur === (draft.ring || 'none');
+      rb[j].classList.toggle('selected', sel);
+      rb[j].setAttribute('aria-pressed', sel ? 'true' : 'false');
+    }
+    var pv = document.getElementById('decoPreview');
+    var u = state.currentUser;
+    if (pv && u) {
+      pv.innerHTML = avatarInnerHtml(u.label, u.color || pastelFor(u.label), 'lg', draft.emoji || '', draft.ring || 'none', teacherLikedCountFor(u.label, u.id), medalForLabel(u.label));
+    }
+  }
+  function pickDecoEmoji(emoji) {
+    var u = state.currentUser; if (!u) return;
+    ensureDecoDraft(u);
+    var step = decoStepForEmoji(emoji);
+    if (step) {
+      var prof = decoProfileFor(u.id, u.label) || {};
+      if (!teacherUnlockedFor(u, prof) && myNotesOf(u).length < step.threshold) { toast('🔒 독서노트 ' + step.threshold + '개를 쓰면 열려요.'); return; }
+    }
+    state.decoDraft.emoji = emoji || '';
+    refreshDecoSelectionDom();
+  }
+  function pickDecoRing(ring) {
+    var u = state.currentUser; if (!u) return;
+    ensureDecoDraft(u);
+    var r = ring || 'none';
+    if (r !== 'none') {
+      var step = decoStepForRing(r);
+      var prof = decoProfileFor(u.id, u.label) || {};
+      if (step && !teacherUnlockedFor(u, prof) && myNotesOf(u).length < step.threshold) { toast('🔒 독서노트 ' + step.threshold + '개를 쓰면 열려요.'); return; }
+    }
+    state.decoDraft.ring = r;
+    refreshDecoSelectionDom();
+  }
+  function saveDeco() {
+    var u = state.currentUser;
+    if (!u) { toast('프로필에서 닉네임을 먼저 정해 주세요.'); return; }
+    if (state.decoSaving) return;
+    ensureDecoDraft(u);
+    var draft = state.decoDraft || { emoji: '', ring: 'none' };
+    state.decoSaving = true;
+    var btn = document.getElementById('decoSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+    var payload = {
+      userKey: u.id, nickname: u.label,
+      role: u.role === 'teacher' ? 'teacher' : 'student',
+      emoji: draft.emoji || '', ring: draft.ring || 'none',
+      pin: state.adminPin || ''
+    };
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.decoSaving = false;
+        state.data = normalizeData(res);
+        var sp = res.savedProfile || {};
+        if (sp.role && state.currentUser && sp.role !== state.currentUser.role) {
+          state.currentUser.role = sp.role;
+          try { localStorage.setItem(USER_KEY, JSON.stringify(state.currentUser)); } catch (e) {}
+        }
+        state.decoDraft = { emoji: sp.emoji || draft.emoji || '', ring: sp.ring || draft.ring || 'none' };
+        state.decoDraftKey = '';
+        render();
+        toast('꾸미기를 저장했어요! ✨');
+      })
+      .withFailureHandler(function (err) {
+        state.decoSaving = false;
+        var b = document.getElementById('decoSaveBtn');
+        if (b) { b.disabled = false; b.textContent = '꾸미기 저장'; }
+        toast('꾸미기를 저장하지 못했어요. (' + failText(err) + ')');
+      })
+      .saveProfileStyle(payload);
   }
 
   /* ---------- 내 기록 내려받기 (프런트 전용) ---------- */
@@ -1490,13 +2198,14 @@
   function adminToolsHtml() {
     var rows = studentRows();
     var h = '<div class="admin-tools">';
+    h += teacherRegistryHtml();
     h += '<div class="admin-tool-card">' +
       '<div class="admin-tool-title">학생 관리</div>' +
       '<p class="admin-tool-desc">학생의 닉네임을 바꾸거나, 그 학생의 책장·독서노트·댓글을 한 번에 지워요.</p>';
     if (rows.length) {
       h += '<div class="student-list">' + rows.map(function (s) {
         var meta = '책 ' + s.shelves + '권 · 노트 ' + s.notes + '개 · 댓글 ' + s.comments + '개';
-        return '<div class="student-row">' + avatarHtml(s.label, s.color || pastelFor(s.label)) +
+        return '<div class="student-row">' + avatarHtml(s.label, s.color || pastelFor(s.label), '', s.studentId) +
           '<div class="student-info"><div class="student-name">' + esc(s.label) + '</div>' +
           '<div class="student-meta">' + meta + '</div></div>' +
           '<div class="student-actions">' +
@@ -1524,6 +2233,277 @@
       '</div>';
     h += '</div>';
     return h;
+  }
+
+  /* ---------- v5.0 선생님 명부 관리 · 이용자 관리 페이지 ---------- */
+  function teacherRegistryHtml() {
+    var list = (state.data.teachers || []).slice();
+    var h = '<div class="admin-tool-card teacher-registry-card">' +
+      '<div class="admin-tool-title">👩‍🏫 선생님 명부 관리</div>' +
+      '<p class="admin-tool-desc">사서쌤이 명부에 등록한 선생님만 전체 꾸미기 해금과 ♥ 추천 권한을 가져요. 등록·해제는 관리자 PIN 인증 상태에서만 가능해요.</p>';
+    if (list.length) {
+      h += '<div class="teacher-list">' + list.map(function (t) {
+        var metaBits = [];
+        metaBits.push(t.note ? t.note : '비고 없음');
+        if (t.addedAt) metaBits.push(t.addedAt + ' 등록');
+        var isDefault = t.userKey === 'teacher_사서쌤';
+        return '<div class="teacher-row">' + avatarHtml(t.nickname, pastelFor(t.nickname), '', t.userKey) +
+          '<div class="student-info"><div class="student-name">' + esc(t.nickname) + (isDefault ? ' <span class="mini-tag">관리자</span>' : '') + '</div>' +
+          '<div class="student-meta">' + esc(metaBits.join(' · ')) + '</div></div>' +
+          '<div class="student-actions"><button type="button" class="student-btn danger" data-action="admin-teacher-remove" data-user-key="' + esc(t.userKey) + '" data-label="' + esc(t.nickname) + '">해제</button></div></div>';
+      }).join('') + '</div>';
+    } else {
+      h += '<p class="admin-empty">등록된 선생님이 없어요.</p>';
+    }
+    h += '<div class="teacher-add-form">' +
+      '<input class="warm-input" id="teacherNickInput" type="text" maxlength="24" autocomplete="off" placeholder="선생님 닉네임 (예: 사서쌤)">' +
+      '<input class="warm-input" id="teacherNoteInput" type="text" maxlength="40" autocomplete="off" placeholder="메모 (선택, 예: 1학년 국어)">' +
+      '<button type="button" class="btn-dark" data-action="admin-teacher-add-form">명부에 등록</button>' +
+      '</div></div>';
+    return h;
+  }
+  function addTeacherFromForm() {
+    var nickEl = document.getElementById('teacherNickInput');
+    var noteEl = document.getElementById('teacherNoteInput');
+    var nick = nickEl ? nickEl.value : '';
+    if (!String(nick || '').trim()) {
+      toast('선생님 닉네임을 입력해 주세요.');
+      if (nickEl) { try { nickEl.focus(); } catch (e) {} }
+      return;
+    }
+    doAdminAddTeacher(nick, noteEl ? noteEl.value : '');
+  }
+  function doAdminAddTeacher(nickname, note) {
+    if (!state.adminPin) { toast('관리자 PIN 인증 후에만 등록할 수 있어요.'); return; }
+    var nick = String(nickname || '').replace(/\s+/g, ' ').trim();
+    if (!nick) { toast('선생님 닉네임을 입력해 주세요.'); return; }
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        render();
+        var at = res.addedTeacher || {};
+        toast('👩‍🏫 ‘' + (at.nickname || nick) + '’ 선생님을 명부에 등록했어요.');
+      })
+      .withFailureHandler(function (err) { toast('선생님을 등록하지 못했어요. (' + failText(err) + ')'); })
+      .adminAddTeacher({ pin: state.adminPin || '', nickname: nick, note: note || '' });
+  }
+  function askAdminRemoveTeacher(userKey, nickname) {
+    if (!userKey && !nickname) return;
+    openConfirm({
+      title: '선생님 명부에서 해제',
+      message: '‘' + (nickname || userKey) + '’ 선생님을 명부에서 해제할까요?',
+      note: '해제하면 전체 꾸미기 해금과 ♥ 추천 권한이 바로 사라져요. (사서쌤 관리자 PIN 권한은 그대로예요.)',
+      confirmLabel: '해제',
+      danger: true,
+      onYes: function () { doAdminRemoveTeacher(userKey, nickname); }
+    });
+  }
+  function doAdminRemoveTeacher(userKey, nickname) {
+    if (!state.adminPin) return;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        render();
+        toast('‘' + (nickname || userKey) + '’ 선생님을 명부에서 해제했어요.');
+      })
+      .withFailureHandler(function (err) { toast('해제하지 못했어요. (' + failText(err) + ')'); })
+      .adminRemoveTeacher({ pin: state.adminPin || '', userKey: userKey || '', nickname: nickname || '' });
+  }
+
+  /* ---------- v5.0 이용자 관리 전용 페이지 (관리자 PIN 인증 후에만) ---------- */
+  var DEMO_USER_RE = /(예시|test)/i;
+  function allUsersList() {
+    var map = {}, order = [];
+    function ensure(label, id) {
+      var k = String(label || '').trim();
+      if (!k) return null;
+      if (!map[k]) {
+        map[k] = { label: k, studentId: id ? String(id) : '', profileUserKey: '', teacherUserKey: '', color: '', shelves: 0, notes: 0, comments: 0, role: 'student', inRegistry: false, profile: null, teacherNote: '', demo: DEMO_USER_RE.test(k) };
+        order.push(k);
+      }
+      var s = map[k];
+      if (id && !s.studentId) s.studentId = String(id);
+      return s;
+    }
+    (state.data.items || []).forEach(function (it) {
+      var s = ensure(it.studentLabel, it.studentId);
+      if (s) { s.shelves++; if (!s.color && it.avatarColor) s.color = it.avatarColor; }
+    });
+    (state.data.notes || []).forEach(function (n) {
+      var s = ensure(n.authorNickname, '');
+      if (s) { s.notes++; if (!s.color && n.avatarColor) s.color = n.avatarColor; }
+    });
+    (state.data.comments || []).forEach(function (c) {
+      var s = ensure(c.authorNickname, '');
+      if (s) { s.comments++; if (!s.color && c.avatarColor) s.color = c.avatarColor; }
+    });
+    var profiles = state.data.profiles || {};
+    Object.keys(profiles).forEach(function (k) {
+      var p = profiles[k];
+      if (!p || !p.nickname) return;
+      var s = ensure(p.nickname, p.userKey || k);
+      if (!s) return;
+      if (!s.profileUserKey) s.profileUserKey = String(p.userKey || k);
+      s.profile = p;
+      if (p.role === 'teacher' || p.isTeacherVerified === true) s.role = 'teacher';
+    });
+    (state.data.teachers || []).forEach(function (t) {
+      if (!t || !t.nickname) return;
+      var s = ensure(t.nickname, t.userKey);
+      if (!s) return;
+      s.inRegistry = true; s.role = 'teacher';
+      s.teacherUserKey = String(t.userKey || '');
+      s.teacherNote = t.note || '';
+      if (!s.profileUserKey) s.profileUserKey = s.teacherUserKey;
+      if (!s.profile) s.profile = decoProfileFor(s.profileUserKey, s.label);
+    });
+    if (state.currentUser) {
+      var cu = state.currentUser;
+      var me = ensure(cu.label, cu.id);
+      if (me) {
+        if (cu.role === 'teacher') me.role = 'teacher';
+        if (!me.profileUserKey) me.profileUserKey = cu.id;
+        if (!me.profile) me.profile = decoProfileFor(cu.id, cu.label);
+      }
+    }
+    order.forEach(function (k) {
+      var s = map[k];
+      if (!s.profile) s.profile = decoProfileFor(s.profileUserKey || s.studentId, s.label);
+      if (s.profile && (s.profile.role === 'teacher' || s.profile.isTeacherVerified === true)) s.role = 'teacher';
+      if (s.inRegistry) s.role = 'teacher';
+    });
+    var list = order.map(function (k) { return map[k]; });
+    list.sort(function (a, b) {
+      if (a.inRegistry !== b.inRegistry) return a.inRegistry ? -1 : 1;
+      var ca = a.shelves + a.notes + a.comments, cb = b.shelves + b.notes + b.comments;
+      if (cb !== ca) return cb - ca;
+      return a.label.localeCompare(b.label, 'ko');
+    });
+    return list;
+  }
+  function usersFilteredList() {
+    var list = allUsersList();
+    var f = state.userAdminFilter || 'all';
+    var q = String(state.userAdminQuery || '').trim().toLowerCase();
+    return list.filter(function (s) {
+      if (f === 'teacher' && !s.inRegistry) return false;
+      if (f === 'student' && s.inRegistry) return false;
+      if (f === 'demo' && !s.demo) return false;
+      if (q && s.label.toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function usersListInnerHtml() {
+    var filtered = usersFilteredList();
+    if (!filtered.length) return '<div class="users-empty">조건에 맞는 이용자가 없어요.</div>';
+    return '<div class="users-list">' + filtered.map(function (s) {
+      var key = s.profileUserKey || s.studentId || s.teacherUserKey || '';
+      var liked = teacherLikedCountFor(s.label, key || s.studentId);
+      var badges = '';
+      badges += s.inRegistry ? '<span class="user-badge teacher">선생님</span>' : '<span class="user-badge student">학생</span>';
+      if (s.demo) badges += '<span class="user-badge demo">예시</span>';
+      if (!s.inRegistry && s.role === 'teacher') badges += '<span class="user-badge pending">🔒 명부 대기</span>';
+      var sid = s.studentId || s.profileUserKey || s.teacherUserKey || '';
+      var buttons = '';
+      if (s.inRegistry) {
+        buttons += '<button type="button" class="user-btn" data-action="admin-teacher-remove" data-user-key="' + esc(s.teacherUserKey) + '" data-label="' + esc(s.label) + '">선생님 해제</button>';
+      } else {
+        buttons += '<button type="button" class="user-btn teacher" data-action="admin-teacher-add" data-label="' + esc(s.label) + '">선생님 등록</button>';
+      }
+      buttons += '<button type="button" class="user-btn" data-action="admin-user-rename" data-label="' + esc(s.label) + '" data-sid="' + esc(sid) + '">이름 수정</button>';
+      buttons += '<button type="button" class="user-btn danger" data-action="admin-student-delete" data-label="' + esc(s.label) + '" data-sid="' + esc(sid) + '">삭제</button>';
+      return '<div class="user-row">' +
+        avatarHtml(s.label, s.color || pastelFor(s.label), 'lg', key || s.studentId) +
+        '<div class="user-main">' +
+          '<div class="user-name-line"><span class="user-name">' + esc(s.label) + '</span>' + badges + '</div>' +
+          '<div class="user-stats">책 ' + s.shelves + '권 · 노트 ' + s.notes + '개 · <span class="user-heart">♥</span> ' + liked + '</div>' +
+          '<div class="user-actions">' + buttons + '</div>' +
+        '</div></div>';
+    }).join('') + '</div>';
+  }
+  function updateUsersListDom() {
+    var box = document.getElementById('userList');
+    if (box) box.innerHTML = usersListInnerHtml();
+  }
+  function viewUsers() {
+    if (!state.adminPin) {
+      return '<div class="view-users"><div class="users-topbar"><button type="button" class="back-btn" data-action="users-back">' + iconChevronLeft() + ' 돌아가기</button></div>' +
+        '<div class="err">관리자 PIN 인증 후에만 열 수 있는 페이지예요.</div></div>';
+    }
+    var all = allUsersList();
+    var teacherCount = all.filter(function (s) { return s.inRegistry; }).length;
+    var studentCount = all.length - teacherCount;
+    var f = state.userAdminFilter || 'all';
+    function tab(key, label) {
+      return '<button type="button" class="filter-pill' + (f === key ? ' active' : '') + '" data-action="users-filter" data-filter="' + key + '">' + label + '</button>';
+    }
+    return '<div class="view-users">' +
+      '<div class="users-topbar"><button type="button" class="back-btn" data-action="users-back">' + iconChevronLeft() + ' 돌아가기</button></div>' +
+      '<div class="users-head"><div><h1>이용자 관리</h1>' +
+      '<p class="users-summary">전체 이용자 <b>' + all.length + '명</b> · 등록 선생님 <b>' + teacherCount + '명</b> · 학생 <b>' + studentCount + '명</b></p></div></div>' +
+      '<div class="users-search-row"><input class="warm-input users-search" id="userSearchInput" type="search" autocomplete="off" placeholder="이름으로 찾기…" value="' + esc(state.userAdminQuery || '') + '"></div>' +
+      '<div class="filter-row users-filters">' + tab('all', '전체') + tab('teacher', '선생님') + tab('student', '학생') + tab('demo', '예시/test') + '</div>' +
+      '<div class="users-add-bar"><div class="users-add-title">👩‍🏫 새 선생님 직접 등록</div>' +
+        '<div class="users-add-form">' +
+          '<input class="warm-input" id="teacherNickInput" type="text" maxlength="24" autocomplete="off" placeholder="닉네임 (예: 사서쌤)">' +
+          '<input class="warm-input" id="teacherNoteInput" type="text" maxlength="40" autocomplete="off" placeholder="메모 (선택, 예: 1학년 국어)">' +
+          '<button type="button" class="btn-dark" data-action="admin-teacher-add-form">명부에 등록</button>' +
+        '</div></div>' +
+      '<div id="userList">' + usersListInnerHtml() + '</div>' +
+      '<div class="users-danger-zone"><div class="admin-tool-title">예시·전체 정리</div>' +
+        '<p class="admin-tool-desc">예시 닉네임(예시·test)의 기록을 한 번에 지우거나, 모든 학생 기록을 비워요. 도서 정보(Books)는 그대로 남아요.</p>' +
+        '<div class="admin-tool-actions"><button type="button" class="btn-danger-soft" data-action="admin-clear-demo">예시 기록 전체 삭제</button>' +
+        '<button type="button" class="btn-danger-soft" data-action="admin-reset-all">책장·노트 초기화</button></div></div>' +
+      '</div>';
+  }
+  function openUsersAdmin() {
+    if (!state.adminPin) { toast('관리자 PIN 인증 후에만 열 수 있어요.'); return; }
+    if (state.view !== 'users') state.usersReturnView = state.view || 'profile';
+    state.view = 'users';
+    state.userAdminFilter = 'all';
+    state.userAdminQuery = '';
+    state.detailItemId = null;
+    state.confirm = null;
+    render();
+    window.scrollTo(0, 0);
+  }
+  function usersBack() {
+    setView(state.usersReturnView || 'profile');
+  }
+
+  /* ---------- v5.0 선생님 추천 하트 토글 ---------- */
+  function toggleNoteHeart(noteId) {
+    if (!canToggleHearts()) { toast('선생님만 추천 하트를 누를 수 있어요.'); return; }
+    var n = findNote(noteId);
+    if (!n) return;
+    if (!state.heartBusy) state.heartBusy = {};
+    if (state.heartBusy[noteId]) return;
+    state.heartBusy[noteId] = true;
+    var prev = n.teacherLiked === true, prevBy = n.teacherLikedBy || '';
+    var next = !prev;
+    var ident = heartTeacherIdentity();
+    n.teacherLiked = next;
+    n.teacherLikedBy = next ? ident.name : '';
+    state.heartPopNoteId = noteId;
+    render();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.heartBusy[noteId] = false;
+        state.data = normalizeData(res);
+        state.heartPopNoteId = noteId;
+        render();
+        toast(next ? '♥ 선생님 추천을 남겼어요!' : '선생님 추천을 취소했어요.');
+        setTimeout(function () { if (state.heartPopNoteId === noteId) state.heartPopNoteId = null; }, 700);
+      })
+      .withFailureHandler(function (err) {
+        state.heartBusy[noteId] = false;
+        var cur = findNote(noteId);
+        if (cur) { cur.teacherLiked = prev; cur.teacherLikedBy = prevBy; }
+        state.heartPopNoteId = null;
+        render();
+        toast('추천을 저장하지 못했어요. (' + failText(err) + ')');
+      })
+      .toggleNoteHeart({ noteId: noteId, pin: state.adminPin || '', teacherName: ident.name, teacherUserKey: ident.key });
   }
 
   /* ---------- editor view ---------- */
@@ -1782,7 +2762,7 @@
   /* ---------- nav & render ---------- */
   function renderNav() {
     var nav = document.getElementById('navRoot');
-    if (state.view === 'editor') { nav.innerHTML = ''; return; }
+    if (state.view === 'editor' || state.view === 'users') { nav.innerHTML = ''; return; }
     var active = state.view;
     var h = '<nav class="bottom-nav" aria-label="주요 메뉴">';
     h += '<button type="button" class="nav-btn' + (active === 'shelf' ? ' active' : '') + '" data-action="nav" data-view="shelf">책장</button>';
@@ -1798,8 +2778,10 @@
     return '<div class="admin-banner" role="status">' +
       '<div class="admin-banner-text"><span class="admin-banner-dot" aria-hidden="true"></span>' +
       '<span>관리자 모드 ON · 책장과 독서노트를 보며 바로 수정·삭제할 수 있어요</span></div>' +
-      '<button type="button" class="admin-banner-off" data-action="admin-off">관리자 해제</button>' +
-      '</div>';
+      '<div class="admin-banner-actions">' +
+        (state.view === 'users' ? '' : '<button type="button" class="admin-banner-users" data-action="open-users">이용자 관리</button>') +
+        '<button type="button" class="admin-banner-off" data-action="admin-off">관리자 해제</button>' +
+      '</div></div>';
   }
 
   function renderModal() {
@@ -1839,6 +2821,7 @@
       if (state.view === 'notes') app.innerHTML = banner + viewNotes();
       else if (state.view === 'search') app.innerHTML = banner + viewSearch();
       else if (state.view === 'profile') app.innerHTML = banner + viewProfile();
+      else if (state.view === 'users') app.innerHTML = banner + viewUsers();
       else app.innerHTML = banner + viewShelf();
     }
     renderNav();
@@ -1866,6 +2849,7 @@
 
   /* ---------- view switching ---------- */
   function setView(view) {
+    if (view === 'users' && !state.adminPin) { toast('관리자 PIN 인증 후에만 열 수 있어요.'); view = 'profile'; }
     if (state.view === 'editor' && view !== 'editor') {
       saveDraftFromEditor();
       state.editor = null;
@@ -2023,6 +3007,7 @@
   function doAdminOff() {
     state.adminPin = '';
     try { sessionStorage.removeItem(ADMIN_KEY); } catch (e) {}
+    if (state.view === 'users') state.view = 'profile';
     render();
     toast('관리자 모드를 해제했습니다.');
   }
@@ -2835,6 +3820,17 @@
       case 'open-note': openNoteFromDetail(el.getAttribute('data-note-id')); break;
       case 'confirm-yes': confirmYes(); break;
       case 'confirm-no': confirmNo(); break;
+      case 'pick-deco-emoji': pickDecoEmoji(el.getAttribute('data-emoji') || ''); break;
+      case 'pick-deco-ring': pickDecoRing(el.getAttribute('data-ring') || 'none'); break;
+      case 'save-deco': saveDeco(); break;
+      case 'note-heart': toggleNoteHeart(el.getAttribute('data-note-id') || ''); break;
+      case 'open-users': openUsersAdmin(); break;
+      case 'users-back': usersBack(); break;
+      case 'users-filter': state.userAdminFilter = el.getAttribute('data-filter') || 'all'; render(); break;
+      case 'admin-teacher-add': doAdminAddTeacher(el.getAttribute('data-label') || '', ''); break;
+      case 'admin-teacher-add-form': addTeacherFromForm(); break;
+      case 'admin-teacher-remove': askAdminRemoveTeacher(el.getAttribute('data-user-key') || '', el.getAttribute('data-label') || ''); break;
+      case 'admin-user-rename': openRename(el.getAttribute('data-label') || '', el.getAttribute('data-sid') || ''); break;
     }
   }
 
@@ -2854,10 +3850,19 @@
     } else if (t.id === 'renameInput') {
       e.preventDefault();
       saveRename();
+    } else if (t.id === 'teacherNickInput' || t.id === 'teacherNoteInput') {
+      e.preventDefault();
+      addTeacherFromForm();
     }
   }
 
   function onDocInput(e) {
+    var t = e.target;
+    if (t && t.id === 'userSearchInput') {
+      state.userAdminQuery = t.value || '';
+      updateUsersListDom();
+      return;
+    }
     if (state.view !== 'editor') return;
     saveDraftFromEditor();
   }
