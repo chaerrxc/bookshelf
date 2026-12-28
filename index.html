@@ -58,8 +58,8 @@
     }
     .avatar .av-emoji {
       font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-      font-weight: 400; font-size: 1.06em; line-height: 1;
-      transform: translateY(0.03em);
+      font-weight: 400; font-size: 1.04em; line-height: 1;
+      display: grid; place-items: center; transform: none;
     }
 
     /* v5.0 프로필 꾸미기 링 (파스텔 → 투톤 → 그라데이션 → 메탈릭 → 로얄골드 → 마스터) */
@@ -267,7 +267,7 @@
     .deco-emoji-glyph {
       display: grid; place-items: center; width: 100%; height: 100%;
       font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-      line-height: 1; text-align: center; transform: translateY(0.03em);
+      line-height: 1; text-align: center; transform: none;
     }
     .deco-emoji-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(24, 24, 27, .10); }
     .deco-emoji-btn.selected { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(24, 24, 27, .06), 0 3px 9px rgba(24, 24, 27, .12); }
@@ -2111,7 +2111,7 @@
     h += '<label class="field-label" for="inNick">책장에 표시할 닉네임</label>' +
       '<input class="warm-input" id="inNick" type="text" maxlength="24" autocomplete="off" placeholder="예: 책벌레, 사서쌤" value="' + esc(u ? u.label : '') + '">';
     /* v5.1 내 4자리 비밀번호(PIN) */
-    h += '<label class="field-label" for="inPin">내 4자리 비밀번호 (PIN)</label>';
+    h += '<label class="field-label" for="inPin">내 4자리 비밀번호</label>';
     if (pinReady) {
       h += '<div class="pin-protected-row"><span class="pin-protected-badge">🔒 비밀번호 보호 중</span>' +
         '<button type="button" class="text-btn pin-change-toggle" data-action="pin-change-toggle">' + (state.pinChangeOpen ? '비밀번호 변경 닫기' : '비밀번호 변경 (4자리)') + '</button></div>';
@@ -2150,7 +2150,7 @@
         '<button type="button" class="btn-dark admin-users-open" data-action="open-users">이용자 관리 페이지 열기 →</button></div>';
       h += adminToolsHtml();
     } else {
-      h += '<div class="admin-form"><input class="warm-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 PIN">' +
+      h += '<div class="admin-form"><input class="warm-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 비밀번호">' +
         '<button type="button" class="btn-dark" data-action="admin-on">확인</button></div>';
     }
     h += '</section></div>';
@@ -2471,7 +2471,7 @@
     var list = (state.data.teachers || []).slice();
     var h = '<div class="admin-tool-card teacher-registry-card">' +
       '<div class="admin-tool-title">👩‍🏫 선생님 등록 관리</div>' +
-      '<p class="admin-tool-desc">사서 선생님이 관리자 이용자 페이지에서 등록한 선생님만 전체 꾸미기 해금과 ♥ 추천 권한을 가져요. 등록·해제는 관리자 PIN 인증 상태에서만 가능해요.</p>';
+      '<p class="admin-tool-desc">사서 선생님이 관리자 이용자 페이지에서 등록한 선생님만 전체 꾸미기 해금과 ♥ 추천 권한을 가져요. 등록·해제는 관리자 비밀번호 인증 상태에서만 가능해요.</p>';
     if (list.length) {
       h += '<div class="teacher-list">' + list.map(function (t) {
         var metaBits = [];
@@ -2505,7 +2505,7 @@
     doAdminAddTeacher(nick, noteEl ? noteEl.value : '');
   }
   function doAdminAddTeacher(nickname, note) {
-    if (!state.adminPin) { toast('관리자 PIN 인증 후에만 등록할 수 있어요.'); return; }
+    if (!state.adminPin) { toast('관리자 비밀번호 인증 후에만 등록할 수 있어요.'); return; }
     var nick = String(nickname || '').replace(/\s+/g, ' ').trim();
     if (!nick) { toast('선생님 닉네임을 입력해 주세요.'); return; }
     google.script.run
@@ -2523,7 +2523,7 @@
     openConfirm({
       title: '선생님 목록에서 해제',
       message: '‘' + (nickname || userKey) + '’ 선생님을 명부에서 해제할까요?',
-      note: '해제하면 전체 꾸미기 해금과 ♥ 추천 권한이 바로 사라져요. (관리자 PIN 권한은 그대로예요.)',
+      note: '해제하면 전체 꾸미기 해금과 ♥ 추천 권한이 바로 사라져요. (관리자 비밀번호 권한은 그대로예요.)',
       confirmLabel: '해제',
       danger: true,
       onYes: function () { doAdminRemoveTeacher(userKey, nickname); }
@@ -2677,7 +2677,7 @@
       .adminGetUserPins({ pin: state.adminPin || '' });
   }
   function askAdminResetPin(key, label) {
-    if (!state.adminPin) { toast('관리자 PIN 인증 후에만 초기화할 수 있어요.'); return; }
+    if (!state.adminPin) { toast('관리자 비밀번호 인증 후에만 초기화할 수 있어요.'); return; }
     if (!key && !label) return;
     openConfirm({
       title: '비밀번호 초기화',
@@ -2738,7 +2738,7 @@
   function viewUsers() {
     if (!state.adminPin) {
       return '<div class="view-users"><div class="users-topbar"><button type="button" class="back-btn" data-action="users-back">' + iconChevronLeft() + ' 돌아가기</button></div>' +
-        '<div class="err">관리자 PIN 인증 후에만 열 수 있는 페이지예요.</div></div>';
+        '<div class="err">관리자 비밀번호 인증 후에만 열 수 있는 페이지예요.</div></div>';
     }
     var all = allUsersList();
     var teacherCount = all.filter(function (s) { return s.inRegistry; }).length;
@@ -2768,7 +2768,7 @@
       '</div>';
   }
   function openUsersAdmin() {
-    if (!state.adminPin) { toast('관리자 PIN 인증 후에만 열 수 있어요.'); return; }
+    if (!state.adminPin) { toast('관리자 비밀번호 인증 후에만 열 수 있어요.'); return; }
     if (state.view !== 'users') state.usersReturnView = state.view || 'profile';
     state.view = 'users';
     state.userAdminFilter = 'all';
@@ -3261,7 +3261,7 @@
 
   /* ---------- view switching ---------- */
   function setView(view) {
-    if (view === 'users' && !state.adminPin) { toast('관리자 PIN 인증 후에만 열 수 있어요.'); view = 'profile'; }
+    if (view === 'users' && !state.adminPin) { toast('관리자 비밀번호 인증 후에만 열 수 있어요.'); view = 'profile'; }
     if (view !== 'student') state.studentPage = null;
     if (state.view === 'editor' && view !== 'editor') {
       saveDraftFromEditor();
@@ -3393,7 +3393,7 @@
     var pin = pinEl ? String(pinEl.value || '').replace(/\D/g, '').slice(0, 4) : '';
     if (protectedNow && !pin) pin = String(u0.userPin || '');
     if (!/^\d{4}$/.test(pin)) {
-      toast('내 4자리 비밀번호(PIN)를 숫자 4자리로 정해 주세요.');
+      toast('내 4자리 비밀번호를 숫자 4자리로 정해 주세요.');
       if (pinEl) { try { pinEl.focus(); } catch (e) {} }
       return;
     }
