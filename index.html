@@ -256,8 +256,9 @@
     }
     .deco-emoji-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(24, 24, 27, .10); }
     .deco-emoji-btn.selected { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(24, 24, 27, .06), 0 3px 9px rgba(24, 24, 27, .12); }
-    .deco-emoji-btn:disabled { cursor: default; opacity: .42; background: #F1EFEB; }
-    .deco-emoji-btn .deco-tile-lock { position: absolute; right: 3px; bottom: 3px; font-size: .56rem; line-height: 1; opacity: .95; }
+    .deco-emoji-btn:disabled { cursor: default; opacity: 1; background: #F4F1EC; }
+    .deco-emoji-btn:disabled .deco-emoji-glyph, .deco-emoji-btn:disabled .deco-basic-glyph { opacity: .5; filter: grayscale(.25); }
+    .deco-emoji-btn .deco-tile-lock { position: absolute; right: 2px; bottom: 2px; font-size: .5rem; line-height: 1.1; font-weight: 800; color: #71717a; background: rgba(255,255,255,.95); border: 1px solid #e4e0da; border-radius: 5px; padding: 0 3px; opacity: 1; white-space: nowrap; }
     .deco-ring-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     @media (min-width: 640px) { .deco-ring-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; } }
     .deco-ring-btn {
@@ -267,8 +268,9 @@
     }
     .deco-ring-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(24, 24, 27, .10); }
     .deco-ring-btn.selected { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(24, 24, 27, .06), 0 3px 9px rgba(24, 24, 27, .12); }
-    .deco-ring-btn:disabled { cursor: default; opacity: .45; background: #F1EFEB; }
-    .deco-ring-btn .deco-tile-lock { position: absolute; right: 5px; top: 5px; font-size: .58rem; line-height: 1; }
+    .deco-ring-btn:disabled { cursor: default; opacity: 1; background: #F4F1EC; }
+    .deco-ring-btn:disabled .deco-ring-swatch, .deco-ring-btn:disabled .deco-ring-name { opacity: .5; }
+    .deco-ring-btn .deco-tile-lock { position: absolute; right: 4px; top: 4px; font-size: .54rem; line-height: 1.1; font-weight: 800; color: #71717a; background: rgba(255,255,255,.95); border: 1px solid #e4e0da; border-radius: 5px; padding: 0 3px; white-space: nowrap; }
     .deco-ring-swatch { --av-bg: #FFFFFF; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; display: inline-block; box-sizing: border-box; }
     .deco-ring-swatch.ring-none { border: 2px solid #D6D1C8; background: #fff; }
     .deco-ring-name { font-size: .68rem; font-weight: 700; color: #52525b; line-height: 1.2; text-align: center; word-break: keep-all; }
@@ -898,7 +900,6 @@
     .deco-locked-head { display: flex; align-items: baseline; gap: 7px; margin: 4px 2px 0; flex-wrap: wrap; }
     .deco-locked-title { font-size: .88rem; font-weight: 800; color: var(--ink); }
     .deco-locked-sub { font-size: .74rem; color: #8a8a93; }
-    .deco-emoji-btn .deco-tile-lock { background: rgba(255,255,255,.9); border-radius: 4px; padding: 0 2px; right: 2px; bottom: 2px; }
     .admin-on-wrap { flex-wrap: wrap; }
     .admin-users-open { margin-left: auto; padding: 12px 18px; font-size: .9rem; }
     .admin-banner-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
