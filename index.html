@@ -465,15 +465,28 @@
     .filter-pill:hover { background: #ece9e3; }
     .filter-pill.active { background: var(--ink); color: #fff; }
     .filter-pill sup { font-size: .66em; font-weight: 700; margin-left: 3px; position: relative; top: -3px; opacity: .72; }
-    /* ---------- v5.6 교사 전용 학년·학급·기간 필터 ---------- */
+    /* ---------- v5.6.1 교사 전용 학년·학급·기간 필터 — 접기/펼치기 아코디언 · 테두리·구분선 없는 크림 카드 ---------- */
     .teacher-filter-card {
-      background: var(--card); border: 1px solid var(--line-strong); border-radius: 18px;
-      padding: 14px 16px 15px; margin: 2px 0 18px;
+      background: var(--card); border: none; border-radius: 18px;
+      margin: 2px 0 18px;
     }
-    .tf-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 12px; }
+    .teacher-filter-card > summary {
+      list-style: none; cursor: pointer; user-select: none;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+      padding: 14px 16px;
+    }
+    .teacher-filter-card > summary::-webkit-details-marker { display: none; }
+    .teacher-filter-card > summary::after {
+      content: '펼치기 ▾'; flex: 0 0 auto;
+      font-size: .74rem; font-weight: 700; color: #71717a;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: 3px 10px; white-space: nowrap;
+    }
+    .teacher-filter-card[open] > summary::after { content: '접기 ▴'; }
     .tf-title { font-size: .86rem; font-weight: 800; color: var(--ink); letter-spacing: -.02em; white-space: nowrap; }
     .tf-count { margin-left: auto; font-size: .8rem; color: #52525b; font-weight: 600; white-space: nowrap; }
     .tf-count b { font-weight: 800; color: var(--ink); }
+    .tf-body { padding: 0 16px 15px; display: flex; flex-direction: column; gap: 13px; }
     .tf-reset {
       flex: 0 0 auto; border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft);
       border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: .76rem; font-weight: 700;
@@ -481,8 +494,8 @@
     }
     .tf-reset:hover { background: #faf8f5; }
     .tf-reset:disabled { opacity: .42; cursor: default; }
-    .tf-group { display: flex; align-items: flex-start; gap: 10px; padding-top: 10px; border-top: 1px solid #e7e3dd; }
-    .tf-group:first-of-type { padding-top: 0; border-top: none; }
+    .tf-foot { display: flex; justify-content: flex-end; }
+    .tf-group { display: flex; align-items: flex-start; gap: 10px; }
     .tf-label { flex: 0 0 34px; font-size: .78rem; font-weight: 700; color: var(--muted); padding-top: 8px; white-space: nowrap; }
     .tf-main { flex: 1; min-width: 0; }
     .tf-pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -508,7 +521,9 @@
     .tf-hint { flex: 1 0 100%; margin: 0; font-size: .74rem; color: var(--muted); font-weight: 500; line-height: 1.45; }
     .tf-hint.tf-warn { color: #b45309; font-weight: 600; }
     @media (max-width: 560px) {
-      .teacher-filter-card { padding: 13px 13px 14px; border-radius: 16px; }
+      .teacher-filter-card { border-radius: 16px; }
+      .teacher-filter-card > summary { padding: 13px 14px; }
+      .tf-body { padding: 0 14px 14px; gap: 12px; }
       .tf-group { flex-direction: column; gap: 7px; }
       .tf-label { flex: none; padding-top: 0; }
       .tf-main { width: 100%; }
@@ -974,7 +989,7 @@
     .cover-fallback-card .cf-author { font-size: .66rem; font-weight: 500; opacity: .72; line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .shelf-row.cover-mode .add-box { width: 100px; height: 150px; margin-left: 2px; }
 
-    /* ---------- v5.6 독서노트 쓴 책(책장 주인 기준) — 살짝 뽑아 놓은 책 + 작은 인덱스 탭 ---------- */
+    /* ---------- v5.6.1 독서노트 쓴 책(책장 주인 기준) — 살짝 돌출 + 책등 맨 위 3px 컬러 인덱스 바 / 앞표지 우측 상단 인덱스 탭 ---------- */
     .spine-btn, .cover-btn { position: relative; }
     .spine-btn.has-note img, .spine-btn.has-note .spine-fallback {
       transform: translateY(-7px);
@@ -984,26 +999,21 @@
       transform: translateY(-4px);
       box-shadow: 0 5px 14px rgba(24, 24, 27, .16);
     }
-    .book-note-tab {
-      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-      display: inline-flex; align-items: center; justify-content: center; gap: 1px;
-      min-width: 15px; height: 15px; padding: 0 4px; border-radius: 6px 6px 5px 5px;
-      background: #fff; color: #3f3f46;
-      box-shadow: 0 1px 3px rgba(24, 24, 27, .22), inset 0 0 0 1px rgba(24, 24, 27, .08);
-      font-size: 8.5px; font-weight: 800; line-height: 1; white-space: nowrap;
-      pointer-events: none; z-index: 3;
+    /* 책등 인덱스 바 — 높이 3px, 책등 가로 폭 100%에 딱 맞춤, 아이콘·텍스트 없음 */
+    .book-index-bar {
+      position: absolute; top: -7px; left: 0; right: 0; width: 100%; height: 3px;
+      border-radius: 2px 2px 0 0; background: #16A34A;
+      pointer-events: none; z-index: 3; transition: top .16s ease;
     }
-    .book-note-tab.has-heart { color: #be123c; }
-    .book-note-badge {
-      position: absolute; top: 5px; right: 5px;
-      display: inline-flex; align-items: center; justify-content: center; gap: 1px;
-      min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
-      background: rgba(255, 255, 255, .94); color: #3f3f46;
-      box-shadow: 0 1px 4px rgba(24, 24, 27, .22), inset 0 0 0 1px rgba(24, 24, 27, .08);
-      font-size: 9.5px; font-weight: 800; line-height: 1; pointer-events: none; z-index: 3;
+    .book-index-bar.is-teacher { background: #EF4444; }
+    /* 앞표지 우측 상단 인덱스 탭 — 14 × 20, 아이콘·텍스트 없음 */
+    .book-index-tab {
+      position: absolute; top: -4px; right: 8px; width: 14px; height: 20px;
+      border-radius: 0 0 3px 3px; background: #16A34A;
+      box-shadow: 0 1px 3px rgba(24, 24, 27, .28);
+      pointer-events: none; z-index: 3; transition: top .16s ease;
     }
-    .book-note-badge.has-heart { color: #be123c; }
-    .book-note-heart { font-size: 8px; color: #e11d48; line-height: 1; margin-left: 1px; }
+    .book-index-tab.is-teacher { background: #EF4444; }
 
     @media (min-width: 1024px) {
       .view-shelf {
@@ -1055,6 +1065,8 @@
       .cover-btn:hover img, .cover-btn:focus-visible img { transform: translateY(-6px); filter: brightness(1.03); }
       .spine-btn.has-note:hover img, .spine-btn.has-note:focus-visible img { transform: translateY(-11px); filter: brightness(1.03); }
       .cover-btn.has-note:hover img, .cover-btn.has-note:focus-visible img { transform: translateY(-9px); filter: brightness(1.03); }
+      .spine-btn.has-note:hover .book-index-bar, .spine-btn.has-note:focus-visible .book-index-bar { top: -11px; }
+      .cover-btn.has-note:hover .book-index-tab, .cover-btn.has-note:focus-visible .book-index-tab { top: -9px; }
     }
 
     @media (max-width: 560px) {
@@ -1501,6 +1513,9 @@
     noteTermFilter: 'all',
     noteDateFrom: '',
     noteDateTo: '',
+    /* v5.6.1 필터 아코디언 열림 상태 (기본 접힘 · 리렌더링 뒤에도 유지) */
+    teacherFilterOpen: false,
+    adminUserFilterOpen: false,
     currentUser: null,
     adminPin: '',
     loginRole: 'student',
@@ -2149,9 +2164,8 @@
   }
   function noteBadgeHtml(noted, mode) {
     if (!noted) return '';
-    var cls = (mode === 'cover') ? 'book-note-badge' : 'book-note-tab';
-    return '<span class="' + cls + (noted.heart ? ' has-heart' : '') + '" aria-hidden="true">✎' +
-      (noted.heart ? '<span class="book-note-heart">♥</span>' : '') + '</span>';
+    var cls = (mode === 'cover') ? 'book-index-tab' : 'book-index-bar';
+    return '<span class="' + cls + (noted.heart ? ' is-teacher' : '') + '" aria-hidden="true"></span>';
   }
 
   function spineFallbackHtml(title, pub, h) {
@@ -2603,15 +2617,29 @@
     }
     return true;
   }
+  /** v5.6.1 필터 접기/펼치기 summary 우측 문구 — 조건이 없으면 '표시 N건', 있으면 '1학년 · 2반 · 표시 N건' */
+  function filterSummaryText(parts, count, unit) {
+    return (parts.length ? esc(parts.join(' · ')) + ' · ' : '') + '표시 <b' + (unit === '명' ? ' id="usersGcnCount"' : '') + '>' + count + '</b>' + esc(unit);
+  }
   function teacherFilterCardHtml(shownCount, t) {
     var active = teacherNoteFilterActive(t);
     function pill(action, val, label, sel) {
       return '<button type="button" class="tf-pill' + (sel ? ' active' : '') + '" data-action="' + action + '" data-value="' + esc(val) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + esc(label) + '</button>';
     }
-    var h = '<div class="teacher-filter-card" role="group" aria-label="교사 전용 학년·학급·기간 필터">' +
-      '<div class="tf-head"><span class="tf-title">👩‍🏫 교사 전용 필터</span>' +
-      '<span class="tf-count">표시 <b>' + shownCount + '</b>건</span>' +
-      '<button type="button" class="tf-reset" data-action="teacher-filter-reset"' + (active ? '' : ' disabled') + '>초기화</button></div>' +
+    var parts = [];
+    if (t.grade !== 'all') parts.push(t.grade + '학년');
+    if (t.cls !== 'all') parts.push(t.cls + '반');
+    if (t.term === 'term1') parts.push('1학기');
+    else if (t.term === 'term2') parts.push('2학기');
+    else if (t.term === 'custom') {
+      var fromShort = t.from ? t.from.slice(5).replace('-', '/') : '';
+      var toShort = t.to ? t.to.slice(5).replace('-', '/') : '';
+      parts.push((fromShort || toShort) ? ((fromShort || '') + '~' + (toShort || '')) : '직접 선택');
+    }
+    var h = '<details class="teacher-filter-card tf-fold" data-tf-fold="notes"' + (state.teacherFilterOpen ? ' open' : '') + '>' +
+      '<summary><span class="tf-title">👩‍🏫 교사 전용 필터</span>' +
+      '<span class="tf-count">' + filterSummaryText(parts, shownCount, '건') + '</span></summary>' +
+      '<div class="tf-body">' +
       '<div class="tf-group"><span class="tf-label">학년</span><div class="tf-main"><div class="tf-pills">' +
       pill('teacher-filter-grade', 'all', '전체', t.grade === 'all') +
       pill('teacher-filter-grade', '1', '1학년', t.grade === '1') +
@@ -2639,7 +2667,9 @@
         (invalidRange ? '<p class="tf-hint tf-warn">시작일이 종료일보다 늦어요. 날짜를 바꿔 주세요.</p>' : '<p class="tf-hint">날짜를 비워 두면 그쪽 기간은 제한하지 않아요.</p>') +
         '</div>';
     }
-    h += '</div></div></div>';
+    h += '</div></div>' +
+      '<div class="tf-foot"><button type="button" class="tf-reset" data-action="teacher-filter-reset"' + (active ? '' : ' disabled') + '>초기화</button></div>' +
+      '</div></details>';
     return h;
   }
 
@@ -3659,10 +3689,13 @@
     function pill(action, val, label, sel) {
       return '<button type="button" class="tf-pill' + (sel ? ' active' : '') + '" data-action="' + action + '" data-value="' + esc(val) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + esc(label) + '</button>';
     }
-    var h = '<div class="teacher-filter-card users-gcn-card" role="group" aria-label="학년·학급 필터">' +
-      '<div class="tf-head"><span class="tf-title">🎓 학년·학급 필터</span>' +
-      '<span class="tf-count">표시 <b id="usersGcnCount">' + shownCount + '</b>명</span>' +
-      '<button type="button" class="tf-reset" data-action="users-gcn-reset"' + (active ? '' : ' disabled') + '>초기화</button></div>' +
+    var parts = [];
+    if (g !== 'all') parts.push(g + '학년');
+    if (c !== 'all') parts.push(c + '반');
+    var h = '<details class="teacher-filter-card users-gcn-card tf-fold" data-tf-fold="users"' + (state.adminUserFilterOpen ? ' open' : '') + '>' +
+      '<summary><span class="tf-title">🎓 학년·학급 필터</span>' +
+      '<span class="tf-count">' + filterSummaryText(parts, shownCount, '명') + '</span></summary>' +
+      '<div class="tf-body">' +
       '<div class="tf-group"><span class="tf-label">학년</span><div class="tf-main"><div class="tf-pills">' +
       pill('users-filter-grade', 'all', '전체', g === 'all') +
       pill('users-filter-grade', '1', '1학년', g === '1') +
@@ -3673,7 +3706,8 @@
       pill('users-filter-class', 'all', '전체', c === 'all') +
       teacherClassOptions().map(function (cc) { return pill('users-filter-class', cc, cc + '반', c === cc); }).join('') +
       '</div></div></div>' +
-      '</div>';
+      '<div class="tf-foot"><button type="button" class="tf-reset" data-action="users-gcn-reset"' + (active ? '' : ' disabled') + '>초기화</button></div>' +
+      '</div></details>';
     return h;
   }
   function userPinKeyFor(s) {
@@ -3862,6 +3896,7 @@
     state.userAdminQuery = '';
     state.userAdminGrade = 'all';
     state.userAdminClass = 'all';
+    state.adminUserFilterOpen = false;
     state.detailItemId = null;
     state.confirm = null;
     state.pinReveal = {};
@@ -5803,6 +5838,14 @@
     document.body.addEventListener('focusin', onDocFocusIn);
     document.body.addEventListener('change', onDocChange);
     document.body.addEventListener('mousedown', onDocMousedown);
+    /* v5.6.1 필터 아코디언 — 사용자가 펼쳐 둔 상태를 state 에 저장해 리렌더링 뒤에도 유지 */
+    document.addEventListener('toggle', function (e) {
+      var el = e.target;
+      if (!el || !el.getAttribute) return;
+      var kind = el.getAttribute('data-tf-fold');
+      if (kind === 'notes') state.teacherFilterOpen = !!el.open;
+      else if (kind === 'users') state.adminUserFilterOpen = !!el.open;
+    }, true);
     loadData();
     try {
       if (typeof MutationObserver !== 'undefined') {
