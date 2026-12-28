@@ -181,10 +181,11 @@
     }
 
     /* ---------- v5.0 독서노트 선생님 추천 하트 ---------- */
-    .note-heart-row { display: flex; justify-content: flex-end; align-items: center; margin-top: 12px; }
+    .note-heart-row { display: flex; justify-content: flex-end; align-items: center; margin-top: 8px; }
     .heart-btn {
-      display: inline-flex; align-items: center; gap: 5px; border: none; background: transparent;
-      padding: 5px 8px; border-radius: 999px; cursor: pointer; font-family: inherit; color: #8a8a93;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: none; background: transparent;
+      min-height: 44px; padding: 8px 16px; border-radius: 999px; cursor: pointer; font-family: inherit; color: #8a8a93;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
       transition: background .15s ease, color .15s ease;
     }
     .heart-btn:hover { background: #fff; color: #F43F5E; }
@@ -223,7 +224,7 @@
       font-size: .76rem; font-weight: 800; white-space: nowrap;
     }
     .deco-card {
-      display: flex; align-items: center; gap: 18px; background: linear-gradient(135deg, #FAF8F4, #F4F2EE);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; background: linear-gradient(135deg, #FAF8F4, #F4F2EE);
       border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-bottom: 14px;
     }
     .deco-preview-wrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 88px; }
@@ -317,6 +318,61 @@
       .avatar.ring-master-holo, .deco-ring-swatch.ring-master-holo,
       .avatar.ring-master-starlight, .deco-ring-swatch.ring-master-starlight,
       .heart-glyph.heart-pop { animation: none; }
+    }
+
+    /* ---------- v5.3 이모티콘 선택 티켓(드래프트 픽) ---------- */
+    .deco-ticket-wrap { flex-basis: 100%; width: 100%; margin-top: 2px; }
+    .ticket-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+      border: 1.5px solid #FCD34D; border-radius: 16px; padding: 12px 14px; cursor: pointer; text-align: left;
+      background: linear-gradient(135deg, #FFF7DB, #FFEDB8); font-family: inherit;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, .18); transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .ticket-banner:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(245, 158, 11, .26); }
+    .ticket-banner .tb-main { display: block; font-size: .92rem; font-weight: 800; color: #78350F; letter-spacing: -.02em; line-height: 1.4; word-break: keep-all; }
+    .ticket-banner .tb-sub { display: block; margin-top: 2px; font-size: .74rem; font-weight: 600; color: #92400E; line-height: 1.4; word-break: keep-all; }
+    .ticket-banner .tb-go { flex: 0 0 auto; background: #fff; color: #92400E; border: 1px solid #FDE68A; border-radius: 999px; padding: 6px 11px; font-size: .74rem; font-weight: 800; white-space: nowrap; }
+    .ticket-next { border: 1px dashed #FCD34D; border-radius: 13px; background: #FFFBEB; padding: 9px 12px; font-size: .78rem; font-weight: 700; color: #92400E; line-height: 1.45; word-break: keep-all; }
+    .ticket-next b { color: #78350F; font-size: .86rem; }
+    .ticket-next span { color: #B45309; font-weight: 600; }
+    .deco-fold-chip { display: inline-block; margin-left: 7px; font-size: .72rem; font-weight: 800; color: #15803D; background: #DCFCE7; border-radius: 999px; padding: 2px 9px; vertical-align: 1px; white-space: nowrap; }
+    .deco-emoji-btn.ticket-locked { cursor: pointer; }
+    .deco-emoji-btn.ticket-locked .deco-emoji-glyph { opacity: .42; filter: grayscale(.45); }
+    .deco-emoji-btn .deco-tile-lock.ticket { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+    .deco-emoji-btn.ticket-locked:hover { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(24, 24, 27, .10); }
+    .modal.ticket-modal { max-width: 520px; }
+    .ticket-head h3 { font-size: 1.14rem; font-weight: 800; letter-spacing: -.03em; margin: 0 0 6px; padding-right: 28px; }
+    .ticket-sub { font-size: .82rem; color: #71717a; margin: 0; line-height: 1.55; word-break: keep-all; font-weight: 600; }
+    .ticket-step { display: inline-block; margin-top: 8px; font-size: .72rem; font-weight: 800; color: #92400E; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 999px; padding: 3px 10px; }
+    .ticket-loading { padding: 34px 10px; text-align: center; font-size: .9rem; font-weight: 700; color: #92400E; }
+    .ticket-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 10px; }
+    .ticket-card {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      border: 2px solid var(--line); border-radius: 20px; background: #FAF8F4; padding: 14px 6px 12px;
+      font-family: inherit; cursor: pointer; transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+    .ticket-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(24, 24, 27, .10); }
+    .ticket-card.selected { border-color: #F59E0B; background: #FFFBEB; box-shadow: 0 0 0 3px rgba(245, 158, 11, .20), 0 6px 16px rgba(245, 158, 11, .18); }
+    .ticket-emoji-box { width: 76px; height: 76px; display: grid; place-items: center; border-radius: 18px; background: #fff; border: 1px solid var(--line); font-size: 2.6rem; }
+    .ticket-emoji-glyph { display: grid; place-items: center; width: 100%; height: 100%; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; line-height: 1; text-align: center; transform: none; }
+    .ticket-cat-name { margin-top: 4px; font-size: .76rem; font-weight: 800; color: #52525b; word-break: keep-all; text-align: center; line-height: 1.3; }
+    .ticket-pick-label { font-size: .72rem; font-weight: 800; color: #a1a1aa; }
+    .ticket-card.selected .ticket-pick-label { color: #B45309; }
+    .ticket-note { font-size: .76rem; color: #71717a; line-height: 1.5; word-break: keep-all; text-align: center; margin-top: 2px; }
+    .modal .btn-dark:disabled { opacity: .45; cursor: default; }
+    .deco-emoji-btn.deco-teaser { border: 1.5px dashed #D6D1C8; background: #FAF8F4; cursor: pointer; }
+    .deco-emoji-btn.deco-teaser:hover { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(24, 24, 27, .08); }
+    .deco-teaser-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1; pointer-events: none; }
+    .deco-teaser-dots { font-size: 1.2rem; font-weight: 800; color: #a1a1aa; letter-spacing: .04em; }
+    .deco-teaser-more { font-size: .6rem; font-weight: 800; color: #71717a; white-space: nowrap; }
+    .deco-emoji-btn.deco-teaser.teacher { border-color: #C7D2FE; background: #F5F7FF; }
+    .deco-emoji-btn.deco-teaser.teacher .deco-teaser-more { color: #4338CA; }
+    @media (max-width: 420px) {
+      .ticket-cards { gap: 7px; }
+      .ticket-card { padding: 12px 4px 10px; border-radius: 16px; }
+      .ticket-emoji-box { width: 62px; height: 62px; font-size: 2.15rem; border-radius: 15px; }
+      .ticket-cat-name { font-size: .7rem; }
+      .ticket-pick-label { font-size: .66rem; }
     }
 
     /* ---------- shelf view ---------- */
@@ -1126,7 +1182,8 @@
         'adminRenameStudent', 'adminDeleteStudent', 'adminBulkDeleteByOwner',
         'adminClearAllDemo', 'adminClearAllRecords', 'getBookSourceStatus',
         'saveProfileStyle', 'toggleNoteHeart', 'adminAddTeacher', 'adminRemoveTeacher',
-        'registerOrLoginProfile', 'changeUserPin', 'adminGetUserPins', 'adminResetUserPin'
+        'registerOrLoginProfile', 'changeUserPin', 'adminGetUserPins', 'adminResetUserPin',
+        'openEmojiTicket', 'claimEmojiTicket'
       ];
 
       function callApi(action, args) {
@@ -1238,15 +1295,15 @@
     { key: 'master', label: '마스터', rings: ['master-holo', 'master-starlight'] }
   ];
   var DECO_EMOJI_CATS = [
-    { key: 'books', label: '📚 책 · 노트', emojis: ['📒', '📕', '📗', '📘', '📔', '📓', '📙', '📚', '📖'] },
-    { key: 'hearts', label: '🩷 하트', emojis: ['🩷', '❤️', '🧡', '💛', '💚', '🩵', '💙', '💜', '🖤', '🩶', '🤍', '🤎'] },
-    { key: 'fruits', label: '🍓 과일', emojis: ['🍏', '🍎', '🍐', '🍊', '🍋', '🍋‍🟩', '🍌', '🍉', '🍇', '🍓', '🫐', '🍈', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍅', '🥑'] },
-    { key: 'snacks', label: '🍰 간식 · 디저트', emojis: ['🧀', '🥞', '🍔', '🍕', '🥐', '🥟', '🍙', '🍥', '🍡', '🍧', '🍨', '🍰', '🍭', '🍫', '🎂', '🧃'] },
-    { key: 'animals', label: '🐶 동물', emojis: ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐯', '🦁', '🐮', '🐸', '🐥', '🐙', '🦕', '🦖', '🐡', '🐠', '🦈', '🫍', '🦭', '🐊'] },
-    { key: 'sports', label: '👑 스포츠 · 왕관', emojis: ['👑', '⚽️', '🏀', '⚾️', '🎾', '🏐', '🎱', '🥋', '🥊', '🚀'] },
-    /* v5.2 선생님 전용(46종) — 승인된 선생님·관리자만 사용. 학생 랜덤 해금 풀에서는 제외한다.
+    { key: 'books', label: '📚 책 · 노트', emojis: ['📕', '📗', '📘', '📙', '📚', '📖', '📓', '📔', '📒', '✏️', '🖍️', '🔍'] },
+    { key: 'hearts', label: '🩷 하트', emojis: ['❤️', '🩷', '🧡', '💛', '💚', '🩵', '💙', '💜', '🤎', '🩶', '🖤', '🤍'] },
+    { key: 'fruits', label: '🍓 과일·채소', emojis: ['🍎', '🍓', '🍒', '🍇', '🫐', '🍊', '🍋', '🍋‍🟩', '🍌', '🍐', '🍏', '🍉', '🥝', '🥑', '🥭', '🍍', '🍑', '🫑', '🥕', '🌽', '🍠'] },
+    { key: 'snacks', label: '🍰 간식 · 디저트', emojis: ['🍞', '🥐', '🥞', '🍰', '🎂', '🍮', '🍩', '🍪', '🍫', '🍭', '🍧', '🍨', '🍡', '🍔', '🍕', '🍿', '🍙', '🥛', '☕️', '🧋', '🧃'] },
+    { key: 'animals', label: '🐶 동물', emojis: ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐯', '🦁', '🐮', '🐥', '🐸', '🦕', '🦖', '🐙', '🦭', '🐠', '🐡', '🦈'] },
+    { key: 'sports', label: '👑 스포츠 · 왕관', emojis: ['⚽️', '🏀', '⚾️', '🎾', '🏐', '🎱', '🏓', '🏸', '🤿', '🥋', '🥊', '🎨', '🩰', '🎤', '🎧', '🎮', '🚀', '👑'] },
+    /* v5.2 선생님 전용 → v5.3 34종(12종 제외) — 승인된 선생님·관리자만 사용. 학생 티켓 후보 풀에서는 제외한다.
      * ZWJ(U+200D)·피부톤(U+1F3FB/1F3FC) 조합을 자르지 않고 그대로 보존한다. */
-    { key: 'teacher', label: '👩‍🏫 선생님 전용', teacherOnly: true, emojis: ['🧑🏻‍🏫','👨🏻‍🏫','👩🏻‍🏫','👩🏻‍🎓','🧑🏻‍🎓','👨🏻‍🎓','👩🏻‍💻','🧑🏻‍💻','👨🏻‍💻','👩🏻‍💼','🧑🏻‍💼','👨🏻‍💼','🕵🏻‍♀️','🕵🏻','🕵🏻‍♂️','👩🏻‍⚕️','🧑🏻‍⚕️','👨🏻‍⚕️','👩🏻‍🚀','🧑🏻‍🚀','👨🏻‍🚀','👩🏻‍⚖️','🧑🏻‍⚖️','👨🏼‍⚖️','👸🏻','🫅🏻','🤴🏻','🦸🏻‍♀️','🦸🏻','🦸🏻‍♂️','🦹🏻‍♀️','🦹🏻','🦹🏻‍♂️','🧙🏻‍♀️','🧙🏻','🧙🏻‍♂️','💁🏻‍♀️','💁🏻','💁🏻‍♂️','🧏🏻‍♀️','🧏🏻','🧏🏻‍♂️','✌🏻','👍🏻','👏🏻','🫶🏻'] }
+    { key: 'teacher', label: '👩‍🏫 선생님 전용', teacherOnly: true, emojis: ['🧑🏻‍🏫', '👨🏻‍🏫', '👩🏻‍🏫', '👩🏻‍🎓', '🧑🏻‍🎓', '👨🏻‍🎓', '👩🏻‍💻', '🧑🏻‍💻', '👨🏻‍💻', '👩🏻‍💼', '🧑🏻‍💼', '👨🏻‍💼', '🕵🏻‍♀️', '🕵🏻', '🕵🏻‍♂️', '👩🏻‍⚕️', '🧑🏻‍⚕️', '👨🏻‍⚕️', '👩🏻‍🚀', '🧑🏻‍🚀', '👨🏻‍🚀', '👩🏻‍⚖️', '🧑🏻‍⚖️', '👨🏼‍⚖️', '👸🏻', '🫅🏻', '🤴🏻', '💁🏻‍♀️', '💁🏻', '💁🏻‍♂️', '✌🏻', '👍🏻', '👏🏻', '🫶🏻'] }
   ];
   var DECO_MILESTONES = [5, 8, 10, 12, 15, 18, 20, 25, 30, 40, 50];
   var DECO_CROWN_EMOJI = '👑';
@@ -1254,7 +1311,8 @@
   var DECO_CROWN_THRESHOLD = 30;
   var DECO_MASTER_RINGS = ['master-holo', 'master-starlight'];
   var DECO_MASTER_THRESHOLD = 50;
-  var DECO_EMOJI_ALLOC = [4, 4, 4, 5, 5, 5, 6, 6, 25, 24];
+  /* v5.3 이모티콘 선택 티켓 — 마일스톤마다 1장(earnedTickets), 일반 이모티콘 103종(👑 제외) 중 랜덤 3개 후보 → 1개 선택 */
+  var DECO_TICKET_CHOICES = 3;
   /* v5.2 띠지(링) 고정 개수 해금표 — 서버 Code.gs DECO_RING_THRESHOLDS 와 반드시 동일 */
   var DECO_RING_THRESHOLDS = {
     'none': 0,
@@ -1308,7 +1366,8 @@
     decoDraft: null,
     decoDraftKey: '',
     decoSaving: false,
-    heartBusy: {},
+    ticketModal: null,
+    heartSync: {},
     heartPopNoteId: null,
     userAdminFilter: 'all',
     userAdminQuery: '',
@@ -1378,7 +1437,7 @@
     // VARIATION SELECTOR-16(\uFE0F)만 지운다. ZWJ(\u200D)는 유지해 🍋‍🟩 같은 시퀀스를 보존한다.
     return String(v === null || v === undefined ? '' : v).replace(/\uFE0F/g, '').trim();
   }
-  /* v5.2 꾸미기 해금 — 이모티콘은 학생별 시드 랜덤(v5.1 유지), 띠지는 고정 개수(v5.2) · 서버 Code.gs decoUnlockTableFor_ 와 100% 동일 */
+  /* v5.3 꾸미기 해금 — 띠지는 v5.2 고정 개수, 이모티콘은 티켓(랜덤 3개 중 1개 선택)으로 획득 · 서버 Code.gs 와 동일 규칙 */
   function decoAllEmojis() {
     var out = [];
     DECO_EMOJI_CATS.forEach(function (c) { c.emojis.forEach(function (e) { out.push(e); }); });
@@ -1389,32 +1448,13 @@
     DECO_RING_CATS.forEach(function (c) { c.rings.forEach(function (r) { if (r !== 'none') out.push(r); }); });
     return out;
   }
-  function decoSeedFromKey(userKey, salt) {
-    var s = String(userKey || '') + '|' + String(salt || '');
-    var h = 2166136261 >>> 0;
-    for (var i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619) >>> 0;
-    }
-    return h >>> 0;
-  }
-  function decoMulberry32(seed) {
-    var a = seed >>> 0;
-    return function () {
-      a = (a + 0x6D2B79F5) >>> 0;
-      var t = a;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  function decoShuffle(list, rng) {
-    var arr = list.slice();
-    for (var i = arr.length - 1; i > 0; i--) {
-      var j = Math.floor(rng() * (i + 1));
-      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
-    }
-    return arr;
+  function decoOrdinaryEmojis() {
+    var out = [];
+    DECO_EMOJI_CATS.forEach(function (c) {
+      if (c.teacherOnly) return;
+      c.emojis.forEach(function (e) { if (e !== DECO_CROWN_EMOJI) out.push(e); });
+    });
+    return out;
   }
   function decoTeacherOnlyEmojis() {
     var out = [];
@@ -1428,35 +1468,27 @@
     for (var i = 0; i < list.length; i++) if (normEmoji(list[i]) === n) return true;
     return false;
   }
-  function decoOrdinaryEmojis() {
-    var out = [];
-    DECO_EMOJI_CATS.forEach(function (c) {
-      if (c.teacherOnly) return;
-      c.emojis.forEach(function (e) { if (e !== DECO_CROWN_EMOJI) out.push(e); });
-    });
-    return out;
+  function decoCanonicalEmoji(emoji) {
+    var n = normEmoji(emoji);
+    if (!n) return '';
+    var list = decoAllEmojis();
+    for (var i = 0; i < list.length; i++) if (normEmoji(list[i]) === n) return list[i];
+    return '';
   }
-  var _decoTableCache = {};
+  function emojiInList(list, emoji) {
+    var n = normEmoji(emoji);
+    if (!n) return false;
+    var arr = list || [];
+    for (var i = 0; i < arr.length; i++) if (normEmoji(arr[i]) === n) return true;
+    return false;
+  }
+  /* 띠지(링) 해금표 — v5.2 고정 개수 그대로 (none 0 · 파스텔 5 · 투톤 10 · 그라데이션 15 · 메탈릭 20 · 로얄 골드 30 · 마스터 50) */
   function decoUnlockTable(userKey) {
-    var key = String(userKey || '');
-    if (_decoTableCache[key]) return _decoTableCache[key];
     var table = { emoji: {}, ring: {} };
-    var emojis = decoShuffle(decoOrdinaryEmojis(), decoMulberry32(decoSeedFromKey(key, 'emoji')));
-    var i, j, ei = 0;
-    for (i = 0; i < DECO_EMOJI_ALLOC.length; i++) {
-      for (j = 0; j < DECO_EMOJI_ALLOC[i] && ei < emojis.length; j++) table.emoji[emojis[ei++]] = DECO_MILESTONES[i];
-    }
-    table.emoji[DECO_CROWN_EMOJI] = DECO_CROWN_THRESHOLD;
-    // v5.2 띠지는 고정 개수 해금 (기본 none 0 / 파스텔 5 / 투톤 10 / 그라데이션 15 / 메탈릭 20 / 로얄 골드 30 / 마스터 50)
     decoAllRings().forEach(function (r) {
       table.ring[r] = (DECO_RING_THRESHOLDS[r] !== undefined) ? DECO_RING_THRESHOLDS[r] : DECO_MASTER_THRESHOLD;
     });
     table.ring.none = 0;
-    decoAllEmojis().forEach(function (e) {
-      if (isTeacherOnlyEmoji(e)) return;
-      if (table.emoji[e] === undefined) table.emoji[e] = DECO_MASTER_THRESHOLD;
-    });
-    _decoTableCache[key] = table;
     return table;
   }
   function decoThresholdForCount(count) {
@@ -1469,21 +1501,56 @@
     return 0;
   }
   function decoSummaryForThreshold(table, threshold) {
-    var e = 0, r = 0, k, rk;
-    for (k in table.emoji) if (Object.prototype.hasOwnProperty.call(table.emoji, k) && table.emoji[k] === threshold) e++;
+    var r = 0, rk;
     for (rk in table.ring) if (Object.prototype.hasOwnProperty.call(table.ring, rk) && rk !== 'none' && table.ring[rk] === threshold) r++;
-    if (threshold === DECO_MASTER_THRESHOLD) return '✨ 마스터 스페셜 링 ' + r + '개';
-    // v5.2: 30개에서는 👑 왕관·로얄 골드를 따로 안내하므로 위 개수에서 빼고 중복을 막는다
-    if (threshold === DECO_CROWN_THRESHOLD) {
-      if (table.emoji[DECO_CROWN_EMOJI] === threshold) e--;
-      if (table.ring[DECO_CROWN_RING] === threshold) r--;
-    }
-    var bits = [];
-    if (e) bits.push('이모티콘 ' + e + '개');
+    if (threshold === DECO_MASTER_THRESHOLD) return '🎟️ 티켓 1장 + ✨ 마스터 스페셜 링 ' + r + '개';
+    var bits = ['🎟️ 티켓 1장'];
     if (r) bits.push('띠지 ' + r + '개');
-    var txt = bits.join(' · ');
-    if (threshold === DECO_CROWN_THRESHOLD) txt += (txt ? ' + ' : '') + '👑 왕관 · 로얄 골드';
-    return txt;
+    if (threshold === DECO_CROWN_THRESHOLD) bits.push('👑 왕관 · 로얄 골드');
+    return bits.join(' · ');
+  }
+  /**
+   * 학생의 이모티콘 티켓 현황 (서버 Code.gs decoTicketStatusForRow_ 와 같은 공식).
+   *  - unlocked: 티켓으로 획득한 일반 이모티콘 (+ v5.2 호환: 지금 장착 중인 일반 이모티콘은 보유로 인정)
+   *  - earned: 마일스톤 달성 수 / available: 사용 가능 티켓 수 = max(0, earned - unlocked.length)
+   */
+  function decoTicketInfo(u, prof) {
+    var noteCount = (u && myNotesOf(u).length) || 0;
+    var verified = teacherUnlockedFor(u, prof);
+    var unlocked = [];
+    if (prof && Array.isArray(prof.unlockedEmojis)) unlocked = prof.unlockedEmojis.slice();
+    else if (prof && typeof prof.unlockedEmojis === 'string' && prof.unlockedEmojis) {
+      try { var parsed = JSON.parse(prof.unlockedEmojis); if (Array.isArray(parsed)) unlocked = parsed; } catch (e) {}
+    }
+    var cur = prof && prof.emoji ? decoCanonicalEmoji(prof.emoji) : '';
+    if (cur && cur !== DECO_CROWN_EMOJI && !isTeacherOnlyEmoji(cur) && !emojiInList(unlocked, cur)) unlocked.push(cur);
+    var earned = 0;
+    for (var i = 0; i < DECO_MILESTONES.length; i++) if (noteCount >= DECO_MILESTONES[i]) earned++;
+    var poolRemaining = 0;
+    decoOrdinaryEmojis().forEach(function (e) { if (!emojiInList(unlocked, e)) poolRemaining++; });
+    var available = Math.max(0, earned - unlocked.length);
+    if (poolRemaining <= 0) available = 0;
+    var offers = null;
+    if (prof && prof.ticketOffers && prof.ticketOffers.choices && prof.ticketOffers.choices.length) offers = prof.ticketOffers;
+    return {
+      verified: verified, noteCount: noteCount, unlocked: unlocked, earned: earned, available: available,
+      offers: offers, poolRemaining: poolRemaining,
+      nextT: nextDecoThresholdForCount(noteCount), hasCrown: noteCount >= DECO_CROWN_THRESHOLD
+    };
+  }
+  /** 이모티콘 → 꾸미기 카테고리 이름 (카테고리 라벨 앞의 이모지 글자 제외) */
+  function decoEmojiCatLabel(emoji) {
+    var n = normEmoji(emoji);
+    for (var i = 0; i < DECO_EMOJI_CATS.length; i++) {
+      var cat = DECO_EMOJI_CATS[i];
+      for (var j = 0; j < cat.emojis.length; j++) {
+        if (normEmoji(cat.emojis[j]) === n) {
+          var parts = String(cat.label || '').split(' ');
+          return parts.length > 1 ? parts.slice(1).join(' ') : cat.label;
+        }
+      }
+    }
+    return '';
   }
   function decoProfileFor(userKey, label) {
     var profiles = (state.data && state.data.profiles) || {};
@@ -1575,6 +1642,102 @@
     if (!key) return null;
     return topNoteMedals().byName[key] || null;
   }
+  /* ---------- v5.3 이모티콘 광학 중앙 정렬 (실제 글리프 잉크 bbox 기준) ----------
+   * 컬러 이모지 폰트(Apple Color Emoji·Segoe UI Emoji·Noto Color Emoji)는 글리프 advance/여백이
+   * 비대칭이라 CSS 중앙 정렬만으로는 그림이 한쪽으로 쏠린다(👑 왕관·👸🏻·🫅🏻·🤴🏻 등).
+   * 오프스크린 canvas 에 같은 폰트로 그려 alpha > 16 인 픽셀의 bounding box 를 재고,
+   * DOM 박스 중심(글자 advance 중심 W/2 + 폰트 ascent/descent 기준 세로 중심 (D-A)/2) 대비
+   * 잉크 중심 오프셋을 em 비율(offsetPx / drawFontSize)로 환산해
+   * transform: translate(-dx em, -dy em) 로 보정한다. 기기·폰트마다 실제 비트맵으로 자동 보정. */
+  var EMOJI_FONT_STACK = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  var EMOJI_DRAW_FONT_PX = 64;
+  var EMOJI_CANVAS_SIZE = 128;
+  var EMOJI_ALPHA_THRESHOLD = 16;
+  var _emojiOpticalCache = {};
+  var _emojiOpticalCtx = null;
+  var _emojiOpticalRaf = 0;
+
+  function emojiOpticalOffset(emoji) {
+    var key = String(emoji || '');
+    if (!key) return null;
+    if (Object.prototype.hasOwnProperty.call(_emojiOpticalCache, key)) return _emojiOpticalCache[key];
+    var result = null;
+    try {
+      if (!_emojiOpticalCtx) {
+        var cv = document.createElement('canvas');
+        cv.width = EMOJI_CANVAS_SIZE; cv.height = EMOJI_CANVAS_SIZE;
+        _emojiOpticalCtx = cv.getContext('2d', { willReadFrequently: true });
+      }
+      var ctx = _emojiOpticalCtx;
+      if (ctx) {
+        var S = EMOJI_CANVAS_SIZE;
+        ctx.clearRect(0, 0, S, S);
+        ctx.font = EMOJI_DRAW_FONT_PX + 'px ' + EMOJI_FONT_STACK;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#000';
+        var penX = 32, baseY = 96;
+        ctx.fillText(key, penX, baseY);
+        var data = ctx.getImageData(0, 0, S, S).data;
+        var minX = S, maxX = -1, minY = S, maxY = -1;
+        for (var y = 0; y < S; y++) {
+          for (var x = 0; x < S; x++) {
+            if (data[(y * S + x) * 4 + 3] > EMOJI_ALPHA_THRESHOLD) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX >= 0 && maxY >= 0) {
+          var m = ctx.measureText(key);
+          var W = (typeof m.width === 'number' && m.width > 0) ? m.width : EMOJI_DRAW_FONT_PX;
+          var A = (typeof m.fontBoundingBoxAscent === 'number') ? m.fontBoundingBoxAscent : EMOJI_DRAW_FONT_PX * 0.8;
+          var D = (typeof m.fontBoundingBoxDescent === 'number') ? m.fontBoundingBoxDescent : EMOJI_DRAW_FONT_PX * 0.2;
+          // 글리프 잉크 중심 (pen 원점·baseline 기준)
+          var inkCx = ((minX + maxX + 1) / 2) - penX;
+          var inkCy = ((minY + maxY + 1) / 2) - baseY;
+          // DOM 박스 중심 (글자 advance 중심 = W/2, 세로 = (D-A)/2)
+          var boxCx = W / 2;
+          var boxCy = (D - A) / 2;
+          var dxEm = (inkCx - boxCx) / EMOJI_DRAW_FONT_PX;
+          var dyEm = (inkCy - boxCy) / EMOJI_DRAW_FONT_PX;
+          if (isFinite(dxEm) && isFinite(dyEm) && Math.abs(dxEm) < 0.4 && Math.abs(dyEm) < 0.4) {
+            result = { x: dxEm, y: dyEm };
+          }
+        }
+      }
+    } catch (e) { result = null; }
+    _emojiOpticalCache[key] = result;
+    return result;
+  }
+
+  function applyEmojiOpticalCenter(root) {
+    var scope = root || document;
+    var nodes = scope.querySelectorAll('.deco-emoji-glyph, .av-emoji, .ticket-emoji-glyph');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var emoji = String(el.textContent || '').trim();
+      if (!emoji) continue;
+      if (el.getAttribute('data-oc') === emoji) continue;
+      el.setAttribute('data-oc', emoji);
+      var off = emojiOpticalOffset(emoji);
+      if (off && (Math.abs(off.x) > 0.0005 || Math.abs(off.y) > 0.0005)) {
+        el.style.transform = 'translate(' + (-off.x).toFixed(4) + 'em, ' + (-off.y).toFixed(4) + 'em)';
+      } else {
+        el.style.transform = 'none';
+      }
+    }
+  }
+  function scheduleEmojiOpticalCenter() {
+    if (_emojiOpticalRaf) return;
+    if (typeof requestAnimationFrame !== 'function') { try { applyEmojiOpticalCenter(document); } catch (e) {} return; }
+    _emojiOpticalRaf = requestAnimationFrame(function () {
+      _emojiOpticalRaf = 0;
+      try { applyEmojiOpticalCenter(document); } catch (e) {}
+    });
+  }
   function avatarInnerHtml(label, color, cls, emoji, ring, likedCount, medal) {
     var c = color || pastelFor(label || '');
     var cNorm = expandHexColor(c);
@@ -1635,6 +1798,15 @@
       n.teacherLikedBy = n.teacherLikedBy ? String(n.teacherLikedBy) : '';
     });
     var profiles = (d.profiles && typeof d.profiles === 'object' && !Array.isArray(d.profiles)) ? d.profiles : {};
+    Object.keys(profiles).forEach(function (pk) {
+      var pr = profiles[pk] || (profiles[pk] = {});
+      if (!Array.isArray(pr.unlockedEmojis)) {
+        if (typeof pr.unlockedEmojis === 'string' && pr.unlockedEmojis) {
+          try { var parsed = JSON.parse(pr.unlockedEmojis); pr.unlockedEmojis = Array.isArray(parsed) ? parsed : []; } catch (e) { pr.unlockedEmojis = []; }
+        } else pr.unlockedEmojis = [];
+      }
+      if (!pr.ticketOffers || !Array.isArray(pr.ticketOffers.choices)) pr.ticketOffers = null;
+    });
     var teachers = Array.isArray(d.teachers) ? d.teachers : [];
     return {
       items: items,
@@ -2007,7 +2179,7 @@
         stepHtml(2, '🔍 검색에서 책 담기', '다 읽음·읽는 중 고르면 바로 꽂혀요') +
         stepHtml(3, '책등 눌러서 글 쓰기', '질문 고르기 · 형광펜 · MLA 9판 자동 복사') +
         stepHtml(4, '친구 노트에 댓글 남기기', '독서노트 탭에서 서로의 생각을 나눠요') +
-        stepHtml(5, '✨ 프로필 꾸미기 열기', '독서노트 5개부터 이모티콘 랜덤 · 띠지 개수 해금') +
+        stepHtml(5, '✨ 프로필 꾸미기 열기', '독서노트 5개부터 띠지 고정 해금·이모티콘 3택 1 티켓이 열려요') +
         stepHtml(6, '🥇 순위 메달 · 선생님 추천', '많이 쓴 1~3위 메달, ♥ 받으면 반짝여요') +
       '</ol></section>';
     h += '</aside>';
@@ -2276,12 +2448,29 @@
       '<span class="deco-ring-swatch ring-' + esc(ring) + '" aria-hidden="true"></span>' +
       '<span class="deco-ring-name">' + esc(name) + '</span>' + lockBadge + '</button>';
   }
-  function decoEmojiBtnHtml(emoji, selected, locked, threshold, basicGlyph, teacherLocked) {
+  function decoTeaserTileHtml(moreCount, kind) {
+    var isTeacher = kind === 'teacher';
+    var tip = isTeacher ? '눌러서 안내 보기 — 선생님 승인 후 모두 열려요' : '독서노트를 더 쓰고 3택 1 티켓을 열면 숨겨진 이모티콘을 만날 수 있어요!';
+    return '<button type="button" class="deco-emoji-btn deco-teaser' + (isTeacher ? ' teacher' : '') + '" data-action="deco-teaser" data-more="' + Number(moreCount) + '" data-kind="' + (isTeacher ? 'teacher' : 'ticket') + '" title="' + esc(tip) + '" aria-label="숨겨진 이모티콘 ' + Number(moreCount) + '개 ' + esc(tip) + '">' +
+      '<span class="deco-teaser-inner" aria-hidden="true"><span class="deco-teaser-dots">⋯</span><span class="deco-teaser-more">+' + Number(moreCount) + '개</span></span></button>';
+  }
+  function showDecoTeaser(el) {
+    var more = Number(el.getAttribute('data-more') || 0);
+    var kind = el.getAttribute('data-kind') || 'ticket';
+    if (kind === 'teacher') toast('👩‍🏫 선생님 전용 이모지 ' + more + '개는 사서 선생님 승인 후 모두 열려요.');
+    else toast('🔒 숨겨진 이모티콘 ' + more + '개는 독서노트를 더 쓰고 3택 1 티켓을 열면 만날 수 있어요!');
+  }
+  function decoEmojiBtnHtml(emoji, selected, locked, threshold, basicGlyph, teacherLocked, ticketLocked) {
     var inner = emoji ? '<span class="deco-emoji-glyph" aria-hidden="true">' + esc(emoji) + '</span>' : '<span class="deco-basic-glyph" aria-hidden="true">' + esc(basicGlyph || '?') + '</span>';
-    var lockBadge = locked ? '<span class="deco-tile-lock' + (teacherLocked ? ' teacher' : '') + '">' + (teacherLocked ? '🔒 쌤 전용' : '🔒 ' + threshold) + '</span>' : '';
-    var title = locked ? (teacherLocked ? ' title="👩‍🏫 선생님 전용 이모지 — 사서 선생님 승인 후 사용할 수 있어요"' : ' title="🔒 독서노트 ' + threshold + '개를 쓰면 열려요"') : '';
+    var badgeCls = 'deco-tile-lock' + (teacherLocked ? ' teacher' : (ticketLocked ? ' ticket' : ''));
+    var badgeTxt = teacherLocked ? '🔒 쌤 전용' : (ticketLocked ? '🔒 티켓' : '🔒 ' + threshold);
+    var lockBadge = locked ? '<span class="' + badgeCls + '">' + badgeTxt + '</span>' : '';
+    var title = locked ? (teacherLocked ? ' title="👩‍🏫 선생님 전용 이모지 — 사서 선생님 승인 후 사용할 수 있어요"' : (ticketLocked ? ' title="🔒 티켓으로 뽑으면 내 이모티콘이 돼요 — 독서노트를 더 써서 티켓으로 뽑을 수 있어요"' : ' title="🔒 독서노트 ' + threshold + '개를 쓰면 열려요"')) : '';
     var label = emoji ? emoji + ' 이모티콘' : '기본 이니셜';
-    return '<button type="button" class="deco-emoji-btn' + (selected ? ' selected' : '') + (locked ? ' locked' : '') + '" data-action="pick-deco-emoji" data-emoji="' + esc(emoji) + '" aria-pressed="' + (selected ? 'true' : 'false') + '" aria-label="' + esc(label) + (locked ? ' (잠김, ' + (teacherLocked ? '선생님 전용' : '독서노트 ' + threshold + '개 필요') + ')' : '') + '"' + title + (locked ? ' disabled' : '') + '>' + inner + lockBadge + '</button>';
+    var lockState = teacherLocked ? '선생님 전용' : (ticketLocked ? '티켓 필요' : '독서노트 ' + threshold + '개 필요');
+    var cls = 'deco-emoji-btn' + (selected ? ' selected' : '') + (locked ? ' locked' : '') + (ticketLocked ? ' ticket-locked' : '');
+    // 🔒 티켓 잠금은 눌렀을 때 안내 토스트를 보여 주려고 disabled 로 두지 않는다 (🔒 쌤 전용·🔒 30 은 disabled)
+    return '<button type="button" class="' + cls + '" data-action="pick-deco-emoji" data-emoji="' + esc(emoji) + '" aria-pressed="' + (selected ? 'true' : 'false') + '" aria-label="' + esc(label) + (locked ? ' (잠김, ' + lockState + ')' : '') + '"' + title + (locked && !ticketLocked ? ' disabled' : '') + '>' + inner + lockBadge + '</button>';
   }
   function decoSectionHtml(u) {
     var h = '<section class="deco-section" id="decoSection">';
@@ -2298,6 +2487,7 @@
     var unlockedT = decoThresholdForCount(noteCount);
     var nextT = nextDecoThresholdForCount(noteCount);
     var table = decoUnlockTable(u.id);
+    var tinfo = decoTicketInfo(u, prof);
     var liked = teacherLikedCountFor(u.label, u.id);
     var rank = medalForLabel(u.label);
     var draftEmoji = draft.emoji || '', draftRing = draft.ring || 'none';
@@ -2316,7 +2506,7 @@
       var cls = (verified || noteCount >= t) ? 'done' : (t === nextT ? 'next' : '');
       return '<span class="deco-marker ' + cls + '">' + t + '</span>';
     }).join('');
-    h += '<div class="deco-top"><div><h2>내 프로필 꾸미기</h2><p class="deco-sub">독서노트를 쓸 때마다 꾸미기가 조금씩 열려요. 이모티콘은 학생마다 랜덤, 띠지는 정해진 개수만큼 열려요. 골라서 나만의 프로필을 만들어 보세요.</p></div>';
+    h += '<div class="deco-top"><div><h2>내 프로필 꾸미기</h2><p class="deco-sub">독서노트를 쓸 때마다 띠지는 정해진 개수만큼 열리고, 이모티콘은 티켓으로 후보 3개 중 1개를 골라 뽑아요. 골라서 나만의 프로필을 만들어 보세요.</p></div>';
     if (verified) h += '<span class="deco-teacher-badge">👩‍🏫 선생님 인증 완료 · 전체 꾸미기 해금!</span>';
     else if (u.role === 'teacher') h += '<span class="deco-pending-badge">⏳ 선생님 승인 대기 중</span>';
     h += '</div>';
@@ -2329,43 +2519,59 @@
         '<div class="deco-progress' + (verified || !nextT ? ' master' : '') + '" role="progressbar" aria-label="다음 꾸미기 해금 진행도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="deco-progress-fill" style="width:' + pct + '%"></div></div>' +
         '<div class="deco-markers" aria-label="해금 단계">' + markersHtml + '</div>' +
         '<div class="deco-likes">받은 선생님 추천 <span class="heart-inline">♥</span> <b>' + liked + '개</b></div>' +
-      '</div></div>';
+      '</div>';
+    /* v5.3 이모티콘 티켓 현황 — 상단 진행 카드 안에 표시 */
+    if (!verified) {
+      if (tinfo.available >= 1) {
+        h += '<div class="deco-ticket-wrap"><button type="button" class="ticket-banner" data-action="ticket-open" aria-label="이모티콘 선택 티켓 열기">' +
+          '<span><span class="tb-main">🎟️ 이모티콘 티켓 ' + tinfo.available + '장! 3개 중 1개 고르기</span>' +
+          '<span class="tb-sub">' + (tinfo.offers ? '이미 뽑아 둔 랜덤 후보 3개가 기다리고 있어요' : '랜덤 후보 3개 중 1개만 내 걸로 가져가요 · 나머지 2개는 다시 잠금') + '</span></span>' +
+          '<span class="tb-go">' + (tinfo.offers ? '후보 보기' : '티켓 열기') + ' →</span></button></div>';
+      } else if (tinfo.nextT) {
+        h += '<div class="deco-ticket-wrap"><div class="ticket-next">🎟️ 다음 이모티콘 티켓까지 <b>' + (tinfo.nextT - noteCount) + '개</b> 남았어요 <span>· 독서노트 ' + tinfo.nextT + '개를 쓰면 후보 3개 중 1개를 고를 수 있어요</span></div></div>';
+      } else {
+        h += '<div class="deco-ticket-wrap"><div class="ticket-next">🎟️ 이모티콘 티켓을 모두 사용했어요' + (tinfo.poolRemaining > 0 ? ' <span>· 모든 해금 단계를 달성했어요</span>' : ' <span>· 이모티콘을 모두 모았어요!</span>') + '</div></div>';
+      }
+    }
+    h += '</div>';
     if (u.role === 'teacher' && !verified) {
       h += '<div class="deco-lock-hint">역할을 ‘교사’로 골라도 사서 선생님이 <b>관리자 이용자 페이지</b>에서 승인하기 전에는 전체 해금·추천 하트가 열리지 않아요. 승인되면 바로 열려요.</div>';
     }
-    function isOpenTh(th) { return verified || noteCount >= th; }
-    /* 내게 열린 항목 트레이 (한눈에 바로 고르기) */
+    /* 지금 쓸 수 있는 항목 (띠지 = 고정 개수 해금, 이모티콘 = 티켓으로 획득한 것 + 30개 👑 + 선생님 전용) */
     var ownedRings = ['none'];
     DECO_RING_CATS.forEach(function (cat) {
       cat.rings.forEach(function (r) {
         if (r === 'none') return;
         var th = table.ring[r] || DECO_MASTER_THRESHOLD;
-        if (isOpenTh(th)) ownedRings.push(r);
+        if (verified || noteCount >= th) ownedRings.push(r);
       });
     });
     var ownedEmojis = [''];
     DECO_EMOJI_CATS.forEach(function (cat) {
       if (cat.teacherOnly) {
-        // v5.2 선생님 전용 이모지는 승인된 선생님(관리자 PIN 포함)에게만 트레이에 보인다
+        // v5.2/v5.3 선생님 전용 이모지는 승인된 선생님(관리자 PIN 포함)에게만 트레이에 보인다
         if (verified) cat.emojis.forEach(function (e) { ownedEmojis.push(e); });
         return;
       }
       cat.emojis.forEach(function (e) {
-        var th = table.emoji[e] || DECO_MASTER_THRESHOLD;
-        if (isOpenTh(th)) ownedEmojis.push(e);
+        if (verified) { ownedEmojis.push(e); return; }
+        if (e === DECO_CROWN_EMOJI) { if (tinfo.hasCrown) ownedEmojis.push(e); return; }
+        if (emojiInList(tinfo.unlocked, e)) ownedEmojis.push(e);
       });
     });
     var totalRings = 0; DECO_RING_CATS.forEach(function (c) { totalRings += c.rings.length; });
     var totalEmojis = 0; DECO_EMOJI_CATS.forEach(function (c) { if (!c.teacherOnly || verified) totalEmojis += c.emojis.length; });
+    var ownedEmojiCount = ownedEmojis.length - 1;
 
-    h += '<div class="deco-owned-tray">' +
-      '<div class="deco-owned-head"><span class="deco-owned-title">지금 쓸 수 있는 꾸미기</span>' +
-      '<span class="deco-owned-sub">띠지 ' + ownedRings.length + ' · 이모티콘 ' + (ownedEmojis.length - 1) + '</span></div>' +
+    /* v5.3 지금 쓸 수 있는 꾸미기도 접기/펼치기 아코디언 (기본 접힘) — 프로필 탭의 불필요한 요소를 줄인다 */
+    h += '<details class="deco-fold deco-owned-fold" data-deco-group="owned">' +
+      '<summary><span>지금 쓸 수 있는 꾸미기<span class="deco-fold-chip">띠지 ' + ownedRings.length + ' · 이모티콘 ' + ownedEmojiCount + '</span></span></summary>' +
+      '<div class="deco-fold-body">' +
       '<div class="deco-owned-label">띠지</div>' +
       '<div class="deco-ring-grid">' + ownedRings.map(function (r) { return decoRingBtnHtml(r, draftRing === r, false, 0); }).join('') + '</div>' +
       '<div class="deco-owned-label">이모티콘</div>' +
       '<div class="deco-emoji-grid">' + ownedEmojis.map(function (e) { return decoEmojiBtnHtml(e, normEmoji(draftEmoji) === normEmoji(e), false, 0, initialOf(u.label)); }).join('') + '</div>' +
-      '</div>';
+      '</div></details>';
 
     /* 항상 고정 카테고리 순서 (기본 접힘 — 필요할 때만 펼쳐 보기!) */
     h += '<div style="display:flex; flex-direction:column; gap:10px;">';
@@ -2376,7 +2582,7 @@
       var opened = 0;
       var tiles = cat.rings.map(function (r) {
         var th = r === 'none' ? 0 : (table.ring[r] || DECO_MASTER_THRESHOLD);
-        var open = r === 'none' ? true : isOpenTh(th);
+        var open = r === 'none' ? true : (verified || noteCount >= th);
         if (open) opened++;
         return decoRingBtnHtml(r, draftRing === r, !open, th);
       }).join('');
@@ -2387,30 +2593,49 @@
         '<div class="deco-ring-grid">' + tiles + '</div></div>';
     });
     h += '</div></details>';
-    /* 이모티콘 6개 카테고리 — 책·노트 → 하트 → 과일 → 간식·디저트 → 동물 → 스포츠·왕관 */
+    /* 이모티콘 카테고리 — 책·노트 → 하트 → 과일 → 간식·디저트 → 동물 → 스포츠·왕관 → 선생님 전용 */
     h += '<details class="deco-fold" data-deco-group="emoji">' +
-      '<summary><span>이모티콘 전체 보기<span class="deco-fold-meta">열림 ' + (ownedEmojis.length - 1) + '/' + totalEmojis + '</span></span></summary>' +
+      '<summary><span>이모티콘 전체 보기<span class="deco-fold-meta">열림 ' + ownedEmojiCount + '/' + totalEmojis + '</span></span></summary>' +
       '<div class="deco-fold-body">';
     DECO_EMOJI_CATS.forEach(function (cat) {
       var opened = 0;
       var isTeacherCat = !!cat.teacherOnly;
-      var tiles = cat.emojis.map(function (e) {
-        var th = table.emoji[e] || DECO_MASTER_THRESHOLD;
-        // v5.2 선생님 전용 이모지는 승인된 선생님(또는 관리자)만 열린다 — 학생은 독서노트 수와 무관하게 잠김
-        var open = isTeacherCat ? verified : isOpenTh(th);
-        if (open) opened++;
-        return decoEmojiBtnHtml(e, normEmoji(draftEmoji) === normEmoji(e), !open, th, initialOf(u.label), isTeacherCat && !open);
-      }).join('');
+      var previewLeft = 2;     // v5.3 티저: 잠긴 이모티콘은 카테고리마다 대표 2개만 흐릿하게 미리 보여 준다
+      var hiddenLocked = 0;    // 나머지 잠긴 이모티콘은 '⋯ +N개' 티저 타일 하나로 접어 숨긴다
+      var tileList = [];
+      cat.emojis.forEach(function (e) {
+        var sel = normEmoji(draftEmoji) === normEmoji(e);
+        if (isTeacherCat) {
+          // v5.2/v5.3 선생님 전용 이모지는 승인된 선생님(또는 관리자)만 열린다 — 학생·미승인 교사는 대표 2개 + ⋯ +N개 티저
+          if (verified) { opened++; tileList.push(decoEmojiBtnHtml(e, sel, false, 0, initialOf(u.label))); }
+          else if (previewLeft > 0) { previewLeft--; tileList.push(decoEmojiBtnHtml(e, sel, true, 0, initialOf(u.label), true, false)); }
+          else hiddenLocked++;
+          return;
+        }
+        if (verified) { opened++; tileList.push(decoEmojiBtnHtml(e, sel, false, 0, initialOf(u.label))); return; }
+        if (e === DECO_CROWN_EMOJI) {
+          // 👑 왕관은 30개 고정 보너스 — 달성 전에도 🔒 30 으로 항상 표시
+          if (tinfo.hasCrown) { opened++; tileList.push(decoEmojiBtnHtml(e, sel, false, 0, initialOf(u.label))); }
+          else tileList.push(decoEmojiBtnHtml(e, sel, true, DECO_CROWN_THRESHOLD, initialOf(u.label), false, false));
+          return;
+        }
+        if (emojiInList(tinfo.unlocked, e)) { opened++; tileList.push(decoEmojiBtnHtml(e, sel, false, 0, initialOf(u.label))); return; }
+        // v5.3 학생 미보유 일반 이모티콘 — 대표 2개는 흐림 + 🔒 티켓 미리보기, 나머지는 티저로 접어 호기심 자극
+        if (previewLeft > 0) { previewLeft--; tileList.push(decoEmojiBtnHtml(e, sel, true, 0, initialOf(u.label), false, true)); }
+        else hiddenLocked++;
+      });
+      if (hiddenLocked > 0) tileList.push(decoTeaserTileHtml(hiddenLocked, isTeacherCat ? 'teacher' : 'ticket'));
+      var tiles = tileList.join('');
       h += '<div class="deco-cat-block' + (opened === 0 ? ' is-locked' : '') + '" data-deco-cat="' + esc(cat.key) + '">' +
         '<div class="deco-cat-head"><span class="deco-cat-name">' + esc(cat.label) + ' <em>(' + cat.emojis.length + ')</em></span>' +
         '<span class="deco-cat-count' + (opened === cat.emojis.length ? ' all' : '') + '">' + (isTeacherCat && !verified ? '선생님 전용' : '열림 ' + opened + '/' + cat.emojis.length) + '</span></div>' +
         '<div class="deco-emoji-grid">' + tiles + '</div>' +
         (cat.key === 'sports' ? '<div class="deco-cat-note">🥇 🥈 🥉 은 독서노트 작성 TOP 3 학생에게 자동 지급!</div>' : '') +
-        (isTeacherCat ? '<div class="deco-cat-note">👩‍🏫 사서 선생님이 승인한 선생님만 쓰는 전용 이모지예요!' + (verified ? ' 지금 모두 고를 수 있어요.' : ' 승인되면 46종이 모두 열려요.') + '</div>' : '') +
+        (isTeacherCat ? '<div class="deco-cat-note">👩‍🏫 사서 선생님이 승인한 선생님만 쓰는 전용 이모지예요!' + (verified ? ' 지금 모두 고를 수 있어요.' : ' 승인되면 ' + cat.emojis.length + '종이 모두 열려요.') + '</div>' : '') +
         '</div>';
     });
     h += '</div></details></div>';
-    h += '<div class="deco-medal-note">🔒 잠긴 칸의 숫자는 그만큼 독서노트를 쓰면 열려요 · 띠지는 개수 고정, 이모티콘은 학생마다 랜덤으로 열려요!</div>';
+    h += '<div class="deco-medal-note">🔒 잠긴 칸의 숫자는 독서노트 개수예요 · 띠지는 개수만큼 열리고, 이모티콘은 티켓으로 후보 3개 중 1개를 뽑아요!</div>';
     h += '<div class="deco-save-row"><button type="button" class="btn-dark wide" data-action="save-deco" id="decoSaveBtn"' + (state.decoSaving ? ' disabled' : '') + '>' + (state.decoSaving ? '저장 중...' : '꾸미기 저장') + '</button>' +
       '<p class="field-note deco-save-note">저장하면 책장·독서노트·프로필에 내 꾸미기가 바로 반영돼요.</p></div>';
     h += '</section>';
@@ -2443,10 +2668,16 @@
     if (emoji) {
       var prof = decoProfileFor(u.id, u.label) || {};
       var unlocked = teacherUnlockedFor(u, prof);
-      if (isTeacherOnlyEmoji(emoji) && !unlocked) { toast('👩‍🏫 선생님 전용 이모지예요. 사서 선생님 승인 후 사용할 수 있어요.'); return; }
-      var table = decoUnlockTable(u.id);
-      var need = table.emoji[emoji] || DECO_MASTER_THRESHOLD;
-      if (!unlocked && myNotesOf(u).length < need) { toast('🔒 독서노트 ' + need + '개를 쓰면 열려요.'); return; }
+      if (!unlocked) {
+        if (isTeacherOnlyEmoji(emoji)) { toast('👩‍🏫 선생님 전용 이모지예요. 사서 선생님 승인 후 사용할 수 있어요.'); return; }
+        var info = decoTicketInfo(u, prof);
+        if (emoji === DECO_CROWN_EMOJI) {
+          if (!info.hasCrown) { toast('🔒 👑 왕관은 독서노트 ' + DECO_CROWN_THRESHOLD + '개를 쓰면 열려요.'); return; }
+        } else if (!emojiInList(info.unlocked, emoji)) {
+          toast('🔒 독서노트를 더 써서 티켓으로 뽑을 수 있어요.');
+          return;
+        }
+      }
     }
     state.decoDraft.emoji = emoji || '';
     refreshDecoSelectionDom();
@@ -2507,6 +2738,104 @@
         toast('꾸미기를 저장하지 못했어요. (' + failText(err) + ')');
       })
       .saveProfileStyle(payload);
+  }
+
+  /* ---------- v5.3 이모티콘 선택 티켓 (랜덤 후보 3개 중 1개 — 서버 권위 검증) ---------- */
+  function openEmojiTicketModal() {
+    var u = state.currentUser;
+    if (!u) { toast('프로필에서 닉네임을 먼저 정해 주세요.'); return; }
+    var prof = decoProfileFor(u.id, u.label) || {};
+    if (teacherUnlockedFor(u, prof)) { toast('👩‍🏫 선생님은 모든 이모티콘이 이미 열려 있어요.'); return; }
+    var info = decoTicketInfo(u, prof);
+    if (info.offers) {
+      state.ticketModal = { step: info.offers.step || 0, choices: info.offers.choices.slice(), selected: '', busy: false, loading: false, error: '' };
+      renderModal();
+      scheduleEmojiOpticalCenter();
+      return;
+    }
+    if (info.available <= 0) { toast('사용할 수 있는 이모티콘 티켓이 없어요.'); return; }
+    state.ticketModal = { step: 0, choices: [], selected: '', busy: false, loading: true, error: '' };
+    renderModal();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        var t = res.ticketOpened || {};
+        var offers = t.ticketOffers || { step: 0, choices: [] };
+        state.ticketModal = { step: offers.step || 0, choices: (offers.choices || []).slice(), selected: '', busy: false, loading: false, error: '' };
+        render();
+        scheduleEmojiOpticalCenter();
+      })
+      .withFailureHandler(function (err) {
+        state.ticketModal = { step: 0, choices: [], selected: '', busy: false, loading: false, error: failText(err) };
+        renderModal();
+      })
+      .openEmojiTicket({ userKey: u.id, userPin: u.userPin || '', adminPin: state.adminPin || '' });
+  }
+  function closeTicketModal() {
+    state.ticketModal = null;
+    renderModal();
+  }
+  function pickTicketChoice(emoji) {
+    var tm = state.ticketModal;
+    if (!tm || tm.loading || tm.busy) return;
+    if (!emojiInList(tm.choices, emoji)) return;
+    tm.selected = emoji;
+    renderModal();
+    scheduleEmojiOpticalCenter();
+  }
+  function claimTicketChoice() {
+    var tm = state.ticketModal;
+    var u = state.currentUser;
+    if (!tm || tm.loading || tm.busy) return;
+    if (!u) return;
+    if (!tm.selected) { toast('가져갈 이모티콘을 먼저 골라 주세요.'); return; }
+    var chosen = tm.selected;
+    tm.busy = true;
+    renderModal();
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        state.ticketModal = null;
+        render();
+        scheduleEmojiOpticalCenter();
+        toast('🎉 ‘' + chosen + '’ 이모티콘을 얻었어요! 나머지 2개는 다시 잠금으로 돌아갔어요.');
+      })
+      .withFailureHandler(function (err) {
+        if (state.ticketModal) { state.ticketModal.busy = false; state.ticketModal.error = failText(err); }
+        renderModal();
+        toast('티켓을 사용하지 못했어요. (' + failText(err) + ')');
+      })
+      .claimEmojiTicket({ userKey: u.id, userPin: u.userPin || '', adminPin: state.adminPin || '', emoji: chosen });
+  }
+  function ticketModalHtml() {
+    var tm = state.ticketModal || {};
+    var h = '<div class="modal-bg" data-ticket-bg="1"><div class="modal ticket-modal" role="dialog" aria-modal="true" aria-label="이모티콘 선택 티켓">' +
+      '<button type="button" class="modal-x" data-action="ticket-close" aria-label="닫기">×</button>' +
+      '<div class="ticket-head"><h3>🎟️ 이모티콘 선택 티켓</h3>' +
+      '<p class="ticket-sub">랜덤 후보 3개 중 1개만 내 걸로 가져갈 수 있어요! 나머지 2개는 다시 잠금으로 돌아가요.</p>' +
+      (tm.step ? '<div class="ticket-step">독서노트 ' + esc(tm.step) + '개 달성 티켓</div>' : '') + '</div>';
+    if (tm.loading) {
+      h += '<div class="ticket-loading">🎟️ 후보 3개를 뽑는 중이에요…</div>';
+    } else if (tm.error) {
+      h += '<div class="err">' + esc(tm.error) + '</div><div class="modal-actions"><button type="button" class="btn-soft" data-action="ticket-close">닫기</button></div>';
+    } else {
+      var choices = tm.choices || [];
+      h += '<div class="ticket-cards">' + choices.map(function (e) {
+        var sel = normEmoji(tm.selected) === normEmoji(e);
+        return '<button type="button" class="ticket-card' + (sel ? ' selected' : '') + '" data-action="ticket-pick" data-emoji="' + esc(e) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' +
+          '<span class="ticket-emoji-box"><span class="ticket-emoji-glyph" aria-hidden="true">' + esc(e) + '</span></span>' +
+          '<span class="ticket-cat-name">' + esc(decoEmojiCatLabel(e)) + '</span>' +
+          '<span class="ticket-pick-label">' + (sel ? '✓ 이걸로 선택!' : '이걸로 선택!') + '</span>' +
+          '</button>';
+      }).join('') + '</div>';
+      h += '<div class="ticket-note">고르지 않은 2개는 잠금으로 돌아가서 다음 티켓에서 다시 만날 수 있어요.</div>';
+      h += '<div class="modal-actions">' +
+        '<button type="button" class="btn-soft" data-action="ticket-close">닫기</button>' +
+        '<button type="button" class="btn-dark" data-action="ticket-claim"' + (!tm.selected || tm.busy ? ' disabled' : '') + '>' + (tm.busy ? '선택 완료 중...' : '선택 완료 (내 이모티콘에 추가)') + '</button>' +
+        '</div>';
+    }
+    h += '</div></div>';
+    return h;
   }
 
   /* ---------- 내 기록 내려받기 (프런트 전용) ---------- */
@@ -2942,36 +3271,75 @@
     setView(state.usersReturnView || 'profile');
   }
 
-  /* ---------- v5.0 선생님 추천 하트 토글 ---------- */
+  /* ---------- v5.0/v5.3 선생님 추천 하트 토글 — 1회 탭 즉시 낙관적 업데이트(Optimistic UI) ----------
+   * 누르는 순간 ♡↔♥ · 색 · 카운트 · 아바타 반짝이(부스트)가 서버 응답을 기다리지 않고 바로 바뀐다.
+   * 서버 저장(toggleNoteHeart)은 noteId 별로 한 번에 하나씩 순서대로 보내고,
+   * 응답이 오기 전에 또 눌러도 탭을 버리지 않는다 — '사용자가 마지막으로 원한 상태(target)' 와
+   * '서버가 확인된 상태(lastServer)' 가 다를 때만 한 번 더 보내 맞춘다(연타 방지 잠금은 inFlight).
+   * 실패하면 마지막으로 서버가 확인된 상태로 깔끔하게 롤백하고 토스트로 알린다. */
   function toggleNoteHeart(noteId) {
     if (!canToggleHearts()) { toast('선생님만 추천 하트를 누를 수 있어요.'); return; }
     var n = findNote(noteId);
     if (!n) return;
-    if (!state.heartBusy) state.heartBusy = {};
-    if (state.heartBusy[noteId]) return;
-    state.heartBusy[noteId] = true;
+    if (!state.heartSync) state.heartSync = {};
     var prev = n.teacherLiked === true, prevBy = n.teacherLikedBy || '';
     var next = !prev;
     var ident = heartTeacherIdentity();
+    var q = state.heartSync[noteId];
+    if (!q) {
+      q = state.heartSync[noteId] = { inFlight: false, target: prev, lastServer: prev, lastServerBy: prevBy, ident: ident };
+    }
+    q.target = next;
+    // 1) 즉시 낙관적 반영 — 서버 왕복(실측 3~10초)을 기다리지 않는다
     n.teacherLiked = next;
     n.teacherLikedBy = next ? ident.name : '';
     state.heartPopNoteId = noteId;
     render();
+    scheduleEmojiOpticalCenter();
+    // 2) 요청이 이미 진행 중이면 끝났을 때 target 과 맞추는 요청을 한 번 더 보낸다
+    if (!q.inFlight) sendHeartSync(noteId);
+  }
+  function sendHeartSync(noteId) {
+    var q = state.heartSync && state.heartSync[noteId];
+    if (!q) return;
+    if (!findNote(noteId)) { delete state.heartSync[noteId]; return; }
+    q.inFlight = true;
+    var ident = q.ident || heartTeacherIdentity();
     google.script.run
       .withSuccessHandler(function (res) {
-        state.heartBusy[noteId] = false;
+        var tog = (res && res.toggledHeart) || {};
+        var serverLiked = (tog.teacherLiked === true || String(tog.teacherLiked || '').trim().toUpperCase() === 'TRUE');
+        var serverBy = tog.teacherLikedBy || '';
+        q.lastServer = serverLiked;
+        q.lastServerBy = serverBy;
         state.data = normalizeData(res);
+        var n2 = findNote(noteId);
+        if (n2 && q.target !== serverLiked) {
+          // 응답 도착 전에 사용자가 다시 눌렀다 — 원하는 상태를 그대로 보여 주고 서버와 한 번 더 맞춘다
+          n2.teacherLiked = q.target;
+          n2.teacherLikedBy = q.target ? ident.name : '';
+          state.heartPopNoteId = noteId;
+          render();
+          scheduleEmojiOpticalCenter();
+          sendHeartSync(noteId);
+          return;
+        }
+        q.inFlight = false;
+        delete state.heartSync[noteId];
         state.heartPopNoteId = noteId;
         render();
-        toast(next ? '♥ 선생님 추천을 남겼어요!' : '선생님 추천을 취소했어요.');
+        scheduleEmojiOpticalCenter();
+        toast(serverLiked ? '♥ 선생님 추천을 남겼어요!' : '선생님 추천을 취소했어요.');
         setTimeout(function () { if (state.heartPopNoteId === noteId) state.heartPopNoteId = null; }, 700);
       })
       .withFailureHandler(function (err) {
-        state.heartBusy[noteId] = false;
-        var cur = findNote(noteId);
-        if (cur) { cur.teacherLiked = prev; cur.teacherLikedBy = prevBy; }
+        q.inFlight = false;
+        delete state.heartSync[noteId];
+        var n2 = findNote(noteId);
+        if (n2) { n2.teacherLiked = q.lastServer; n2.teacherLikedBy = q.lastServerBy || ''; }
         state.heartPopNoteId = null;
         render();
+        scheduleEmojiOpticalCenter();
         toast('추천을 저장하지 못했어요. (' + failText(err) + ')');
       })
       .toggleNoteHeart({ noteId: noteId, pin: state.adminPin || '', teacherName: ident.name, teacherUserKey: ident.key });
@@ -3353,6 +3721,7 @@
 
   function renderModal() {
     var root = document.getElementById('modalRoot');
+    if (state.ticketModal) { root.innerHTML = ticketModalHtml(); scheduleEmojiOpticalCenter(); return; }
     if (state.questionModal) { root.innerHTML = questionModalHtml(); return; }
     if (state.renameTarget) { root.innerHTML = renameModalHtml(); return; }
     if (state.confirm) { root.innerHTML = confirmModalHtml(); return; }
@@ -3395,6 +3764,7 @@
     renderNav();
     renderModal();
     afterRender();
+    scheduleEmojiOpticalCenter();
   }
 
   function afterRender() {
@@ -3427,6 +3797,7 @@
     state.confirm = null;
     state.questionModal = false;
     state.renameTarget = null;
+    state.ticketModal = null;
     state.view = view;
     if (view === 'profile') {
       state.loginRole = state.currentUser ? (state.currentUser.role || 'student') : (state.loginRole || 'student');
@@ -4431,6 +4802,7 @@
         if (e.target.getAttribute('data-detail-bg') === '1') closeDetail();
         else if (e.target.getAttribute('data-question-bg') === '1') closeQuestions();
         else if (e.target.getAttribute('data-rename-bg') === '1') closeRename();
+        else if (e.target.getAttribute('data-ticket-bg') === '1') closeTicketModal();
       }
       return;
     }
@@ -4484,6 +4856,11 @@
       case 'pick-deco-emoji': pickDecoEmoji(el.getAttribute('data-emoji') || ''); break;
       case 'pick-deco-ring': pickDecoRing(el.getAttribute('data-ring') || 'none'); break;
       case 'save-deco': saveDeco(); break;
+      case 'ticket-open': openEmojiTicketModal(); break;
+      case 'ticket-close': closeTicketModal(); break;
+      case 'ticket-pick': pickTicketChoice(el.getAttribute('data-emoji') || ''); break;
+      case 'ticket-claim': claimTicketChoice(); break;
+      case 'deco-teaser': showDecoTeaser(el); break;
       case 'note-heart': toggleNoteHeart(el.getAttribute('data-note-id') || ''); break;
       case 'open-users': openUsersAdmin(); break;
       case 'users-back': usersBack(); break;
@@ -4575,6 +4952,13 @@
     document.body.addEventListener('change', onDocChange);
     document.body.addEventListener('mousedown', onDocMousedown);
     loadData();
+    try {
+      if (typeof MutationObserver !== 'undefined') {
+        // 동적으로 다시 그려지는 아바타·타일·모달 이모지에도 광학 중앙 정렬을 즉시 적용
+        new MutationObserver(function () { scheduleEmojiOpticalCenter(); }).observe(document.body, { childList: true, subtree: true });
+      }
+    } catch (e) {}
+    scheduleEmojiOpticalCenter();
   };
 </script>
 </body>
