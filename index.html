@@ -2506,7 +2506,7 @@
       var cls = (verified || noteCount >= t) ? 'done' : (t === nextT ? 'next' : '');
       return '<span class="deco-marker ' + cls + '">' + t + '</span>';
     }).join('');
-    h += '<div class="deco-top"><div><h2>내 프로필 꾸미기</h2><p class="deco-sub">독서노트를 쓸 때마다 띠지는 정해진 개수만큼 열리고, 이모티콘은 해금 선택으로 후보 3개 중 1개를 골라 열어요. 골라서 나만의 프로필을 만들어 보세요.</p></div>';
+    h += '<div class="deco-top"><div><h2>내 프로필 꾸미기</h2><p class="deco-sub">독서노트를 쓸수록 띠지와 이모티콘이 열려요! 나만의 프로필을 꾸며 보세요.</p></div>';
     if (verified) h += '<span class="deco-teacher-badge">👩‍🏫 선생님 인증 완료 · 전체 꾸미기 해금!</span>';
     else if (u.role === 'teacher') h += '<span class="deco-pending-badge">⏳ 선생님 승인 대기 중</span>';
     h += '</div>';
@@ -2635,7 +2635,7 @@
         '</div>';
     });
     h += '</div></details></div>';
-    h += '<div class="deco-medal-note">🔒 잠긴 칸의 숫자는 독서노트 개수예요 · 띠지는 개수만큼 열리고, 이모티콘은 해금 선택으로 후보 3개 중 1개를 열어요!</div>';
+    h += '<div class="deco-medal-note">🔒 숫자는 독서노트 개수예요 · 이모티콘은 3개 중 1개씩 골라 열어요.</div>';
     h += '<div class="deco-save-row"><button type="button" class="btn-dark wide" data-action="save-deco" id="decoSaveBtn"' + (state.decoSaving ? ' disabled' : '') + '>' + (state.decoSaving ? '저장 중...' : '꾸미기 저장') + '</button>' +
       '<p class="field-note deco-save-note">저장하면 책장·독서노트·프로필에 내 꾸미기가 바로 반영돼요.</p></div>';
     h += '</section>';
