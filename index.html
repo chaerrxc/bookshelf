@@ -1503,8 +1503,8 @@
   function decoSummaryForThreshold(table, threshold) {
     var r = 0, rk;
     for (rk in table.ring) if (Object.prototype.hasOwnProperty.call(table.ring, rk) && rk !== 'none' && table.ring[rk] === threshold) r++;
-    if (threshold === DECO_MASTER_THRESHOLD) return '🎟️ 티켓 1장 + ✨ 마스터 스페셜 링 ' + r + '개';
-    var bits = ['🎟️ 티켓 1장'];
+    if (threshold === DECO_MASTER_THRESHOLD) return '🔓 해금 선택 1회 + ✨ 마스터 스페셜 링 ' + r + '개';
+    var bits = ['🔓 해금 선택 1회'];
     if (r) bits.push('띠지 ' + r + '개');
     if (threshold === DECO_CROWN_THRESHOLD) bits.push('👑 왕관 · 로얄 골드');
     return bits.join(' · ');
@@ -2179,7 +2179,7 @@
         stepHtml(2, '🔍 검색에서 책 담기', '다 읽음·읽는 중 고르면 바로 꽂혀요') +
         stepHtml(3, '책등 눌러서 글 쓰기', '질문 고르기 · 형광펜 · MLA 9판 자동 복사') +
         stepHtml(4, '친구 노트에 댓글 남기기', '독서노트 탭에서 서로의 생각을 나눠요') +
-        stepHtml(5, '✨ 프로필 꾸미기 열기', '독서노트 5개부터 띠지 고정 해금·이모티콘 3택 1 티켓이 열려요') +
+        stepHtml(5, '✨ 프로필 꾸미기 열기', '독서노트 5개부터 띠지 고정 해금·이모티콘 해금 선택이 열려요') +
         stepHtml(6, '🥇 순위 메달 · 선생님 추천', '많이 쓴 1~3위 메달, ♥ 받으면 반짝여요') +
       '</ol></section>';
     h += '</aside>';
@@ -2450,7 +2450,7 @@
   }
   function decoTeaserTileHtml(moreCount, kind) {
     var isTeacher = kind === 'teacher';
-    var tip = isTeacher ? '눌러서 안내 보기 — 선생님 승인 후 모두 열려요' : '독서노트를 더 쓰고 3택 1 티켓을 열면 숨겨진 이모티콘을 만날 수 있어요!';
+    var tip = isTeacher ? '눌러서 안내 보기 — 선생님 승인 후 모두 열려요' : '독서노트를 더 쓰고 해금 선택을 열면 숨겨진 이모티콘을 만날 수 있어요!';
     return '<button type="button" class="deco-emoji-btn deco-teaser' + (isTeacher ? ' teacher' : '') + '" data-action="deco-teaser" data-more="' + Number(moreCount) + '" data-kind="' + (isTeacher ? 'teacher' : 'ticket') + '" title="' + esc(tip) + '" aria-label="숨겨진 이모티콘 ' + Number(moreCount) + '개 ' + esc(tip) + '">' +
       '<span class="deco-teaser-inner" aria-hidden="true"><span class="deco-teaser-dots">⋯</span><span class="deco-teaser-more">+' + Number(moreCount) + '개</span></span></button>';
   }
@@ -2458,16 +2458,16 @@
     var more = Number(el.getAttribute('data-more') || 0);
     var kind = el.getAttribute('data-kind') || 'ticket';
     if (kind === 'teacher') toast('👩‍🏫 선생님 전용 이모지 ' + more + '개는 사서 선생님 승인 후 모두 열려요.');
-    else toast('🔒 숨겨진 이모티콘 ' + more + '개는 독서노트를 더 쓰고 3택 1 티켓을 열면 만날 수 있어요!');
+    else toast('🔒 숨겨진 이모티콘 ' + more + '개는 독서노트를 더 쓰고 해금 선택을 열면 만날 수 있어요!');
   }
   function decoEmojiBtnHtml(emoji, selected, locked, threshold, basicGlyph, teacherLocked, ticketLocked) {
     var inner = emoji ? '<span class="deco-emoji-glyph" aria-hidden="true">' + esc(emoji) + '</span>' : '<span class="deco-basic-glyph" aria-hidden="true">' + esc(basicGlyph || '?') + '</span>';
     var badgeCls = 'deco-tile-lock' + (teacherLocked ? ' teacher' : (ticketLocked ? ' ticket' : ''));
-    var badgeTxt = teacherLocked ? '🔒 쌤 전용' : (ticketLocked ? '🔒 티켓' : '🔒 ' + threshold);
+    var badgeTxt = teacherLocked ? '🔒 쌤 전용' : (ticketLocked ? '🔒 잠금' : '🔒 ' + threshold);
     var lockBadge = locked ? '<span class="' + badgeCls + '">' + badgeTxt + '</span>' : '';
-    var title = locked ? (teacherLocked ? ' title="👩‍🏫 선생님 전용 이모지 — 사서 선생님 승인 후 사용할 수 있어요"' : (ticketLocked ? ' title="🔒 티켓으로 뽑으면 내 이모티콘이 돼요 — 독서노트를 더 써서 티켓으로 뽑을 수 있어요"' : ' title="🔒 독서노트 ' + threshold + '개를 쓰면 열려요"')) : '';
+    var title = locked ? (teacherLocked ? ' title="👩‍🏫 선생님 전용 이모지 — 사서 선생님 승인 후 사용할 수 있어요"' : (ticketLocked ? ' title="🔒 독서노트를 더 써서 해금 선택으로 열 수 있어요"' : ' title="🔒 독서노트 ' + threshold + '개를 쓰면 열려요"')) : '';
     var label = emoji ? emoji + ' 이모티콘' : '기본 이니셜';
-    var lockState = teacherLocked ? '선생님 전용' : (ticketLocked ? '티켓 필요' : '독서노트 ' + threshold + '개 필요');
+    var lockState = teacherLocked ? '선생님 전용' : (ticketLocked ? '해금 필요' : '독서노트 ' + threshold + '개 필요');
     var cls = 'deco-emoji-btn' + (selected ? ' selected' : '') + (locked ? ' locked' : '') + (ticketLocked ? ' ticket-locked' : '');
     // 🔒 티켓 잠금은 눌렀을 때 안내 토스트를 보여 주려고 disabled 로 두지 않는다 (🔒 쌤 전용·🔒 30 은 disabled)
     return '<button type="button" class="' + cls + '" data-action="pick-deco-emoji" data-emoji="' + esc(emoji) + '" aria-pressed="' + (selected ? 'true' : 'false') + '" aria-label="' + esc(label) + (locked ? ' (잠김, ' + lockState + ')' : '') + '"' + title + (locked && !ticketLocked ? ' disabled' : '') + '>' + inner + lockBadge + '</button>';
@@ -2506,7 +2506,7 @@
       var cls = (verified || noteCount >= t) ? 'done' : (t === nextT ? 'next' : '');
       return '<span class="deco-marker ' + cls + '">' + t + '</span>';
     }).join('');
-    h += '<div class="deco-top"><div><h2>내 프로필 꾸미기</h2><p class="deco-sub">독서노트를 쓸 때마다 띠지는 정해진 개수만큼 열리고, 이모티콘은 티켓으로 후보 3개 중 1개를 골라 뽑아요. 골라서 나만의 프로필을 만들어 보세요.</p></div>';
+    h += '<div class="deco-top"><div><h2>내 프로필 꾸미기</h2><p class="deco-sub">독서노트를 쓸 때마다 띠지는 정해진 개수만큼 열리고, 이모티콘은 해금 선택으로 후보 3개 중 1개를 골라 열어요. 골라서 나만의 프로필을 만들어 보세요.</p></div>';
     if (verified) h += '<span class="deco-teacher-badge">👩‍🏫 선생님 인증 완료 · 전체 꾸미기 해금!</span>';
     else if (u.role === 'teacher') h += '<span class="deco-pending-badge">⏳ 선생님 승인 대기 중</span>';
     h += '</div>';
@@ -2523,14 +2523,14 @@
     /* v5.3 이모티콘 티켓 현황 — 상단 진행 카드 안에 표시 */
     if (!verified) {
       if (tinfo.available >= 1) {
-        h += '<div class="deco-ticket-wrap"><button type="button" class="ticket-banner" data-action="ticket-open" aria-label="이모티콘 선택 티켓 열기">' +
-          '<span><span class="tb-main">🎟️ 이모티콘 티켓 ' + tinfo.available + '장! 3개 중 1개 고르기</span>' +
-          '<span class="tb-sub">' + (tinfo.offers ? '이미 뽑아 둔 랜덤 후보 3개가 기다리고 있어요' : '랜덤 후보 3개 중 1개만 내 걸로 가져가요 · 나머지 2개는 다시 잠금') + '</span></span>' +
-          '<span class="tb-go">' + (tinfo.offers ? '후보 보기' : '티켓 열기') + ' →</span></button></div>';
+        h += '<div class="deco-ticket-wrap"><button type="button" class="ticket-banner" data-action="ticket-open" aria-label="이모티콘 해금 선택 열기">' +
+          '<span><span class="tb-main">🔓 이모티콘 해금 선택 ' + tinfo.available + '회! 3개 중 1개 고르기</span>' +
+          '<span class="tb-sub">' + (tinfo.offers ? '이미 열린 랜덤 후보 3개가 기다리고 있어요' : '랜덤 후보 3개 중 1개만 해금돼요 · 나머지 2개는 다시 잠금') + '</span></span>' +
+          '<span class="tb-go">' + (tinfo.offers ? '후보 보기' : '해금 선택') + ' →</span></button></div>';
       } else if (tinfo.nextT) {
-        h += '<div class="deco-ticket-wrap"><div class="ticket-next">🎟️ 다음 이모티콘 티켓까지 <b>' + (tinfo.nextT - noteCount) + '개</b> 남았어요 <span>· 독서노트 ' + tinfo.nextT + '개를 쓰면 후보 3개 중 1개를 고를 수 있어요</span></div></div>';
+        h += '<div class="deco-ticket-wrap"><div class="ticket-next">🔓 다음 이모티콘 해금 선택까지 <b>' + (tinfo.nextT - noteCount) + '개</b> 남았어요 <span>· 독서노트 ' + tinfo.nextT + '개를 쓰면 후보 3개 중 1개를 해금할 수 있어요</span></div></div>';
       } else {
-        h += '<div class="deco-ticket-wrap"><div class="ticket-next">🎟️ 이모티콘 티켓을 모두 사용했어요' + (tinfo.poolRemaining > 0 ? ' <span>· 모든 해금 단계를 달성했어요</span>' : ' <span>· 이모티콘을 모두 모았어요!</span>') + '</div></div>';
+        h += '<div class="deco-ticket-wrap"><div class="ticket-next">🔓 이모티콘 해금 선택을 모두 사용했어요' + (tinfo.poolRemaining > 0 ? ' <span>· 모든 해금 단계를 달성했어요</span>' : ' <span>· 이모티콘을 모두 해금했어요!</span>') + '</div></div>';
       }
     }
     h += '</div>';
@@ -2563,7 +2563,8 @@
     var totalEmojis = 0; DECO_EMOJI_CATS.forEach(function (c) { if (!c.teacherOnly || verified) totalEmojis += c.emojis.length; });
     var ownedEmojiCount = ownedEmojis.length - 1;
 
-    /* v5.3 지금 쓸 수 있는 꾸미기도 접기/펼치기 아코디언 (기본 접힘) — 프로필 탭의 불필요한 요소를 줄인다 */
+    /* v5.3 세 아코디언 모두 같은 flex gap:10px 컨테이너 안에 배치 */
+    h += '<div style="display:flex; flex-direction:column; gap:10px;">';
     h += '<details class="deco-fold deco-owned-fold" data-deco-group="owned">' +
       '<summary><span>지금 쓸 수 있는 꾸미기<span class="deco-fold-chip">띠지 ' + ownedRings.length + ' · 이모티콘 ' + ownedEmojiCount + '</span></span></summary>' +
       '<div class="deco-fold-body">' +
@@ -2574,7 +2575,6 @@
       '</div></details>';
 
     /* 항상 고정 카테고리 순서 (기본 접힘 — 필요할 때만 펼쳐 보기!) */
-    h += '<div style="display:flex; flex-direction:column; gap:10px;">';
     h += '<details class="deco-fold" data-deco-group="ring">' +
       '<summary><span>띠지 (링) 전체 보기<span class="deco-fold-meta">열림 ' + ownedRings.length + '/' + totalRings + '</span></span></summary>' +
       '<div class="deco-fold-body">';
@@ -2635,7 +2635,7 @@
         '</div>';
     });
     h += '</div></details></div>';
-    h += '<div class="deco-medal-note">🔒 잠긴 칸의 숫자는 독서노트 개수예요 · 띠지는 개수만큼 열리고, 이모티콘은 티켓으로 후보 3개 중 1개를 뽑아요!</div>';
+    h += '<div class="deco-medal-note">🔒 잠긴 칸의 숫자는 독서노트 개수예요 · 띠지는 개수만큼 열리고, 이모티콘은 해금 선택으로 후보 3개 중 1개를 열어요!</div>';
     h += '<div class="deco-save-row"><button type="button" class="btn-dark wide" data-action="save-deco" id="decoSaveBtn"' + (state.decoSaving ? ' disabled' : '') + '>' + (state.decoSaving ? '저장 중...' : '꾸미기 저장') + '</button>' +
       '<p class="field-note deco-save-note">저장하면 책장·독서노트·프로필에 내 꾸미기가 바로 반영돼요.</p></div>';
     h += '</section>';
@@ -2674,7 +2674,7 @@
         if (emoji === DECO_CROWN_EMOJI) {
           if (!info.hasCrown) { toast('🔒 👑 왕관은 독서노트 ' + DECO_CROWN_THRESHOLD + '개를 쓰면 열려요.'); return; }
         } else if (!emojiInList(info.unlocked, emoji)) {
-          toast('🔒 독서노트를 더 써서 티켓으로 뽑을 수 있어요.');
+          toast('🔒 독서노트를 더 써서 해금 선택으로 열 수 있어요.');
           return;
         }
       }
@@ -2753,7 +2753,7 @@
       scheduleEmojiOpticalCenter();
       return;
     }
-    if (info.available <= 0) { toast('사용할 수 있는 이모티콘 티켓이 없어요.'); return; }
+    if (info.available <= 0) { toast('사용할 수 있는 해금 선택 기회가 없어요.'); return; }
     state.ticketModal = { step: 0, choices: [], selected: '', busy: false, loading: true, error: '' };
     renderModal();
     google.script.run
@@ -2803,17 +2803,17 @@
       .withFailureHandler(function (err) {
         if (state.ticketModal) { state.ticketModal.busy = false; state.ticketModal.error = failText(err); }
         renderModal();
-        toast('티켓을 사용하지 못했어요. (' + failText(err) + ')');
+        toast('해금하지 못했어요. (' + failText(err) + ')');
       })
       .claimEmojiTicket({ userKey: u.id, userPin: u.userPin || '', adminPin: state.adminPin || '', emoji: chosen });
   }
   function ticketModalHtml() {
     var tm = state.ticketModal || {};
-    var h = '<div class="modal-bg" data-ticket-bg="1"><div class="modal ticket-modal" role="dialog" aria-modal="true" aria-label="이모티콘 선택 티켓">' +
+    var h = '<div class="modal-bg" data-ticket-bg="1"><div class="modal ticket-modal" role="dialog" aria-modal="true" aria-label="이모티콘 해금 선택">' +
       '<button type="button" class="modal-x" data-action="ticket-close" aria-label="닫기">×</button>' +
-      '<div class="ticket-head"><h3>🎟️ 이모티콘 선택 티켓</h3>' +
-      '<p class="ticket-sub">랜덤 후보 3개 중 1개만 내 걸로 가져갈 수 있어요! 나머지 2개는 다시 잠금으로 돌아가요.</p>' +
-      (tm.step ? '<div class="ticket-step">독서노트 ' + esc(tm.step) + '개 달성 티켓</div>' : '') + '</div>';
+      '<div class="ticket-head"><h3>🔓 이모티콘 해금 선택</h3>' +
+      '<p class="ticket-sub">랜덤 후보 3개 중 1개만 해금할 수 있어요! 나머지 2개는 다시 잠금으로 돌아가요.</p>' +
+      (tm.step ? '<div class="ticket-step">독서노트 ' + esc(tm.step) + '개 달성 해금</div>' : '') + '</div>';
     if (tm.loading) {
       h += '<div class="ticket-loading">🎟️ 후보 3개를 뽑는 중이에요…</div>';
     } else if (tm.error) {
@@ -2828,7 +2828,7 @@
           '<span class="ticket-pick-label">' + (sel ? '✓ 이걸로 선택!' : '이걸로 선택!') + '</span>' +
           '</button>';
       }).join('') + '</div>';
-      h += '<div class="ticket-note">고르지 않은 2개는 잠금으로 돌아가서 다음 티켓에서 다시 만날 수 있어요.</div>';
+      h += '<div class="ticket-note">고르지 않은 2개는 잠금으로 돌아가서 다음 해금 선택에서 다시 만날 수 있어요.</div>';
       h += '<div class="modal-actions">' +
         '<button type="button" class="btn-soft" data-action="ticket-close">닫기</button>' +
         '<button type="button" class="btn-dark" data-action="ticket-claim"' + (!tm.selected || tm.busy ? ' disabled' : '') + '>' + (tm.busy ? '선택 완료 중...' : '선택 완료 (내 이모티콘에 추가)') + '</button>' +
