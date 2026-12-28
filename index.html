@@ -1284,7 +1284,8 @@
   ];
   /* v5.2 꾸미기 카테고리 — 서버 Code.gs 와 반드시 동일하게 유지한다.
    * 화면은 항상 고정 카테고리 순서: 띠지(기본→파스텔→투톤→그라데이션→메탈릭→로얄 골드→마스터),
-   * 이모티콘 7섹션(책·노트 → 하트 → 과일 → 간식·디저트 → 동물 → 스포츠·왕관 → 선생님 전용). */
+   * 이모티콘 7섹션(책·노트 → 하트 → 과일 → 간식·디저트 → 동물 → 스포츠·왕관 → 선생님 전용)
+   * + v5.4 사서쌤(관리자) 전용 Ⓜ️ 섹션(ownerOnly — teacher_사서쌤 계정에만 표시). */
   var DECO_RING_CATS = [
     { key: 'basic', label: '기본', rings: ['none'] },
     { key: 'pastel', label: '파스텔', rings: ['pastel-mint', 'pastel-peach', 'pastel-sky', 'pastel-lavender', 'pastel-butter', 'pastel-rose'] },
@@ -1303,8 +1304,14 @@
     { key: 'sports', label: '👑 스포츠 · 왕관', emojis: ['⚽️', '🏀', '⚾️', '🎾', '🏐', '🎱', '🏓', '🏸', '🤿', '🥋', '🥊', '🎨', '🩰', '🎤', '🎧', '🎮', '🚀', '👑'] },
     /* v5.2 선생님 전용 → v5.3 34종 → 31종(👩🏻‍🎓🧑🏻‍🎓👨🏻‍🎓 제외) — 승인된 선생님·관리자만 사용. 학생 해금 후보 풀에서는 제외한다.
      * ZWJ(U+200D)·피부톤(U+1F3FB/1F3FC) 조합을 자르지 않고 그대로 보존한다. */
-    { key: 'teacher', label: '👩‍🏫 선생님 전용', teacherOnly: true, emojis: ['🧑🏻‍🏫', '👨🏻‍🏫', '👩🏻‍🏫', '👩🏻‍💻', '🧑🏻‍💻', '👨🏻‍💻', '👩🏻‍💼', '🧑🏻‍💼', '👨🏻‍💼', '🕵🏻‍♀️', '🕵🏻', '🕵🏻‍♂️', '👩🏻‍⚕️', '🧑🏻‍⚕️', '👨🏻‍⚕️', '👩🏻‍🚀', '🧑🏻‍🚀', '👨🏻‍🚀', '👩🏻‍⚖️', '🧑🏻‍⚖️', '👨🏼‍⚖️', '👸🏻', '🫅🏻', '🤴🏻', '💁🏻‍♀️', '💁🏻', '💁🏻‍♂️', '✌🏻', '👍🏻', '👏🏻', '🫶🏻'] }
+    { key: 'teacher', label: '👩‍🏫 선생님 전용', teacherOnly: true, emojis: ['🧑🏻‍🏫', '👨🏻‍🏫', '👩🏻‍🏫', '👩🏻‍💻', '🧑🏻‍💻', '👨🏻‍💻', '👩🏻‍💼', '🧑🏻‍💼', '👨🏻‍💼', '🕵🏻‍♀️', '🕵🏻', '🕵🏻‍♂️', '👩🏻‍⚕️', '🧑🏻‍⚕️', '👨🏻‍⚕️', '👩🏻‍🚀', '🧑🏻‍🚀', '👨🏻‍🚀', '👩🏻‍⚖️', '🧑🏻‍⚖️', '👨🏼‍⚖️', '👸🏻', '🫅🏻', '🤴🏻', '💁🏻‍♀️', '💁🏻', '💁🏻‍♂️', '✌🏻', '👍🏻', '👏🏻', '🫶🏻'] },
+    /* v5.4 사서쌤(관리자) 전용 — ownerOnly: true. teacherOnly 와 달리 다른 승인 선생님에게도 보이지 않는다.
+     * 서버 Code.gs EMOJI_CATEGORIES 의 owner 카테고리와 반드시 동일하게 유지한다. */
+    { key: 'owner', label: 'Ⓜ️ 관리자 전용', ownerOnly: true, emojis: ['Ⓜ️'] }
   ];
+  /* v5.4 관리자(사서쌤) 전용 이모티콘 — userKey 가 정확히 'teacher_사서쌤' 인 관리자 계정에게만 보인다 */
+  var OWNER_USER_KEY = 'teacher_사서쌤';
+  var OWNER_ONLY_EMOJIS = ['Ⓜ️'];
   var DECO_MILESTONES = [5, 8, 10, 12, 15, 18, 20, 25, 30, 40, 50];
   var DECO_CROWN_EMOJI = '👑';
   var DECO_CROWN_RING = 'royal-gold';
@@ -1451,10 +1458,21 @@
   function decoOrdinaryEmojis() {
     var out = [];
     DECO_EMOJI_CATS.forEach(function (c) {
-      if (c.teacherOnly) return;
+      if (c.teacherOnly || c.ownerOnly) return;
       c.emojis.forEach(function (e) { if (e !== DECO_CROWN_EMOJI) out.push(e); });
     });
     return out;
+  }
+  function isOwnerOnlyEmoji(emoji) {
+    var n = normEmoji(emoji);
+    if (!n) return false;
+    for (var i = 0; i < OWNER_ONLY_EMOJIS.length; i++) if (normEmoji(OWNER_ONLY_EMOJIS[i]) === n) return true;
+    return false;
+  }
+  function isOwnerUser(u) {
+    if (!u) return false;
+    if (String(u.id || '').trim() !== OWNER_USER_KEY) return false;
+    return teacherUnlockedFor(u, decoProfileFor(u.id, u.label) || {});
   }
   function decoTeacherOnlyEmojis() {
     var out = [];
@@ -1523,7 +1541,7 @@
       try { var parsed = JSON.parse(prof.unlockedEmojis); if (Array.isArray(parsed)) unlocked = parsed; } catch (e) {}
     }
     var cur = prof && prof.emoji ? decoCanonicalEmoji(prof.emoji) : '';
-    if (cur && cur !== DECO_CROWN_EMOJI && !isTeacherOnlyEmoji(cur) && !emojiInList(unlocked, cur)) unlocked.push(cur);
+    if (cur && cur !== DECO_CROWN_EMOJI && !isTeacherOnlyEmoji(cur) && !isOwnerOnlyEmoji(cur) && !emojiInList(unlocked, cur)) unlocked.push(cur);
     var earned = 0;
     for (var i = 0; i < DECO_MILESTONES.length; i++) if (noteCount >= DECO_MILESTONES[i]) earned++;
     var poolRemaining = 0;
@@ -2483,6 +2501,7 @@
     var draft = state.decoDraft || { emoji: '', ring: 'none' };
     var prof = decoProfileFor(u.id, u.label) || {};
     var verified = teacherUnlockedFor(u, prof);
+    var owner = isOwnerUser(u);
     var noteCount = myNotesOf(u).length;
     var unlockedT = decoThresholdForCount(noteCount);
     var nextT = nextDecoThresholdForCount(noteCount);
@@ -2548,6 +2567,11 @@
     });
     var ownedEmojis = [''];
     DECO_EMOJI_CATS.forEach(function (cat) {
+      if (cat.ownerOnly) {
+        // v5.4 관리자(사서쌤) 전용 Ⓜ️ — owner 계정에게만 트레이에 보인다
+        if (owner) cat.emojis.forEach(function (e) { ownedEmojis.push(e); });
+        return;
+      }
       if (cat.teacherOnly) {
         // v5.2/v5.3 선생님 전용 이모지는 승인된 선생님(관리자 PIN 포함)에게만 트레이에 보인다
         if (verified) cat.emojis.forEach(function (e) { ownedEmojis.push(e); });
@@ -2560,7 +2584,10 @@
       });
     });
     var totalRings = 0; DECO_RING_CATS.forEach(function (c) { totalRings += c.rings.length; });
-    var totalEmojis = 0; DECO_EMOJI_CATS.forEach(function (c) { if (!c.teacherOnly || verified) totalEmojis += c.emojis.length; });
+    var totalEmojis = 0; DECO_EMOJI_CATS.forEach(function (c) {
+      if (c.ownerOnly) { if (owner) totalEmojis += c.emojis.length; return; }
+      if (!c.teacherOnly || verified) totalEmojis += c.emojis.length;
+    });
     var ownedEmojiCount = ownedEmojis.length - 1;
 
     /* v5.3 세 아코디언 모두 같은 flex gap:10px 컨테이너 안에 배치 */
@@ -2593,19 +2620,22 @@
         '<div class="deco-ring-grid">' + tiles + '</div></div>';
     });
     h += '</div></details>';
-    /* 이모티콘 카테고리 — 책·노트 → 하트 → 과일 → 간식·디저트 → 동물 → 스포츠·왕관 → 선생님 전용 */
+    /* 이모티콘 카테고리 — 책·노트 → 하트 → 과일 → 간식·디저트 → 동물 → 스포츠·왕관 → 선생님 전용 → (owner 만) Ⓜ️ 관리자 전용 */
     h += '<details class="deco-fold" data-deco-group="emoji">' +
       '<summary><span>이모티콘 전체 보기<span class="deco-fold-meta">열림 ' + ownedEmojiCount + '/' + totalEmojis + '</span></span></summary>' +
       '<div class="deco-fold-body">' +
       '<div class="deco-cat-note" style="margin-top:0;">🥇 🥈 🥉 은 독서노트 작성 TOP 3 학생에게 자동 지급!</div>';
     DECO_EMOJI_CATS.forEach(function (cat) {
+      if (cat.ownerOnly && !owner) return;   // v5.4 Ⓜ️ 관리자 전용은 사서쌤(owner)에게만 보인다
       var opened = 0;
       var isTeacherCat = !!cat.teacherOnly;
+      var isOwnerCat = !!cat.ownerOnly;
       var previewLeft = 2;     // v5.3 티저: 잠긴 이모티콘은 카테고리마다 대표 2개만 흐릿하게 미리 보여 준다
       var hiddenLocked = 0;    // 나머지 잠긴 이모티콘은 '⋯ +N개' 티저 타일 하나로 접어 숨긴다
       var tileList = [];
       cat.emojis.forEach(function (e) {
         var sel = normEmoji(draftEmoji) === normEmoji(e);
+        if (isOwnerCat) { opened++; tileList.push(decoEmojiBtnHtml(e, sel, false, 0, initialOf(u.label))); return; }
         if (isTeacherCat) {
           // v5.2/v5.3 선생님 전용 이모지는 승인된 선생님(또는 관리자)만 열린다 — 학생·미승인 교사는 대표 2개 + ⋯ +N개 티저
           if (verified) { opened++; tileList.push(decoEmojiBtnHtml(e, sel, false, 0, initialOf(u.label))); }
@@ -2629,9 +2659,10 @@
       var tiles = tileList.join('');
       h += '<div class="deco-cat-block' + (opened === 0 ? ' is-locked' : '') + '" data-deco-cat="' + esc(cat.key) + '">' +
         '<div class="deco-cat-head"><span class="deco-cat-name">' + esc(cat.label) + ' <em>(' + cat.emojis.length + ')</em></span>' +
-        '<span class="deco-cat-count' + (opened === cat.emojis.length ? ' all' : '') + '">' + (isTeacherCat && !verified ? '선생님 전용' : '열림 ' + opened + '/' + cat.emojis.length) + '</span></div>' +
+        '<span class="deco-cat-count' + (opened === cat.emojis.length ? ' all' : '') + '">' + (isOwnerCat ? '관리자 전용' : (isTeacherCat && !verified ? '선생님 전용' : '열림 ' + opened + '/' + cat.emojis.length)) + '</span></div>' +
         '<div class="deco-emoji-grid">' + tiles + '</div>' +
         (isTeacherCat ? '<div class="deco-cat-note">👩‍🏫 사서 선생님이 승인한 선생님만 쓰는 전용 이모지예요!' + (verified ? ' 지금 모두 고를 수 있어요.' : ' 승인되면 ' + cat.emojis.length + '종이 모두 열려요.') + '</div>' : '') +
+        (isOwnerCat ? '<div class="deco-cat-note">Ⓜ️ 사서쌤 계정에만 보이는 관리자 전용 이모지예요!</div>' : '') +
         '</div>';
     });
     h += '</div></details></div>';
@@ -2668,6 +2699,7 @@
     if (emoji) {
       var prof = decoProfileFor(u.id, u.label) || {};
       var unlocked = teacherUnlockedFor(u, prof);
+      if (isOwnerOnlyEmoji(emoji) && !isOwnerUser(u)) { toast('관리자 전용 이모지예요.'); return; }
       if (!unlocked) {
         if (isTeacherOnlyEmoji(emoji)) { toast('👩‍🏫 선생님 전용 이모지예요. 사서 선생님 승인 후 사용할 수 있어요.'); return; }
         var info = decoTicketInfo(u, prof);
