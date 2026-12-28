@@ -2596,7 +2596,8 @@
     /* 이모티콘 카테고리 — 책·노트 → 하트 → 과일 → 간식·디저트 → 동물 → 스포츠·왕관 → 선생님 전용 */
     h += '<details class="deco-fold" data-deco-group="emoji">' +
       '<summary><span>이모티콘 전체 보기<span class="deco-fold-meta">열림 ' + ownedEmojiCount + '/' + totalEmojis + '</span></span></summary>' +
-      '<div class="deco-fold-body">';
+      '<div class="deco-fold-body">' +
+      '<div class="deco-cat-note" style="margin-top:0;">🥇 🥈 🥉 은 독서노트 작성 TOP 3 학생에게 자동 지급!</div>';
     DECO_EMOJI_CATS.forEach(function (cat) {
       var opened = 0;
       var isTeacherCat = !!cat.teacherOnly;
@@ -2630,7 +2631,6 @@
         '<div class="deco-cat-head"><span class="deco-cat-name">' + esc(cat.label) + ' <em>(' + cat.emojis.length + ')</em></span>' +
         '<span class="deco-cat-count' + (opened === cat.emojis.length ? ' all' : '') + '">' + (isTeacherCat && !verified ? '선생님 전용' : '열림 ' + opened + '/' + cat.emojis.length) + '</span></div>' +
         '<div class="deco-emoji-grid">' + tiles + '</div>' +
-        (cat.key === 'sports' ? '<div class="deco-cat-note">🥇 🥈 🥉 은 독서노트 작성 TOP 3 학생에게 자동 지급!</div>' : '') +
         (isTeacherCat ? '<div class="deco-cat-note">👩‍🏫 사서 선생님이 승인한 선생님만 쓰는 전용 이모지예요!' + (verified ? ' 지금 모두 고를 수 있어요.' : ' 승인되면 ' + cat.emojis.length + '종이 모두 열려요.') + '</div>' : '') +
         '</div>';
     });
