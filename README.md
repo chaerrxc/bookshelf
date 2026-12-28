@@ -1,6 +1,6 @@
-# 우리 학교 온라인 책장
+# 우리들의 북로그 (BOOKLOG)
 
-학생들이 자기 책장을 채우고, 서로의 독서노트를 보며 댓글을 나누는 우리 학교 온라인 책장입니다.
+학생들이 자기 책장을 채우고, 서로의 독서노트를 보며 댓글을 나누는 우리들의 북로그 (BOOKLOG)입니다.
 
 - **주소**: https://chaerrxc.github.io/bookshelf/
 - **화면 파일**: `index.html` (HTML + CSS + JavaScript 한 파일)
