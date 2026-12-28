@@ -395,7 +395,7 @@
     .shelf-row {
       display: flex; align-items: flex-end; gap: 2px;
       overflow-x: auto; overflow-y: hidden;
-      padding: 8px 2px 0;
+      padding: 20px 2px 0;
       scrollbar-width: none; -ms-overflow-style: none;
       -webkit-overflow-scrolling: touch;
     }
@@ -974,6 +974,37 @@
     .cover-fallback-card .cf-author { font-size: .66rem; font-weight: 500; opacity: .72; line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .shelf-row.cover-mode .add-box { width: 100px; height: 150px; margin-left: 2px; }
 
+    /* ---------- v5.6 독서노트 쓴 책(책장 주인 기준) — 살짝 뽑아 놓은 책 + 작은 인덱스 탭 ---------- */
+    .spine-btn, .cover-btn { position: relative; }
+    .spine-btn.has-note img, .spine-btn.has-note .spine-fallback {
+      transform: translateY(-7px);
+      box-shadow: 2px 5px 12px rgba(24, 24, 27, .22);
+    }
+    .cover-btn.has-note img, .cover-btn.has-note .cover-fallback-card {
+      transform: translateY(-4px);
+      box-shadow: 0 5px 14px rgba(24, 24, 27, .16);
+    }
+    .book-note-tab {
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+      min-width: 15px; height: 15px; padding: 0 4px; border-radius: 6px 6px 5px 5px;
+      background: #fff; color: #3f3f46;
+      box-shadow: 0 1px 3px rgba(24, 24, 27, .22), inset 0 0 0 1px rgba(24, 24, 27, .08);
+      font-size: 8.5px; font-weight: 800; line-height: 1; white-space: nowrap;
+      pointer-events: none; z-index: 3;
+    }
+    .book-note-tab.has-heart { color: #be123c; }
+    .book-note-badge {
+      position: absolute; top: 5px; right: 5px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+      min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+      background: rgba(255, 255, 255, .94); color: #3f3f46;
+      box-shadow: 0 1px 4px rgba(24, 24, 27, .22), inset 0 0 0 1px rgba(24, 24, 27, .08);
+      font-size: 9.5px; font-weight: 800; line-height: 1; pointer-events: none; z-index: 3;
+    }
+    .book-note-badge.has-heart { color: #be123c; }
+    .book-note-heart { font-size: 8px; color: #e11d48; line-height: 1; margin-left: 1px; }
+
     @media (min-width: 1024px) {
       .view-shelf {
         max-width: 1320px;
@@ -1022,6 +1053,8 @@
       .cover-btn:hover, .cover-btn:focus-visible { transform: none; }
       .cover-btn img { transition: transform .16s ease, filter .16s ease; }
       .cover-btn:hover img, .cover-btn:focus-visible img { transform: translateY(-6px); filter: brightness(1.03); }
+      .spine-btn.has-note:hover img, .spine-btn.has-note:focus-visible img { transform: translateY(-11px); filter: brightness(1.03); }
+      .cover-btn.has-note:hover img, .cover-btn.has-note:focus-visible img { transform: translateY(-9px); filter: brightness(1.03); }
     }
 
     @media (max-width: 560px) {
@@ -1142,6 +1175,19 @@
     .teacher-requested-banner { display: flex; align-items: center; justify-content: center; gap: 6px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; border-radius: 12px; padding: 12px 14px; font-size: .86rem; font-weight: 800; text-align: center; line-height: 1.45; }
     @media (max-width: 520px) { .teacher-requested-banner { white-space: normal; } }
     .user-gcn { font-size: .76rem; font-weight: 600; color: #8a8a93; margin-left: 4px; white-space: nowrap; }
+    /* ---------- v5.6 이용자 관리 — 학년·학급 필터 카드 · 이름 클릭 → 학생 페이지 ---------- */
+    .users-gcn-card { margin: 0 0 14px; }
+    .user-avatar-btn { flex: 0 0 auto; margin-top: 2px; border: none; background: transparent; padding: 0; cursor: pointer; line-height: 0; border-radius: 50%; }
+    .user-avatar-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .user-name-btn {
+      display: inline-flex; align-items: center; gap: 3px; border: none; background: transparent;
+      padding: 0; margin: 0; font-family: inherit; text-align: left; cursor: pointer; line-height: 1.3;
+      text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px;
+      transition: text-decoration-color .15s ease;
+    }
+    .user-name-btn:hover { text-decoration-color: #a1a1aa; }
+    .user-name-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+    .user-name-arrow { color: var(--muted); font-size: 1.05em; font-weight: 700; line-height: 1; }
     .user-badge.requested { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
     .user-req-time { font-size: .72rem; font-weight: 700; color: #047857; margin-top: 4px; }
     .users-add-fold { background: var(--card); border-radius: 18px; overflow: hidden; margin-bottom: 14px; }
@@ -1263,7 +1309,7 @@
     .student-page-tab.active sup { color: #d4d4d8; }
     .student-page-shelf-label { font-size: .9rem; font-weight: 800; color: var(--ink); margin: 6px 2px 2px; }
     .student-page-shelf-label sup { font-size: .7rem; color: #8a8a93; margin-left: 2px; }
-    .student-page-shelf-row { background: var(--card); border-radius: 18px; padding: 12px 14px 10px; margin-bottom: 14px; }
+    .student-page-shelf-row { background: var(--card); border-radius: 18px; padding: 20px 14px 10px; margin-bottom: 14px; }
     @media (max-width: 560px) {
       .view-student { padding: 16px 14px 120px; }
       .student-page-card { padding: 14px; gap: 12px; }
@@ -1483,6 +1529,9 @@
     heartPopNoteId: null,
     userAdminFilter: 'all',
     userAdminQuery: '',
+    /* v5.6 이용자 관리 학년·학급 필터 */
+    userAdminGrade: 'all',
+    userAdminClass: 'all',
     userPins: null,
     userPinsLoading: false,
     userPinsError: '',
@@ -1497,7 +1546,8 @@
     teacherRequestBusy: false,
     directRole: 'student',
     directBusy: false,
-    _medalCache: null
+    _medalCache: null,
+    _notedBookCache: null
   };
   var activeMla = { html: '', text: '' };
   var toastTimer = null;
@@ -2074,6 +2124,36 @@
     return out;
   }
 
+  /* v5.6 책장에서 독서노트를 쓴 책 구분 — 그 책장 주인(authorNickname === studentLabel)이 그 책(isbn)에 쓴 노트 기준 */
+  function notedBookMap() {
+    if (state._notedBookCache && state._notedBookCache.data === state.data) return state._notedBookCache.map;
+    var map = {};
+    (state.data.notes || []).forEach(function (n) {
+      var who = String(n.authorNickname || '').trim();
+      var isbn = String(n.isbn || (n.book && n.book.isbn13) || '').trim();
+      if (!who || !isbn) return;
+      var k = who + '|' + isbn;
+      if (!map[k]) map[k] = { count: 0, heart: false };
+      map[k].count++;
+      if (n.teacherLiked === true) map[k].heart = true;
+    });
+    state._notedBookCache = { data: state.data, map: map };
+    return map;
+  }
+  function notedInfoFor(it) {
+    if (!it) return null;
+    var isbn = String(it.isbn13 || (it.book && it.book.isbn13) || '').trim();
+    var who = String(it.studentLabel || '').trim();
+    if (!isbn || !who) return null;
+    return notedBookMap()[who + '|' + isbn] || null;
+  }
+  function noteBadgeHtml(noted, mode) {
+    if (!noted) return '';
+    var cls = (mode === 'cover') ? 'book-note-badge' : 'book-note-tab';
+    return '<span class="' + cls + (noted.heart ? ' has-heart' : '') + '" aria-hidden="true">✎' +
+      (noted.heart ? '<span class="book-note-heart">♥</span>' : '') + '</span>';
+  }
+
   function spineFallbackHtml(title, pub, h) {
     var c = spinePaletteFor(String(title || '') + '|' + String(pub || ''));
     var height = clampNum(h || 228, 200, 260);
@@ -2090,6 +2170,7 @@
     var title = b.title || '제목 없음';
     var pub = b.publisher || '';
     var pop = (state.lastAddedItemId && state.lastAddedItemId === it.itemId) ? ' spine-pop' : '';
+    var noted = notedInfoFor(it);
     var inner;
     if (b.spineUrl) {
       inner = '<img src="' + esc(b.spineUrl) + '" alt="' + esc(title) + ' 책등" style="--h:' + h + 'px" ' +
@@ -2098,8 +2179,10 @@
     } else {
       inner = spineFallbackHtml(title, pub, h);
     }
-    return '<button type="button" class="spine-btn' + pop + '" data-action="open-item" data-item-id="' + esc(it.itemId) + '" ' +
-      'title="' + esc(title) + '" aria-label="' + esc(title) + ' 책 상세 보기">' + inner + '</button>';
+    var noteMeta = noted ? (' · 독서노트 ' + noted.count + '개' + (noted.heart ? ' · 선생님 추천' : '')) : '';
+    return '<button type="button" class="spine-btn' + (noted ? ' has-note' : '') + pop + '" data-action="open-item" data-item-id="' + esc(it.itemId) + '" ' +
+      'title="' + esc(title + noteMeta) + '" aria-label="' + esc(title) + ' 책 상세 보기' + (noted ? ' (독서노트 ' + noted.count + '개' + (noted.heart ? ', 선생님 추천' : '') + ')' : '') + '">' +
+      noteBadgeHtml(noted, 'spine') + inner + '</button>';
   }
 
   function coverFallbackHtml(title, authors, h) {
@@ -2118,6 +2201,7 @@
     var title = b.title || '제목 없음';
     var authors = b.authors || '';
     var pop = (state.lastAddedItemId && state.lastAddedItemId === it.itemId) ? ' spine-pop' : '';
+    var noted = notedInfoFor(it);
     var inner;
     if (b.coverUrl) {
       inner = '<img src="' + esc(b.coverUrl) + '" alt="' + esc(title) + ' 앞표지" style="--h:' + h + 'px" ' +
@@ -2126,8 +2210,10 @@
     } else {
       inner = coverFallbackHtml(title, authors, h);
     }
-    return '<button type="button" class="cover-btn' + pop + '" data-action="open-item" data-item-id="' + esc(it.itemId) + '" ' +
-      'title="' + esc(title) + '" aria-label="' + esc(title) + ' 책 상세 보기">' + inner + '</button>';
+    var noteMeta = noted ? (' · 독서노트 ' + noted.count + '개' + (noted.heart ? ' · 선생님 추천' : '')) : '';
+    return '<button type="button" class="cover-btn' + (noted ? ' has-note' : '') + pop + '" data-action="open-item" data-item-id="' + esc(it.itemId) + '" ' +
+      'title="' + esc(title + noteMeta) + '" aria-label="' + esc(title) + ' 책 상세 보기' + (noted ? ' (독서노트 ' + noted.count + '개' + (noted.heart ? ', 선생님 추천' : '') + ')' : '') + '">' +
+      noteBadgeHtml(noted, 'cover') + inner + '</button>';
   }
 
   function shelfBlockHtml(g) {
@@ -3516,11 +3602,28 @@
     list.sort(function (a, b) {
       if (a.inRegistry !== b.inRegistry) return a.inRegistry ? -1 : 1;
       if (a.pendingTeacher !== b.pendingTeacher) return a.pendingTeacher ? -1 : 1;
-      var ra = a.pendingTeacher ? String(a.teacherRequestedAt || '') : '';
-      var rb = b.pendingTeacher ? String(b.teacherRequestedAt || '') : '';
-      if (ra !== rb) { if (!ra) return 1; if (!rb) return -1; return ra > rb ? -1 : 1; }
-      var ca = a.shelves + a.notes + a.comments, cb = b.shelves + b.notes + b.comments;
-      if (cb !== ca) return cb - ca;
+      if (a.inRegistry || a.pendingTeacher) {
+        /* 선생님·승인 대기 교사 — 승인 요청 시각 → 활동량 → 닉네임 */
+        var ra = a.pendingTeacher ? String(a.teacherRequestedAt || '') : '';
+        var rb = b.pendingTeacher ? String(b.teacherRequestedAt || '') : '';
+        if (ra !== rb) { if (!ra) return 1; if (!rb) return -1; return ra > rb ? -1 : 1; }
+        var ca = a.shelves + a.notes + a.comments, cb = b.shelves + b.notes + b.comments;
+        if (cb !== ca) return cb - ca;
+        return a.label.localeCompare(b.label, 'ko');
+      }
+      /* v5.6 학생 — 학년 오름차순 → 학급 오름차순 → 번호 오름차순 → 닉네임 가나다순.
+       * 학년·반 정보가 없는 학생(예시·예시2 등)은 맨 아래에 닉네임 가나다순으로 둔다. */
+      var ga = userGcn(a), gb = userGcn(b);
+      var ha = !!(ga.grade && ga.cls), hb = !!(gb.grade && gb.cls);
+      if (ha !== hb) return ha ? -1 : 1;
+      if (ha && hb) {
+        var dg = (parseInt(ga.grade, 10) || 0) - (parseInt(gb.grade, 10) || 0);
+        if (dg) return dg;
+        var dc = (parseInt(ga.cls, 10) || 0) - (parseInt(gb.cls, 10) || 0);
+        if (dc) return dc;
+        var na = parseInt(ga.num, 10) || 9999, nb = parseInt(gb.num, 10) || 9999;
+        if (na !== nb) return na - nb;
+      }
       return a.label.localeCompare(b.label, 'ko');
     });
     return list;
@@ -3529,14 +3632,49 @@
     var list = allUsersList();
     var f = state.userAdminFilter || 'all';
     var q = String(state.userAdminQuery || '').trim().toLowerCase();
+    var g = state.userAdminGrade || 'all';
+    var c = state.userAdminClass || 'all';
+    if (g !== 'all' && ['1', '2', '3'].indexOf(String(g)) < 0) g = 'all';
+    if (c !== 'all') c = normGradeClassNum(c) || 'all';
     return list.filter(function (s) {
       if (f === 'teacher' && !s.inRegistry) return false;
       if (f === 'pending' && !s.pendingTeacher) return false;
       if (f === 'student' && (s.inRegistry || s.pendingTeacher)) return false;
       if (f === 'demo' && !s.demo) return false;
       if (q && s.label.toLowerCase().indexOf(q) < 0) return false;
+      if (g !== 'all' || c !== 'all') {
+        var x = userGcn(s);
+        if (g !== 'all' && x.grade !== String(g)) return false;
+        if (c !== 'all' && x.cls !== String(c)) return false;
+      }
       return true;
     });
+  }
+  /** v5.6 이용자 관리 — 학년·학급 필터 카드 (교사 필터 카드와 같은 톤) */
+  function usersGcnCardHtml(shownCount) {
+    var g = state.userAdminGrade || 'all';
+    var c = state.userAdminClass || 'all';
+    if (c !== 'all') c = normGradeClassNum(c) || 'all';
+    var active = (g !== 'all' || c !== 'all');
+    function pill(action, val, label, sel) {
+      return '<button type="button" class="tf-pill' + (sel ? ' active' : '') + '" data-action="' + action + '" data-value="' + esc(val) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + esc(label) + '</button>';
+    }
+    var h = '<div class="teacher-filter-card users-gcn-card" role="group" aria-label="학년·학급 필터">' +
+      '<div class="tf-head"><span class="tf-title">🎓 학년·학급 필터</span>' +
+      '<span class="tf-count">표시 <b id="usersGcnCount">' + shownCount + '</b>명</span>' +
+      '<button type="button" class="tf-reset" data-action="users-gcn-reset"' + (active ? '' : ' disabled') + '>초기화</button></div>' +
+      '<div class="tf-group"><span class="tf-label">학년</span><div class="tf-main"><div class="tf-pills">' +
+      pill('users-filter-grade', 'all', '전체', g === 'all') +
+      pill('users-filter-grade', '1', '1학년', g === '1') +
+      pill('users-filter-grade', '2', '2학년', g === '2') +
+      pill('users-filter-grade', '3', '3학년', g === '3') +
+      '</div></div></div>' +
+      '<div class="tf-group"><span class="tf-label">학급</span><div class="tf-main"><div class="tf-pills">' +
+      pill('users-filter-class', 'all', '전체', c === 'all') +
+      teacherClassOptions().map(function (cc) { return pill('users-filter-class', cc, cc + '반', c === cc); }).join('') +
+      '</div></div></div>' +
+      '</div>';
+    return h;
   }
   function userPinKeyFor(s) {
     var cands = [s.profileUserKey, s.studentId, s.teacherUserKey];
@@ -3642,9 +3780,11 @@
       buttons += '<button type="button" class="user-btn" data-action="admin-user-rename" data-label="' + esc(s.label) + '" data-sid="' + esc(sid) + '">이름 수정</button>';
       buttons += '<button type="button" class="user-btn danger" data-action="admin-student-delete" data-label="' + esc(s.label) + '" data-sid="' + esc(sid) + '">삭제</button>';
       return '<div class="user-row' + (s.pendingTeacher ? ' is-pending' : '') + '">' +
-        avatarHtml(s.label, s.color || pastelFor(s.label), 'lg', key || s.studentId) +
+        '<button type="button" class="user-avatar-btn" data-action="open-student" data-sid="' + esc(sid) + '" data-label="' + esc(s.label) + '" aria-label="' + esc(s.label) + ' 학생 페이지 열기" title="' + esc(s.label) + ' 학생 페이지 열기">' +
+          avatarHtml(s.label, s.color || pastelFor(s.label), 'lg', key || s.studentId) +
+        '</button>' +
         '<div class="user-main">' +
-          '<div class="user-name-line"><span class="user-name">' + esc(s.label) + '</span>' + (gcn ? '<span class="user-gcn">' + esc(gcn) + '</span>' : '') + badges + '</div>' +
+          '<div class="user-name-line"><button type="button" class="user-name user-name-btn" data-action="open-student" data-sid="' + esc(sid) + '" data-label="' + esc(s.label) + '" aria-label="' + esc(s.label) + ' 학생 페이지 열기 (책장·독서 기록)" title="' + esc(s.label) + ' 학생 페이지 열기">' + esc(s.label) + '<span class="user-name-arrow" aria-hidden="true">›</span></button>' + (gcn ? '<span class="user-gcn">' + esc(gcn) + '</span>' : '') + badges + '</div>' +
           '<div class="user-stats">책 ' + s.shelves + '권 · 노트 ' + s.notes + '개 · <span class="user-heart">♥</span> ' + liked + '</div>' +
           reqLine +
           userPinLineHtml(userPinKeyFor(s), s.label) +
@@ -3655,6 +3795,8 @@
   function updateUsersListDom() {
     var box = document.getElementById('userList');
     if (box) box.innerHTML = usersListInnerHtml();
+    var cnt = document.getElementById('usersGcnCount');
+    if (cnt) cnt.textContent = String(usersFilteredList().length);
   }
   function viewUsers() {
     if (!state.adminPin) {
@@ -3675,6 +3817,7 @@
       '<p class="users-summary">전체 이용자 <b>' + all.length + '명</b> · 등록 선생님 <b>' + teacherCount + '명</b>' + (pendingCount ? ' · 승인 대기 <b>' + pendingCount + '명</b>' : '') + ' · 학생 <b>' + studentCount + '명</b></p></div></div>' +
       '<div class="users-search-row"><input class="warm-input users-search" id="userSearchInput" type="search" autocomplete="off" placeholder="이름으로 찾기…" value="' + esc(state.userAdminQuery || '') + '"></div>' +
       '<div class="filter-row users-filters">' + tab('all', '전체') + tab('teacher', '선생님') + tab('pending', '승인 대기 (' + pendingCount + ')', pendingCount ? 'pending-hot' : '') + tab('student', '학생') + tab('demo', '예시/test') + '</div>' +
+      usersGcnCardHtml(usersFilteredList().length) +
       (pendingCount ? '<div class="users-pending-banner">⏳ 승인 대기 선생님이 <b>' + pendingCount + '명</b> 있어요! <b>승인 요청됨</b> 배지가 있는 선생님이 먼저 기다려요. 노란 카드의 <b>선생님 승인</b>을 누르면 Teachers 명부에 등록되고 전체 꾸미기 해금·♥ 추천 권한이 바로 열려요.</div>' : '') +
       '<div class="users-pin-note">🔑 각 이용자의 4자리 비밀번호는 <b>보기</b>로 확인하고, 잊어버렸다면 <b>비번 초기화</b>를 눌러 주세요.</div>' +
       '<details class="users-add-fold" id="directRegFold">' +
@@ -3717,6 +3860,8 @@
     state.view = 'users';
     state.userAdminFilter = 'all';
     state.userAdminQuery = '';
+    state.userAdminGrade = 'all';
+    state.userAdminClass = 'all';
     state.detailItemId = null;
     state.confirm = null;
     state.pinReveal = {};
@@ -3752,6 +3897,7 @@
     // 1) 즉시 낙관적 반영 — 서버 왕복(실측 3~10초)을 기다리지 않는다
     n.teacherLiked = next;
     n.teacherLikedBy = next ? ident.name : '';
+    state._notedBookCache = null;
     state.heartPopNoteId = noteId;
     render();
     scheduleEmojiOpticalCenter();
@@ -4065,15 +4211,19 @@
       (state.data.items || []).forEach(function (it) { if (!l && String(it.studentId || '') === s) l = String(it.studentLabel || '').trim(); });
     }
     if (!l) return;
+    /* v5.6 이용자 관리에서 열었으면 뒤로 갈 때 이용자 관리로 돌아간다 */
+    var from = (state.view === 'users') ? 'users' : 'shelf';
     state.detailItemId = null;
     state.confirm = null;
-    state.studentPage = { studentId: s, label: l, tab: 'notes' };
+    state.studentPage = { studentId: s, label: l, tab: 'notes', from: from };
     state.view = 'student';
     render();
     window.scrollTo(0, 0);
   }
   function studentBack() {
+    var from = state.studentPage && state.studentPage.from;
     state.studentPage = null;
+    if (from === 'users') { state.view = 'users'; state.detailItemId = null; state.confirm = null; render(); window.scrollTo(0, 0); return; }
     setView('shelf');
   }
   function setStudentTab(tab) {
@@ -4111,7 +4261,7 @@
     var coverMode = state.shelfMode === 'cover';
 
     var h = '<div class="view-student">';
-    h += '<div class="student-page-top"><button type="button" class="back-btn" data-action="student-back">' + iconChevronLeft() + ' 책장으로 돌아가기</button></div>';
+    h += '<div class="student-page-top"><button type="button" class="back-btn" data-action="student-back">' + iconChevronLeft() + (sp.from === 'users' ? ' 이용자 관리로 돌아가기' : ' 책장으로 돌아가기') + '</button></div>';
     h += '<section class="student-page-card" style="--student-color:' + esc(color) + '">' +
       '<div class="student-page-avatar">' + avatarHtml(label, color, 'lg', key || sid) + '</div>' +
       '<div class="student-page-main">' +
@@ -4514,16 +4664,26 @@
       .requestTeacherApproval({ userKey: u.id, nickname: u.label, userPin: u.userPin || '', adminPin: state.adminPin || '' });
   }
 
-  /* v5.5 이용자 관리 — 학년·반·번호 라벨 · 승인 요청 시각 표시 */
-  function userGradeLabel(s) {
-    var p = s.profile || {};
-    var g = String(p.grade || '').trim(), c = String(p.cls || '').trim(), n = String(p.num || '').trim();
-    if (g && c && n) return g + '-' + c + '-' + n;
-    var keys = [s.profileUserKey, s.studentId, p.userKey];
-    for (var i = 0; i < keys.length; i++) {
-      var pn = parseStudentKey(keys[i]);
-      if (pn.grade) return pn.grade + '-' + pn.cls + '-' + pn.num;
+  /* v5.5/v5.6 이용자 관리 — 학년·반·번호 라벨 · 승인 요청 시각 표시 */
+  function userGcn(s) {
+    var p = (s && s.profile) || {};
+    var g = normGradeClassNum(p.grade);
+    var c = normGradeClassNum(p.cls !== undefined && p.cls !== '' ? p.cls : p.classNum);
+    var n = normGradeClassNum(p.num);
+    if (!g || !c || !n) {
+      var keys = [s && s.profileUserKey, s && s.studentId, p.userKey];
+      for (var i = 0; i < keys.length; i++) {
+        var pn = parseStudentKey(keys[i]);
+        if (!g) g = normGradeClassNum(pn.grade);
+        if (!c) c = normGradeClassNum(pn.cls);
+        if (!n) n = normGradeClassNum(pn.num);
+      }
     }
+    return { grade: g, cls: c, num: n };
+  }
+  function userGradeLabel(s) {
+    var x = userGcn(s);
+    if (x.grade && x.cls && x.num) return x.grade + '-' + x.cls + '-' + x.num;
     return '';
   }
   function formatDateTimeKo(v) {
@@ -5533,6 +5693,9 @@
       case 'open-users': openUsersAdmin(); break;
       case 'users-back': usersBack(); break;
       case 'users-filter': state.userAdminFilter = el.getAttribute('data-filter') || 'all'; render(); break;
+      case 'users-filter-grade': state.userAdminGrade = el.getAttribute('data-value') || 'all'; render(); break;
+      case 'users-filter-class': state.userAdminClass = el.getAttribute('data-value') || 'all'; render(); break;
+      case 'users-gcn-reset': state.userAdminGrade = 'all'; state.userAdminClass = 'all'; render(); break;
       case 'admin-teacher-add': doAdminAddTeacher(el.getAttribute('data-label') || '', '', el.getAttribute('data-user-key') || ''); break;
       case 'admin-teacher-add-form': addTeacherFromForm(); break;
       case 'admin-teacher-remove': askAdminRemoveTeacher(el.getAttribute('data-user-key') || '', el.getAttribute('data-label') || ''); break;
