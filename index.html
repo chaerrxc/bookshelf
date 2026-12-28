@@ -1,0 +1,2899 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>우리 학교 온라인 책장</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #18181b;
+      --ink-soft: #3f3f46;
+      --muted: #8a8a93;
+      --muted-light: #a1a1aa;
+      --card: #F4F2EE;
+      --card-2: #F2F0ED;
+      --line: #ece9e4;
+      --line-strong: #d6d1c8;
+      --green: #16A34A;
+      --green-bright: #22C55E;
+      --nav: #18181B;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body, button, input, textarea, select {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { -webkit-tap-highlight-color: transparent; }
+    .loading { text-align: center; padding: 64px 20px; color: var(--muted); font-size: .95rem; }
+    .err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 14px; padding: 12px 14px; margin: 10px 0; font-size: .88rem; line-height: 1.5; }
+
+    /* ---------- avatar ---------- */
+    .avatar {
+      width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .95rem; color: #18181b; line-height: 1;
+      user-select: none;
+    }
+    .avatar.sm { width: 30px; height: 30px; flex: 0 0 30px; font-size: .85rem; }
+    .avatar.lg { width: 54px; height: 54px; flex: 0 0 54px; font-size: 1.4rem; }
+
+    /* ---------- shelf view ---------- */
+    .view-shelf { max-width: 720px; margin: 0 auto; padding: 30px 20px 150px; }
+    .shelf-block { margin: 0 0 42px; }
+    .shelf-head { display: flex; align-items: baseline; gap: 10px; margin: 0 2px 12px; }
+    .shelf-head .avatar { align-self: center; }
+    .shelf-name { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+    .shelf-count { font-size: .72rem; font-weight: 600; color: var(--muted); margin-left: 2px; position: relative; top: -5px; }
+    .shelf-row {
+      display: flex; align-items: flex-end; gap: 2px;
+      overflow-x: auto; overflow-y: hidden;
+      padding: 8px 2px 0;
+      scrollbar-width: none; -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .shelf-row::-webkit-scrollbar { display: none; }
+    .spine-btn {
+      flex: 0 0 auto; display: block; padding: 0; border: none; background: transparent;
+      cursor: pointer; line-height: 0; border-radius: 2px;
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .spine-btn:hover, .spine-btn:focus-visible { transform: translateY(-6px); filter: brightness(1.03); outline: none; }
+    .spine-btn img {
+      display: block; height: var(--h, 228px); width: auto; min-width: 14px; object-fit: fill;
+      border-radius: 1px; background: #f2f0ed;
+      box-shadow: 1px 2px 6px rgba(24, 24, 27, .18);
+    }
+    .spine-fallback {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: space-between;
+      gap: 4px; height: var(--h, 228px); width: 34px; padding: 9px 3px 8px;
+      border-radius: 2px 3px 3px 2px; overflow: hidden; line-height: 1;
+      box-shadow: 1px 2px 6px rgba(24, 24, 27, .16);
+    }
+    .spine-fallback .spine-title {
+      writing-mode: vertical-rl; text-orientation: mixed;
+      font-size: .76rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15;
+      max-height: calc(100% - 44px); overflow: hidden; white-space: nowrap;
+    }
+    .spine-fallback .spine-pub {
+      writing-mode: vertical-rl; text-orientation: mixed;
+      font-size: .56rem; font-weight: 500; opacity: .72;
+      max-height: 38px; overflow: hidden; white-space: nowrap;
+    }
+    .spine-pop { animation: spinePop .55s cubic-bezier(.2, .8, .3, 1); }
+    @keyframes spinePop {
+      0% { transform: translateY(-20px) scale(.92); opacity: 0; }
+      55% { transform: translateY(3px) scale(1.03); opacity: 1; }
+      100% { transform: none; opacity: 1; }
+    }
+    .add-box {
+      flex: 0 0 auto; width: 64px; height: 150px; margin-left: 10px;
+      border: none; border-radius: 12px; background: var(--card);
+      color: var(--muted-light); font-size: 26px; font-weight: 300; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background .15s ease, color .15s ease;
+    }
+    .add-box:hover { background: #ece9e3; color: #71717a; }
+    .shelf-line { height: 4px; border-radius: 999px; margin-top: 2px; width: 100%; background: #e4e4e7; }
+    .reading-head { font-size: 1.14rem; font-weight: 700; letter-spacing: -0.03em; margin: 14px 2px 20px; }
+    .reading-head sup { font-size: .68em; font-weight: 600; color: var(--muted); margin-left: 4px; }
+
+    .empty-state { text-align: center; padding: 64px 16px; }
+    .empty-icon { font-size: 2rem; opacity: .55; margin-bottom: 8px; }
+    .empty-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 5px; }
+    .empty-sub { font-size: .86rem; color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+
+    /* ---------- notes view ---------- */
+    .view-notes { max-width: 1180px; margin: 0 auto; padding: 34px 20px 150px; }
+    .notes-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 2px 18px; }
+    .notes-head h1 { font-size: 2.15rem; font-weight: 800; letter-spacing: -0.05em; margin: 0; line-height: 1.1; }
+    .notes-total { font-size: .86rem; color: #71717a; font-weight: 500; padding-bottom: 6px; white-space: nowrap; }
+    .filter-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 16px; scrollbar-width: none; }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      flex: 0 0 auto; border: none; border-radius: 999px; background: var(--card);
+      color: #52525b; font-family: inherit; font-size: .93rem; font-weight: 600;
+      padding: 11px 19px; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease;
+    }
+    .filter-pill:hover { background: #ece9e3; }
+    .filter-pill.active { background: var(--ink); color: #fff; }
+    .filter-pill sup { font-size: .66em; font-weight: 700; margin-left: 3px; position: relative; top: -3px; opacity: .72; }
+    .notes-grid { columns: 1; column-gap: 20px; }
+    @media (min-width: 768px) { .notes-grid { columns: 2; } }
+    @media (min-width: 1100px) { .notes-grid { columns: 3; } }
+    .note-card {
+      break-inside: avoid; -webkit-column-break-inside: avoid; page-break-inside: avoid;
+      background: var(--card); border-radius: 20px; padding: 22px 22px 20px; margin: 0 0 20px;
+      transition: box-shadow .2s ease;
+    }
+    .note-card.flash { animation: cardFlash 1.6s ease; }
+    @keyframes cardFlash { 0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, .55); } 100% { box-shadow: 0 0 0 12px rgba(22, 163, 74, 0); } }
+    .note-head { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+    .note-author { font-weight: 700; font-size: .96rem; }
+    .note-date { color: var(--muted); font-size: .82rem; }
+    .note-book { font-size: .95rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 10px; }
+    .note-title { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1.32; margin: 0 0 16px; word-break: keep-all; }
+    .note-section { margin-bottom: 14px; }
+    .note-section:last-of-type { margin-bottom: 4px; }
+    .note-section-label { font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .rich-body { font-size: .98rem; line-height: 1.72; color: #27272a; word-break: break-word; }
+    .rich-body p { margin: .28em 0; }
+    .rich-body h3 { font-size: 1.06rem; font-weight: 700; margin: .5em 0 .2em; }
+    .rich-body ul, .rich-body ol { margin: .3em 0; padding-left: 1.25em; }
+    .rich-body li { margin: .18em 0; }
+    .rich-body b, .rich-body strong { font-weight: 700; }
+    .rich-body blockquote { margin: .4em 0; padding: 2px 0 2px 12px; border-left: 3px solid #d4d4d8; color: #52525b; }
+    .rich-body mark { background: #FEF08A; color: inherit; padding: 0 2px; border-radius: 3px; }
+    .rich-body [style*="background-color"] { padding: 1px 2px; border-radius: 3px; }
+    .rich-body a { color: var(--green); text-decoration: underline; word-break: break-all; }
+    .note-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .note-pill {
+      border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft); border-radius: 999px;
+      padding: 5px 12px; font-family: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; white-space: nowrap; line-height: 1.2;
+    }
+    .note-pill:hover { background: #faf8f5; }
+    .note-pill.danger { border-color: #fecaca; color: var(--danger); }
+    .note-pill.danger:hover { background: #fef2f2; }
+    .text-btn { background: none; border: none; padding: 4px 0; font-family: inherit; font-size: .86rem; color: #6b7280; cursor: pointer; font-weight: 500; }
+    .text-btn:hover { color: var(--ink); }
+    .note-comments { margin-top: 14px; border-top: 1px solid #e7e3dd; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .comment-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-size: .9rem; line-height: 1.55; color: #27272a; word-break: break-word; }
+    .comment-line .comment-body { flex: 1; min-width: 0; }
+    .comment-line b { font-weight: 700; margin-right: 5px; }
+    .comment-form { display: flex; gap: 8px; margin-top: 14px; }
+    .comment-input {
+      flex: 1; min-width: 0; border: none; background: #fff; border-radius: 13px;
+      padding: 13px 15px; font-size: .9rem; font-family: inherit; color: var(--ink); outline: none;
+    }
+    .comment-input::placeholder { color: var(--muted-light); }
+    .comment-input:focus { box-shadow: 0 0 0 2px #d6d1c8 inset; }
+    .comment-btn {
+      flex: 0 0 auto; border: none; background: #E7E3DC; color: #3f3f46; border-radius: 13px;
+      padding: 0 18px; font-family: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+    }
+    .comment-btn:hover { background: #DDD8CF; }
+
+    /* ---------- search view ---------- */
+    .view-search { max-width: 720px; margin: 0 auto; padding: 30px 20px 150px; }
+    .view-search h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.04em; margin: 0 0 16px; }
+    .search-form { display: flex; gap: 8px; margin-bottom: 14px; }
+    .search-input {
+      flex: 1; min-width: 0; border: none; background: var(--card-2); border-radius: 16px;
+      padding: 16px 18px; font-size: 1rem; font-family: inherit; color: var(--ink); outline: none;
+    }
+    .search-input:focus { box-shadow: 0 0 0 2px #d6d1c8 inset; }
+    .search-submit {
+      flex: 0 0 auto; border: none; background: var(--ink); color: #fff; border-radius: 16px;
+      padding: 0 22px; font-family: inherit; font-size: .95rem; font-weight: 700; cursor: pointer;
+    }
+    .search-submit:hover { opacity: .88; }
+    .search-submit:disabled { opacity: .5; cursor: default; }
+    .search-target-note { font-size: .84rem; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+    .search-loading { text-align: center; color: var(--muted); padding: 36px 10px; font-size: .9rem; }
+    .search-empty, .search-hint { text-align: center; color: var(--muted); padding: 36px 10px; font-size: .9rem; line-height: 1.6; }
+    .result-card { display: flex; gap: 14px; padding: 14px; background: var(--card); border-radius: 18px; margin-bottom: 12px; }
+    .result-thumb {
+      position: relative; width: 58px; height: 84px; flex: 0 0 58px; border-radius: 6px; overflow: hidden;
+      background: #e7e3dc; box-shadow: 0 2px 6px rgba(24, 24, 27, .14);
+    }
+    .thumb-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #7c6f5a; font-size: 1.1rem; }
+    .result-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .result-main { flex: 1; min-width: 0; }
+    .result-title { font-weight: 700; font-size: 1rem; line-height: 1.35; margin-bottom: 3px; word-break: keep-all; }
+    .result-meta { font-size: .82rem; color: #71717a; line-height: 1.45; margin-bottom: 8px; }
+    .result-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge { display: inline-flex; align-items: center; font-size: .7rem; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+    .badge-spine { background: #DCFCE7; color: #15803D; }
+    .badge-nospine { background: #EAE7E1; color: #78716c; }
+    .badge-source { background: #fff; color: #71717a; border: 1px solid #e7e3dd; }
+    .result-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-add-read, .btn-add-reading {
+      border-radius: 999px; padding: 8px 13px; font-family: inherit; font-size: .78rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-add-read { border: none; background: var(--ink); color: #fff; }
+    .btn-add-read:hover { opacity: .85; }
+    .btn-add-reading { border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft); }
+    .btn-add-reading:hover { background: #faf8f5; }
+    .btn-add-read:disabled, .btn-add-reading:disabled { opacity: .5; cursor: default; }
+
+    /* ---------- profile view ---------- */
+    .view-profile { max-width: 720px; margin: 0 auto; padding: 30px 20px 150px; }
+    .view-profile h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.04em; margin: 0 0 16px; }
+    .profile-card { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 20px; padding: 16px 18px; margin-bottom: 22px; }
+    .profile-name { font-size: 1.05rem; font-weight: 700; }
+    .profile-role { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+    .profile-card .text-btn { margin-left: auto; }
+    .seg { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 14px; background: #f1eee9; border-radius: 999px; }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted); font-family: inherit;
+      font-size: .86rem; font-weight: 600; padding: 8px 22px; border-radius: 999px; cursor: pointer;
+    }
+    .seg-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(24, 24, 27, .12); }
+    .field-label { display: block; font-size: .95rem; font-weight: 700; margin: 18px 0 8px; color: var(--ink); }
+    .warm-input {
+      width: 100%; border: none; background: var(--card-2); border-radius: 16px;
+      padding: 16px 18px; font-size: 1rem; font-family: inherit; color: var(--ink); outline: none;
+    }
+    .warm-input::placeholder { color: var(--muted-light); }
+    .warm-input:focus { box-shadow: 0 0 0 2px #d6d1c8 inset; }
+    select.warm-input {
+      appearance: none; -webkit-appearance: none; cursor: pointer;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+      background-repeat: no-repeat; background-position: right 16px center; padding-right: 44px;
+    }
+    .grade-row { display: flex; gap: 8px; }
+    .field-note { font-size: .8rem; color: var(--muted); margin: 8px 0 0; line-height: 1.5; }
+    .swatches { display: flex; gap: 10px; flex-wrap: wrap; padding: 4px 0 6px; }
+    .swatch { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0; box-shadow: 0 0 0 1px rgba(24, 24, 27, .08); }
+    .swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--ink); }
+    .btn-dark {
+      border: none; background: var(--ink); color: #fff; border-radius: 14px; padding: 14px 22px;
+      font-family: inherit; font-size: .95rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-dark:hover { opacity: .88; }
+    .btn-dark.wide { width: 100%; margin-top: 20px; }
+    .btn-soft {
+      border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft); border-radius: 12px;
+      padding: 10px 16px; font-family: inherit; font-size: .86rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-soft:hover { background: #faf8f5; }
+    .admin-section { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 22px; }
+    .admin-section h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 6px; }
+    .admin-form, .admin-on-row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+    .admin-form .warm-input { flex: 1; }
+    .admin-form .btn-dark { flex: 0 0 auto; padding: 14px 22px; }
+    .admin-pill { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; border-radius: 999px; padding: 7px 13px; font-size: .82rem; font-weight: 700; }
+
+    /* ---------- editor view ---------- */
+    .view-editor { max-width: 720px; margin: 0 auto; padding: 12px 20px 120px; }
+    .editor-top { display: flex; align-items: center; margin: 4px 0 8px; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 3px; background: none; border: none;
+      font-family: inherit; font-size: 1rem; font-weight: 600; color: var(--ink); cursor: pointer; padding: 7px 4px;
+    }
+    .toolbar { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--line); padding: 5px 0 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tool-btn {
+      background: none; border: none; min-width: 40px; height: 40px; border-radius: 10px; padding: 0 8px;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      font-family: inherit; font-size: 1.06rem; color: var(--ink); position: relative;
+    }
+    .tool-btn:hover { background: var(--card); }
+    .tool-btn.text { font-size: .92rem; font-weight: 600; }
+    .tool-btn .hl-indicator { position: absolute; left: 10px; right: 10px; bottom: 5px; height: 3px; border-radius: 3px; background: var(--hl, #FDE047); }
+    .hl-pop {
+      display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line);
+      border-radius: 999px; padding: 8px 12px; margin: -8px 0 18px 74px; width: fit-content;
+      box-shadow: 0 8px 20px rgba(24, 24, 27, .12);
+    }
+    .hl-pop[hidden] { display: none; }
+    .hl-dot { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(24, 24, 27, .12); cursor: pointer; padding: 0; }
+    .hl-dot.hl-clear { background: #fff; position: relative; overflow: hidden; }
+    .hl-dot.hl-clear::after { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 1.5px; background: #a1a1aa; transform: rotate(-45deg); }
+    .editor-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.045em; margin: 0 0 8px; }
+    .editor-sub { font-size: .93rem; color: #71717a; margin: 0 0 22px; }
+    .rich-input {
+      width: 100%; min-height: 122px; border: none; background: var(--card-2); border-radius: 16px;
+      padding: 16px 18px; font-size: 1rem; line-height: 1.72; color: var(--ink); outline: none;
+      font-family: inherit; word-break: break-word;
+    }
+    .rich-input:focus { box-shadow: 0 0 0 2px #d6d1c8 inset; }
+    .rich-input:empty:before { content: attr(data-placeholder); color: #aaa49c; pointer-events: none; }
+    .rich-input h3 { font-size: 1.06rem; margin: .3em 0 .2em; }
+    .rich-input ul, .rich-input ol { margin: .3em 0; padding-left: 1.3em; }
+    .rich-input blockquote { border-left: 3px solid #d4d4d8; margin: .4em 0; padding-left: 12px; color: #52525b; }
+    .rich-input [style*="background-color"] { padding: 1px 2px; border-radius: 3px; }
+    .editor-save-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; background: #fff; border-top: 1px solid var(--line);
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .editor-save-bar .hint { font-size: .84rem; color: var(--muted); }
+    .btn-save {
+      border: none; background: var(--green-bright); color: #fff; border-radius: 14px;
+      padding: 13px 32px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, .22);
+    }
+    .btn-save:hover { background: var(--green); }
+    .btn-save:disabled { opacity: .6; cursor: default; }
+
+    /* ---------- bottom floating nav ---------- */
+    .bottom-nav {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 80;
+      display: flex; align-items: center; gap: 2px; background: var(--nav); border-radius: 999px;
+      padding: 6px; box-shadow: 0 14px 34px rgba(24, 24, 27, .28);
+    }
+    .nav-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 44px; padding: 0 20px; border-radius: 999px; border: none; background: transparent;
+      color: #E4E4E7; font-family: inherit; font-size: .95rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap; transition: background .15s ease, color .15s ease;
+    }
+    .nav-btn:hover { color: #fff; }
+    .nav-btn.active { background: #fff; color: var(--ink); }
+    .nav-btn.icon { width: 44px; padding: 0; }
+    .nav-btn svg { display: block; }
+
+    /* ---------- modal ---------- */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(24, 24, 27, .42); z-index: 100; padding: 16px;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+    }
+    .modal {
+      position: relative; background: #fff; border-radius: 24px; width: 100%; max-width: 540px;
+      max-height: 88vh; overflow-y: auto; padding: 24px; box-shadow: 0 24px 60px -20px rgba(24, 24, 27, .35);
+    }
+    .modal.small { max-width: 380px; }
+    .modal-x {
+      position: absolute; right: 14px; top: 12px; width: 34px; height: 34px; border-radius: 50%;
+      border: none; background: var(--card); color: #52525b; font-size: 20px; line-height: 1; cursor: pointer;
+    }
+    .modal-x:hover { background: #e7e3dd; }
+    .detail-top { display: flex; gap: 16px; margin-bottom: 16px; padding-right: 28px; }
+    .detail-cover-wrap { position: relative; width: 104px; height: 156px; flex: 0 0 104px; border-radius: 8px; overflow: hidden; background: #efe7db; box-shadow: 0 8px 20px rgba(24, 24, 27, .18); }
+    .cover-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 2rem; color: #6b5c45; }
+    .detail-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .detail-info { flex: 1; min-width: 0; }
+    .detail-info h2 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 6px; line-height: 1.3; word-break: keep-all; }
+    .detail-meta { font-size: .85rem; color: #52525b; margin: 0 0 4px; line-height: 1.5; }
+    .detail-isbn { font-size: .76rem; color: var(--muted); margin: 0 0 10px; }
+    .status-toggle { display: inline-flex; gap: 2px; padding: 3px; background: #f1eee9; border-radius: 999px; }
+    .status-btn { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: .8rem; font-weight: 600; padding: 6px 13px; border-radius: 999px; cursor: pointer; }
+    .status-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(24, 24, 27, .12); }
+    .status-readonly { font-size: .8rem; font-weight: 600; color: var(--muted); }
+    .mla-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--card); border-radius: 14px; padding: 13px 14px; margin: 4px 0 10px; }
+    .mla-label { font-size: .72rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .mla-text { font-size: .86rem; line-height: 1.5; color: var(--ink-soft); }
+    .btn-copy { flex: 0 0 auto; border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft); border-radius: 10px; padding: 8px 13px; font-family: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+    .btn-copy:hover { background: #faf8f5; }
+    .detail-links { margin: 4px 0 8px; }
+    .detail-links a { font-size: .82rem; color: #15803d; font-weight: 600; text-decoration: none; }
+    .legacy-review { background: #faf8f5; border-radius: 12px; padding: 11px 13px; margin: 8px 0; font-size: .86rem; }
+    .legacy-review span { display: block; font-size: .72rem; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .legacy-review p { margin: 0; color: var(--ink-soft); line-height: 1.55; white-space: pre-wrap; }
+    .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 6px; }
+    .btn-green { border: none; background: var(--green-bright); color: #fff; border-radius: 999px; padding: 11px 18px; font-family: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
+    .btn-green:hover { background: var(--green); }
+    .btn-danger-soft { border: 1px solid #fecaca; background: #fff; color: var(--danger); border-radius: 999px; padding: 11px 16px; font-family: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; }
+    .btn-danger-soft:hover { background: #fef2f2; }
+    .detail-notes-head { font-size: .95rem; font-weight: 700; margin: 20px 0 8px; }
+    .detail-notes-head span { color: var(--muted); font-weight: 600; margin-left: 3px; }
+    .detail-notes { display: flex; flex-direction: column; gap: 8px; }
+    .detail-note { display: block; text-align: left; border: none; background: var(--card); border-radius: 14px; padding: 12px 14px; font-family: inherit; cursor: pointer; }
+    .detail-note:hover { background: #ece9e3; }
+    .detail-note-author { display: flex; align-items: center; gap: 7px; font-size: .8rem; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; }
+    .detail-note-author .avatar { width: 22px; height: 22px; flex: 0 0 22px; font-size: .66rem; }
+    .detail-note-title { font-size: .93rem; font-weight: 700; color: var(--ink); }
+    .detail-notes-empty { font-size: .84rem; color: var(--muted); margin: 0; }
+    .confirm-msg { font-size: .95rem; color: var(--ink); margin: 4px 0 10px; line-height: 1.55; }
+    .confirm-sub { font-size: .82rem; color: var(--muted); margin: 0 0 16px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+    .btn-danger { border: none; background: var(--danger); color: #fff; border-radius: 12px; padding: 10px 18px; font-family: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+    .btn-danger:hover { background: #b91c1c; }
+
+    /* ---------- toast ---------- */
+    #toast {
+      position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 10px);
+      background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-size: .85rem;
+      max-width: 88vw; z-index: 200; box-shadow: 0 10px 26px rgba(24, 24, 27, .3); text-align: center;
+      opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+      line-height: 1.45;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ---------- desktop sidebar (>= 1024px) ---------- */
+    .shelf-side { display: none; }
+    .side-card { background: var(--card); border-radius: 22px; padding: 22px 22px 20px; margin-bottom: 18px; }
+    .side-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 14px; }
+    .side-title { font-size: 1.04rem; font-weight: 800; letter-spacing: -0.035em; margin: 0; }
+    .side-count { font-size: .78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .side-note { display: block; width: 100%; text-align: left; border: none; background: #fff; border-radius: 16px; padding: 14px 15px; margin-bottom: 10px; cursor: pointer; font-family: inherit; transition: background .15s ease; }
+    .side-note:hover { background: #fbfaf8; }
+    .side-note-top { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+    .side-note-top .avatar { width: 24px; height: 24px; flex: 0 0 24px; font-size: .7rem; }
+    .side-note-author { font-size: .82rem; font-weight: 700; color: var(--ink-soft); }
+    .side-note-date { font-size: .76rem; color: var(--muted); margin-left: auto; }
+    .side-note-book { font-size: .78rem; font-weight: 600; color: #71717a; margin-bottom: 3px; }
+    .side-note-title { font-size: .95rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.4; color: var(--ink); word-break: keep-all; }
+    .side-note-preview { font-size: .84rem; color: #52525b; line-height: 1.5; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .side-empty { background: #fff; border-radius: 16px; padding: 20px 16px; text-align: center; margin-bottom: 12px; }
+    .side-empty-text { font-size: .9rem; color: #52525b; margin: 0 0 14px; line-height: 1.5; }
+    .side-btn { display: block; width: 100%; border: 1px solid var(--line-strong); background: #fff; color: var(--ink); border-radius: 14px; padding: 12px 16px; font-family: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+    .side-btn:hover { background: #faf8f5; }
+    .side-btn.green { border: none; background: var(--green-bright); color: #fff; padding: 11px 16px; font-size: .88rem; }
+    .side-btn.green:hover { background: var(--green); }
+    .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 15px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .step-num { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--ink); font-size: .8rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .step-body { flex: 1; min-width: 0; }
+    .step-title { font-size: .92rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); line-height: 1.4; word-break: keep-all; }
+    .step-desc { font-size: .8rem; color: #71717a; line-height: 1.5; margin-top: 2px; word-break: keep-all; }
+
+    @media (max-width: 480px) {
+      .shelf-tab { font-size: .82rem; padding: 8px 12px; }
+      .shelf-tabs { gap: 5px; }
+      .view-toggle-btn { width: 40px; height: 34px; }
+    }
+
+    /* ---------- admin tools ---------- */
+    .admin-tools { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .admin-tool-card { background: var(--card); border-radius: 18px; padding: 18px 18px 16px; }
+    .admin-tool-title { font-size: .96rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 4px; }
+    .admin-tool-desc { font-size: .8rem; color: #71717a; line-height: 1.5; margin: 0 0 12px; }
+    .admin-tool-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .admin-tool-row .warm-input { flex: 1; background: #fff; padding: 13px 16px; font-size: .92rem; }
+    .admin-tool-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .admin-tool-actions .btn-danger-soft { padding: 10px 15px; font-size: .84rem; }
+    .admin-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .admin-stat { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: .78rem; font-weight: 600; color: #52525b; }
+    .student-list { display: flex; flex-direction: column; gap: 8px; }
+    .student-row { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 16px; padding: 12px 13px; }
+    .student-row .avatar { width: 32px; height: 32px; flex: 0 0 32px; font-size: .88rem; }
+    .student-info { flex: 1; min-width: 0; }
+    .student-name { font-size: .94rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .student-meta { font-size: .76rem; color: #71717a; margin-top: 2px; }
+    .student-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+    .student-btn { border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft); border-radius: 10px; padding: 7px 10px; font-family: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .student-btn:hover { background: #faf8f5; }
+    .student-btn.danger { border-color: #fecaca; color: var(--danger); }
+    .student-btn.danger:hover { background: #fef2f2; }
+    .admin-empty { font-size: .84rem; color: var(--muted); margin: 4px 0 0; }
+
+    /* ---------- admin mode: top banner + inline controls ---------- */
+    .admin-banner {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #eef2ff; border-bottom: 1px solid #c7d2fe; color: #3730a3;
+      padding: 9px 16px; font-size: .82rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.4;
+    }
+    .admin-banner-text { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .admin-banner-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #4f46e5; }
+    .admin-banner-off {
+      flex: 0 0 auto; border: 1px solid #a5b4fc; background: #fff; color: #4338ca;
+      border-radius: 999px; padding: 6px 13px; font-family: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .admin-banner-off:hover { background: #e0e7ff; }
+    .shelf-head-actions { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .shelf-admin-btn {
+      border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft); border-radius: 999px;
+      padding: 5px 11px; font-family: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; white-space: nowrap; line-height: 1.2;
+    }
+    .shelf-admin-btn:hover { background: #faf8f5; }
+    .shelf-admin-btn.danger { border-color: #fecaca; color: var(--danger); }
+    .shelf-admin-btn.danger:hover { background: #fef2f2; }
+    .comment-del {
+      flex: 0 0 auto; border: 1px solid #fecaca; background: #fff; color: var(--danger); border-radius: 999px;
+      padding: 2px 9px; font-family: inherit; font-size: .7rem; font-weight: 700; cursor: pointer; white-space: nowrap; line-height: 1.35;
+    }
+    .comment-del:hover { background: #fef2f2; }
+
+    /* ---------- profile: my notes ---------- */
+    .my-notes-section { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 22px; }
+    .my-notes-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .my-notes-head h2 { font-size: 1.05rem; font-weight: 700; margin: 0; display: flex; align-items: baseline; gap: 6px; }
+    .my-notes-count { font-size: .86rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .my-notes-write { flex: 0 0 auto; padding: 7px 14px; font-size: .82rem; border-radius: 999px; white-space: nowrap; }
+    .my-notes-grid .note-card { margin-bottom: 14px; }
+    .my-notes-grid .note-card:last-child { margin-bottom: 0; }
+    .my-notes-empty { background: var(--card); border-radius: 18px; padding: 22px 16px; text-align: center; }
+    .my-notes-empty p { font-size: .9rem; color: #52525b; margin: 0 0 14px; line-height: 1.5; word-break: keep-all; }
+    .my-notes-empty .side-btn { display: inline-block; width: auto; min-width: 150px; }
+
+    /* ---------- my records export ---------- */
+    .export-section { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 22px; }
+    .export-section h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 6px; }
+    .export-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .export-btn { padding: 12px 16px; font-size: .88rem; }
+
+    /* ---------- editor question picker ---------- */
+    .label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 8px; }
+    .label-row .field-label { margin: 0; }
+    .q-pick-btn { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-soft); border-radius: 999px; padding: 7px 14px; font-family: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .q-pick-btn:hover { background: #ece9e3; }
+    .modal.questions { max-width: 620px; }
+    .q-head { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.035em; margin: 0 0 4px; padding-right: 30px; }
+    .q-sub { font-size: .84rem; color: #71717a; margin: 0 0 16px; line-height: 1.5; }
+    .q-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 12px; margin-bottom: 6px; scrollbar-width: none; }
+    .q-tabs::-webkit-scrollbar { display: none; }
+    .q-tab { flex: 0 0 auto; border: none; border-radius: 999px; background: var(--card); color: #52525b; font-family: inherit; font-size: .86rem; font-weight: 600; padding: 9px 15px; cursor: pointer; white-space: nowrap; }
+    .q-tab:hover { background: #ece9e3; }
+    .q-tab.active { background: var(--ink); color: #fff; }
+    .q-list { display: flex; flex-direction: column; gap: 8px; }
+    .q-item { display: flex; gap: 9px; align-items: flex-start; width: 100%; text-align: left; border: none; background: var(--card); border-radius: 16px; padding: 15px 16px; font-family: inherit; font-size: .95rem; font-weight: 600; color: var(--ink); line-height: 1.5; letter-spacing: -0.01em; cursor: pointer; }
+    .q-item:hover { background: #e9e6e0; }
+    .q-item .q-mark { flex: 0 0 auto; font-weight: 800; color: var(--green); }
+
+    /* ---------- rename modal ---------- */
+    .modal-head h3 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 8px; padding-right: 28px; }
+    .modal .warm-input { margin-top: 4px; }
+
+    /* ---------- shelf view mode toggle (책등 보기 / 앞표지 보기) ---------- */
+    .shelf-topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 2px 14px; }
+    .shelf-tabs { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 1px 1px 2px; }
+    .shelf-tabs::-webkit-scrollbar { display: none; }
+    .shelf-tab { flex: 0 0 auto; border: none; border-radius: 999px; background: var(--card); color: #52525b; font-family: inherit; font-size: .9rem; font-weight: 600; padding: 9px 15px; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+    .shelf-tab:hover { background: #ece9e3; }
+    .shelf-tab.active { background: var(--ink); color: #fff; }
+    .shelf-tab sup { font-size: .66em; font-weight: 700; margin-left: 4px; position: relative; top: -3px; opacity: .72; }
+
+    /* ---------- popular books (인기 도서) ---------- */
+    .popular-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 2px; }
+    @media (min-width: 768px) { .popular-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+    @media (min-width: 1280px) { .popular-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .pop-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: none; background: var(--card); border-radius: 18px; padding: 14px; font-family: inherit; color: var(--ink); cursor: pointer; transition: background .15s ease, transform .15s ease; }
+    button.pop-card:hover, button.pop-card:focus-visible { background: #edeae4; transform: translateY(-1px); outline: none; }
+    div.pop-card { cursor: default; }
+    .pop-rank { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--ink); font-size: .8rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .pop-card.top .pop-rank { background: var(--ink); color: #fff; }
+    .pop-thumb { position: relative; width: 50px; height: 72px; flex: 0 0 50px; border-radius: 5px; overflow: hidden; background: #e7e3dc; box-shadow: 0 2px 6px rgba(24, 24, 27, .14); display: block; }
+    .pop-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pop-thumb .thumb-fallback { font-size: 1rem; }
+    .pop-main { flex: 1; min-width: 0; display: block; }
+    .pop-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .95rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; word-break: keep-all; }
+    .pop-meta { display: block; font-size: .78rem; color: #71717a; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pop-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+    .pop-badge { display: inline-flex; align-items: center; font-size: .7rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: #fff; color: #52525b; white-space: nowrap; }
+    .pop-badge.notes { background: #DCFCE7; color: #15803D; }
+    .view-toggle { display: inline-flex; gap: 2px; padding: 3px; background: #f1eee9; border-radius: 14px; }
+    .view-toggle-btn { width: 46px; height: 38px; border: none; background: transparent; border-radius: 11px; color: #8a8a93; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .view-toggle-btn:hover { color: #52525b; }
+    .view-toggle-btn.active { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgba(24, 24, 27, .10), 0 1px 2px rgba(24, 24, 27, .10); }
+    .shelf-row.cover-mode { gap: 12px; padding-top: 12px; }
+    .cover-btn { flex: 0 0 auto; display: block; padding: 0; border: none; background: transparent; cursor: pointer; line-height: 0; border-radius: 3px; transition: transform .16s ease, filter .16s ease; }
+    .cover-btn:hover, .cover-btn:focus-visible { transform: translateY(-6px); filter: brightness(1.03); outline: none; }
+    .cover-btn img { display: block; height: var(--h, 160px); width: auto; object-fit: cover; border-radius: 3px; background: #f2f0ed; box-shadow: 0 2px 6px rgba(0, 0, 0, .08); }
+    .cover-fallback-card { display: inline-flex; flex-direction: column; justify-content: space-between; height: var(--h, 160px); width: calc(var(--h, 160px) * .68); padding: 12px 10px 10px; border-radius: 3px; box-shadow: 0 2px 6px rgba(0, 0, 0, .08); text-align: left; overflow: hidden; line-height: 1.3; }
+    .cover-fallback-card .cf-title { font-size: .82rem; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; word-break: keep-all; }
+    .cover-fallback-card .cf-author { font-size: .66rem; font-weight: 500; opacity: .72; line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .shelf-row.cover-mode .add-box { width: 100px; height: 150px; margin-left: 2px; }
+
+    @media (min-width: 1024px) {
+      .view-shelf {
+        max-width: 1320px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 36px;
+        align-items: start;
+        padding: 34px 24px 150px;
+      }
+      .shelf-main { min-width: 0; }
+      .shelf-side { display: block; position: sticky; top: 28px; min-width: 0; }
+      .view-search { max-width: 1180px; }
+      .search-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+      .search-results .result-card { margin-bottom: 0; }
+
+      /* PC 책장: 가로 스크롤 대신 줄바꿈으로 시원하게 펼치고, 각 줄의 책 아래에 선반선을 받친다 */
+      .shelf-row {
+        flex-wrap: wrap;
+        overflow: visible;
+        row-gap: 20px;
+        padding: 8px 2px 12px;
+      }
+      .shelf-line { display: none; }
+      .shelf-row > .spine-btn,
+      .shelf-row > .cover-btn,
+      .shelf-row > .add-box { position: relative; }
+      .shelf-row > .spine-btn::after,
+      .shelf-row > .cover-btn::after,
+      .shelf-row > .add-box::after {
+        content: "";
+        position: absolute;
+        left: -1px; right: -1px; bottom: -10px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--shelf-color, #e4e4e7);
+        pointer-events: none;
+      }
+      .shelf-row:not(.cover-mode) > .add-box { margin-left: 2px; }
+      .shelf-row.cover-mode { row-gap: 26px; padding-bottom: 16px; }
+      .shelf-row.cover-mode > .cover-btn::after,
+      .shelf-row.cover-mode > .add-box::after { left: -6px; right: -6px; }
+      .shelf-row.cover-mode > .add-box { margin-left: 0; }
+      .spine-btn:hover, .spine-btn:focus-visible { transform: none; }
+      .spine-btn img { transition: transform .16s ease, filter .16s ease; }
+      .spine-btn:hover img, .spine-btn:focus-visible img { transform: translateY(-6px); filter: brightness(1.03); }
+      .cover-btn:hover, .cover-btn:focus-visible { transform: none; }
+      .cover-btn img { transition: transform .16s ease, filter .16s ease; }
+      .cover-btn:hover img, .cover-btn:focus-visible img { transform: translateY(-6px); filter: brightness(1.03); }
+    }
+
+    @media (max-width: 560px) {
+      .view-shelf { padding: 24px 14px 140px; }
+      .view-notes { padding: 26px 14px 140px; }
+      .view-search, .view-profile { padding: 24px 14px 140px; }
+      .view-editor { padding: 8px 14px 110px; }
+      .notes-head h1 { font-size: 1.9rem; }
+      .note-card { padding: 19px 18px 17px; border-radius: 18px; }
+      .shelf-row { padding-left: 0; padding-right: 0; }
+      .modal { padding: 20px; border-radius: 20px; }
+      .admin-banner { padding: 8px 12px; font-size: .78rem; gap: 8px; }
+      .editor-save-bar { padding-left: 14px; padding-right: 14px; }
+      .nav-btn { padding: 0 17px; }
+    }
+  </style>
+  <!-- GitHub Pages 등 google.script.run 이 없는 환경에서 Apps Script JSON API 로 연결하는 어댑터 -->
+  <script>
+    (function () {
+      if (window.google && window.google.script && window.google.script.run) return;
+      var API_URL = 'https://script.google.com/macros/s/AKfycbzfS4VSvhElHkAMjn7NDCrlvkFt_ZIbRt-AcPCn9ksb1kl5Cft7_MtxecaCHvhb0gvU_A/exec';
+      var ACTIONS = [
+        'getAppData', 'searchBooksApi', 'addBookToShelf', 'deleteShelfItem', 'updateShelfStatus',
+        'saveNote', 'deleteNote', 'addComment', 'deleteComment', 'verifyAdminPin',
+        'adminRenameStudent', 'adminDeleteStudent', 'adminBulkDeleteByOwner',
+        'adminClearAllDemo', 'adminClearAllRecords', 'getBookSourceStatus'
+      ];
+
+      function callApi(action, args) {
+        return fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, args: args }),
+          redirect: 'follow'
+        }).then(function (res) {
+          if (!res.ok) throw new Error('서버 응답 오류 (' + res.status + ')');
+          return res.json();
+        }).then(function (json) {
+          if (!json || json.ok !== true) throw new Error((json && json.error) || '요청을 처리하지 못했습니다.');
+          return json.data;
+        });
+      }
+
+      function makeRunner(onSuccess, onFailure) {
+        var runner = {};
+        runner.withSuccessHandler = function (fn) { return makeRunner(fn || onSuccess, onFailure); };
+        runner.withFailureHandler = function (fn) { return makeRunner(onSuccess, fn || onFailure); };
+        ACTIONS.forEach(function (name) {
+          runner[name] = function () {
+            var args = Array.prototype.slice.call(arguments);
+            callApi(name, args).then(function (data) {
+              if (onSuccess) onSuccess(data);
+            }, function (err) {
+              if (onFailure) onFailure(err);
+              else if (window.console && console.error) console.error(err);
+            });
+          };
+        });
+        return runner;
+      }
+
+      window.google = window.google || {};
+      window.google.script = window.google.script || {};
+      window.google.script.run = makeRunner(null, null);
+    })();
+  </script>
+</head>
+<body>
+<div id="app"><div class="loading">책장을 불러오는 중입니다...</div></div>
+<div id="navRoot"></div>
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  var AVATAR_COLORS = ['#7CB6F5', '#FACC15', '#F9A8D4', '#A7E3C1', '#C4B5FD', '#FDBA74', '#86EFAC', '#93C5FD'];
+  var SPINE_PALETTE = [
+    { bg: '#EFE7DB', fg: '#4A3F31' },
+    { bg: '#E7EDF6', fg: '#36455C' },
+    { bg: '#F3E3E3', fg: '#5A3B3B' },
+    { bg: '#E3EFE6', fg: '#35503F' },
+    { bg: '#F5ECD6', fg: '#594A2E' },
+    { bg: '#EDE4F2', fg: '#4A3C57' },
+    { bg: '#DDECEF', fg: '#2F4A50' },
+    { bg: '#F6E6DA', fg: '#573D2C' }
+  ];
+  var HL_COLORS = ['#FEF08A', '#BBF7D0', '#FBCFE8'];
+  var QUESTION_GROUPS = [
+    { key: 'character', label: '인물·갈등', items: [
+      '주인공의 선택 중 가장 이해하기 어렵거나 아쉬웠던 순간은 무엇인가요?',
+      '가장 기억에 남는 인물의 마음이 바뀐 계기는 무엇이라고 생각하나요?',
+      '내가 이 책의 조연이었다면 주인공에게 어떤 말을 해 주고 싶나요?'
+    ] },
+    { key: 'theme', label: '주제·메시지', items: [
+      '작가가 이 이야기를 통해 독자에게 던지고 싶은 가장 큰 질문은 무엇인가요?',
+      '책 제목이 이야기의 핵심을 잘 보여 주나요? 다른 제목을 붙인다면 무엇일까요?',
+      '이 책에서 “당연하다”고 여겨졌던 것을 뒤집어 생각하게 만든 장면은?'
+    ] },
+    { key: 'self', label: '나의 연결', items: [
+      '내 경험이나 요즘 학교생활과 닮은 장면이 있었나요?',
+      '이 책을 읽기 전과 후, 어떤 생각이 조금이라도 달라졌나요?',
+      '이 책의 한 장면을 친구에게 추천한다면 누구에게, 왜 권하고 싶나요?'
+    ] },
+    { key: 'style', label: '문장·표현', items: [
+      '소리 내어 다시 읽어 보고 싶을 만큼 마음에 남은 문장은 무엇인가요?',
+      '이야기의 분위기를 가장 잘 살린 장면이나 묘사는 어디였나요?',
+      '처음과 끝의 문장·장면을 나란히 놓았을 때 어떤 변화가 보이나요?'
+    ] },
+    { key: 'critique', label: '비판·질문', items: [
+      '이야기 속에서 설득력이 부족하거나 더 궁금해진 설정이 있었나요?',
+      '결말 이후에 인물들에게 어떤 일이 일어날 것 같나요?',
+      '작가와 직접 만난다면 딱 하나 묻고 싶은 질문은 무엇인가요?'
+    ] }
+  ];
+  var USER_KEY = 'school_shelf_user';
+  var ADMIN_KEY = 'school_shelf_admin_pin';
+  var DRAFT_KEY = 'school_shelf_note_draft';
+  var SHELF_MODE_KEY = 'school_shelf_view_mode';
+
+  var state = {
+    loaded: false,
+    loadError: '',
+    data: { items: [], notes: [], comments: [] },
+    view: 'shelf',
+    noteFilter: 'all',
+    currentUser: null,
+    adminPin: '',
+    loginRole: 'student',
+    profileColor: '',
+    detailItemId: null,
+    confirm: null,
+    editor: null,
+    pendingEditorOpts: null,
+    search: { query: '', results: null, loading: false, error: '', target: null, ran: false },
+    lastAddedItemId: null,
+    highlightNoteId: null,
+    scrollToNoteId: null,
+    adding: false,
+    addingIdx: -1,
+    addingStatus: '',
+    questionModal: false,
+    questionTab: 'character',
+    renameTarget: null,
+    shelfMode: 'spine',
+    shelfTab: 'read'
+  };
+  var activeMla = { html: '', text: '' };
+  var toastTimer = null;
+
+  /* ---------- basic helpers ---------- */
+  function esc(v) {
+    return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function hashStr(s) {
+    var str = String(s || '');
+    var h = 0;
+    for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 1000003;
+    return h;
+  }
+  function pastelFor(label) {
+    return AVATAR_COLORS[hashStr(label || 'book') % AVATAR_COLORS.length];
+  }
+  function spinePaletteFor(key) {
+    return SPINE_PALETTE[hashStr(key) % SPINE_PALETTE.length];
+  }
+  function initialOf(label) {
+    var s = String(label || '').trim();
+    if (!s) return '?';
+    try { return Array.from(s)[0]; } catch (e) { return s.charAt(0); }
+  }
+  function clampNum(n, lo, hi) { n = Number(n) || 0; return Math.max(lo, Math.min(hi, n)); }
+  function failText(err) {
+    return (err && err.message) ? err.message : String(err || '알 수 없는 오류');
+  }
+  function formatDateKo(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v).slice(0, 10);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  }
+  function hasRichText(html) {
+    return String(html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().length > 0;
+  }
+  function plainOfHtml(html) {
+    var clean = sanitizeRichHtml(html || '');
+    // 문단·목록 사이에 공백을 넣어야 "…다.나를…" 처럼 붙지 않는다.
+    clean = clean.replace(/<\/(p|li|h3|blockquote)>/gi, '$& ').replace(/<br\s*\/?>/gi, ' ');
+    var d = document.createElement('div');
+    d.innerHTML = clean;
+    return String(d.textContent || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function notePreviewOf(n) {
+    if (hasRichText(n.reviewHtml)) return plainOfHtml(n.reviewHtml);
+    if (hasRichText(n.summaryHtml)) return plainOfHtml(n.summaryHtml);
+    if (hasRichText(n.quotesHtml)) return plainOfHtml(n.quotesHtml);
+    return '';
+  }
+  function avatarHtml(label, color, cls) {
+    var c = color || pastelFor(label || '');
+    return '<span class="avatar' + (cls ? ' ' + cls : '') + '" style="background:' + esc(c) + '">' + esc(initialOf(label)) + '</span>';
+  }
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+  function findByAttr(attr, val) {
+    var els = document.querySelectorAll('[' + attr + ']');
+    for (var i = 0; i < els.length; i++) if (els[i].getAttribute(attr) === String(val)) return els[i];
+    return null;
+  }
+  function findItem(itemId) {
+    var list = state.data.items || [];
+    for (var i = 0; i < list.length; i++) if (list[i].itemId === itemId) return list[i];
+    return null;
+  }
+  function findNote(noteId) {
+    var list = state.data.notes || [];
+    for (var i = 0; i < list.length; i++) if (list[i].noteId === noteId) return list[i];
+    return null;
+  }
+  function normalizeData(d) {
+    d = d || {};
+    var items = Array.isArray(d.items) ? d.items : [];
+    items.forEach(function (it) {
+      it.book = it.book || {};
+      if (!it.avatarColor) it.avatarColor = pastelFor(it.studentLabel || '');
+    });
+    return {
+      items: items,
+      notes: Array.isArray(d.notes) ? d.notes : [],
+      comments: Array.isArray(d.comments) ? d.comments : []
+    };
+  }
+
+  /* ---------- HTML sanitizer (front-end whitelist) ---------- */
+  var ALLOWED_TAGS = ['B', 'STRONG', 'I', 'EM', 'U', 'MARK', 'H3', 'UL', 'OL', 'LI', 'P', 'BR', 'BLOCKQUOTE', 'A', 'SPAN'];
+  var DROP_TAGS = ['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'NOSCRIPT', 'TEMPLATE', 'FORM', 'TEXTAREA', 'SELECT', 'BUTTON', 'LINK', 'META', 'IMG', 'VIDEO', 'AUDIO', 'CANVAS', 'INPUT'];
+  var ALLOWED_STYLE = { 'background-color': true, 'color': true };
+  var COLOR_RE = /^(#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(\s*,\s*(0|1|0?\.\d+))?\s*\)|[a-z]{3,20})$/i;
+
+  function sanitizeRichHtml(html) {
+    var src = String(html || '');
+    if (!src) return '';
+    var parsed;
+    try {
+      parsed = new DOMParser().parseFromString('<div id="__s">' + src + '</div>', 'text/html');
+    } catch (e) {
+      return esc(src.replace(/<[^>]*>/g, ''));
+    }
+    var root = parsed.getElementById('__s');
+    if (!root) return '';
+    var out = document.createElement('div');
+
+    function cleanStyle(el) {
+      var keep = [];
+      for (var i = 0; i < el.style.length; i++) {
+        var prop = el.style[i];
+        if (!ALLOWED_STYLE[prop]) continue;
+        var val = String(el.style.getPropertyValue(prop) || '').trim();
+        if (!val || !COLOR_RE.test(val)) continue;
+        keep.push(prop + ':' + val);
+      }
+      return keep.join(';');
+    }
+    function walk(node, outParent) {
+      for (var i = 0; i < node.childNodes.length; i++) {
+        var n = node.childNodes[i];
+        if (n.nodeType === 3) {
+          outParent.appendChild(document.createTextNode(n.nodeValue));
+          continue;
+        }
+        if (n.nodeType !== 1) continue;
+        var tag = String(n.tagName || '').toUpperCase();
+        if (DROP_TAGS.indexOf(tag) >= 0) continue;
+        if (ALLOWED_TAGS.indexOf(tag) < 0) { walk(n, outParent); continue; }
+        var st = (n.hasAttribute && n.hasAttribute('style')) ? cleanStyle(n) : '';
+        // 스타일 없는 span 은 풀어내고(태그 제거), 배경색·글자색 span 만 허용
+        if (tag === 'SPAN' && !st) { walk(n, outParent); continue; }
+        var el = document.createElement(tag.toLowerCase());
+        if (tag === 'A') {
+          var href = String(n.getAttribute('href') || '').trim();
+          if (/^https?:\/\//i.test(href)) {
+            el.setAttribute('href', href);
+            el.setAttribute('target', '_blank');
+            el.setAttribute('rel', 'noopener noreferrer');
+          }
+        }
+        if (st) el.setAttribute('style', st);
+        outParent.appendChild(el);
+        if (tag !== 'BR') walk(n, el);
+      }
+    }
+    walk(root, out);
+    return out.innerHTML;
+  }
+
+  /* ---------- icons ---------- */
+  function iconSearch() {
+    return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+  }
+  function iconUser() {
+    return '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
+  }
+  function iconChevronLeft() {
+    return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+  }
+  function iconListUl() {
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>';
+  }
+  function iconListOl() {
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h11M10 12h11M10 18h11"/><text x="1.5" y="8.2" font-size="6.4" font-family="Pretendard, sans-serif" font-weight="700" fill="currentColor" stroke="none">1</text><text x="1.5" y="14.2" font-size="6.4" font-family="Pretendard, sans-serif" font-weight="700" fill="currentColor" stroke="none">2</text><text x="1.5" y="20.2" font-size="6.4" font-family="Pretendard, sans-serif" font-weight="700" fill="currentColor" stroke="none">3</text></svg>';
+  }
+  function iconQuote() {
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8h4v4H7.5c0 2-.6 3-2.5 4"/><path d="M15 8h4v4h-2.5c0 2-.6 3-2.5 4"/></svg>';
+  }
+  function iconSpineView() {
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="16" y="4" width="4" height="16" rx="1"/></svg>';
+  }
+  function iconCoverView() {
+    return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="9.5" y1="7.5" x2="14.5" y2="7.5"/></svg>';
+  }
+
+  /* ---------- shelf view ---------- */
+  function groupShelves(list, includeMe) {
+    var map = {};
+    var order = [];
+    list.forEach(function (it) {
+      var k = it.studentId || it.studentLabel;
+      if (!map[k]) {
+        map[k] = { studentId: it.studentId, label: it.studentLabel, color: it.avatarColor, items: [] };
+        order.push(k);
+      }
+      map[k].items.push(it);
+    });
+    if (includeMe && state.currentUser) {
+      var me = state.currentUser;
+      if (!map[me.id]) {
+        map[me.id] = { studentId: me.id, label: me.label, color: me.color || pastelFor(me.label), items: [], _mine: true };
+        order.push(me.id);
+      }
+    }
+    var out = order.map(function (k) { return map[k]; });
+    out.forEach(function (g) {
+      g.items.sort(function (a, b) { return String(a.createdAt || '').localeCompare(String(b.createdAt || '')); });
+    });
+    out.sort(function (a, b) {
+      if (b.items.length !== a.items.length) return b.items.length - a.items.length;
+      var ta = a.items.length ? String(a.items[0].createdAt || '') : '';
+      var tb = b.items.length ? String(b.items[0].createdAt || '') : '';
+      if (ta !== tb) return ta < tb ? -1 : 1;
+      return String(a.label).localeCompare(String(b.label));
+    });
+    if (includeMe && state.currentUser) {
+      var mi = -1;
+      for (var i = 0; i < out.length; i++) if (out[i].studentId === state.currentUser.id) mi = i;
+      if (mi > 0 && out[mi].items.length === 0) out.unshift(out.splice(mi, 1)[0]);
+    }
+    return out;
+  }
+
+  function spineFallbackHtml(title, pub, h) {
+    var c = spinePaletteFor(String(title || '') + '|' + String(pub || ''));
+    var height = clampNum(h || 228, 200, 260);
+    return '<span class="spine-fallback" style="--h:' + height + 'px;background:' + c.bg + ';color:' + c.fg + '">' +
+      '<span class="spine-title">' + esc(title || '제목 없음') + '</span>' +
+      (pub ? '<span class="spine-pub">' + esc(pub) + '</span>' : '') +
+      '</span>';
+  }
+  window.__spineFallbackHtml = spineFallbackHtml;
+
+  function spineHtml(it) {
+    var b = it.book || {};
+    var h = Math.round(clampNum(b.heightMm || 228, 200, 260));
+    var title = b.title || '제목 없음';
+    var pub = b.publisher || '';
+    var pop = (state.lastAddedItemId && state.lastAddedItemId === it.itemId) ? ' spine-pop' : '';
+    var inner;
+    if (b.spineUrl) {
+      inner = '<img src="' + esc(b.spineUrl) + '" alt="' + esc(title) + ' 책등" style="--h:' + h + 'px" ' +
+        'data-title="' + esc(title) + '" data-pub="' + esc(pub) + '" data-h="' + h + '" ' +
+        'onerror="this.onerror=null;this.outerHTML=window.__spineFallbackHtml(this.dataset.title,this.dataset.pub,+this.dataset.h)">';
+    } else {
+      inner = spineFallbackHtml(title, pub, h);
+    }
+    return '<button type="button" class="spine-btn' + pop + '" data-action="open-item" data-item-id="' + esc(it.itemId) + '" ' +
+      'title="' + esc(title) + '" aria-label="' + esc(title) + ' 책 상세 보기">' + inner + '</button>';
+  }
+
+  function coverFallbackHtml(title, authors, h) {
+    var c = spinePaletteFor(String(title || '') + '|' + String(authors || ''));
+    var height = clampNum(h || 160, 145, 175);
+    return '<span class="cover-fallback-card" style="--h:' + height + 'px;background:' + c.bg + ';color:' + c.fg + '">' +
+      '<span class="cf-title">' + esc(title || '제목 없음') + '</span>' +
+      (authors ? '<span class="cf-author">' + esc(authors) + '</span>' : '') +
+      '</span>';
+  }
+  window.__coverFallbackHtml = coverFallbackHtml;
+
+  function coverHtml(it) {
+    var b = it.book || {};
+    var h = Math.round(145 + ((clampNum(b.heightMm || 228, 200, 260) - 200) / 60) * 30);
+    var title = b.title || '제목 없음';
+    var authors = b.authors || '';
+    var pop = (state.lastAddedItemId && state.lastAddedItemId === it.itemId) ? ' spine-pop' : '';
+    var inner;
+    if (b.coverUrl) {
+      inner = '<img src="' + esc(b.coverUrl) + '" alt="' + esc(title) + ' 앞표지" style="--h:' + h + 'px" ' +
+        'data-title="' + esc(title) + '" data-authors="' + esc(authors) + '" data-h="' + h + '" ' +
+        'onerror="this.onerror=null;this.outerHTML=window.__coverFallbackHtml(this.dataset.title,this.dataset.authors,+this.dataset.h)">';
+    } else {
+      inner = coverFallbackHtml(title, authors, h);
+    }
+    return '<button type="button" class="cover-btn' + pop + '" data-action="open-item" data-item-id="' + esc(it.itemId) + '" ' +
+      'title="' + esc(title) + '" aria-label="' + esc(title) + ' 책 상세 보기">' + inner + '</button>';
+  }
+
+  function shelfBlockHtml(g) {
+    var color = g.color || pastelFor(g.label);
+    var coverMode = state.shelfMode === 'cover';
+    var cells = g.items.map(coverMode ? coverHtml : spineHtml).join('');
+    var adminBtns = '';
+    if (state.adminPin && g.items.length) {
+      adminBtns = '<div class="shelf-head-actions">' +
+        '<button type="button" class="shelf-admin-btn" data-action="admin-rename-open" data-label="' + esc(g.label) + '" data-sid="' + esc(g.studentId || '') + '">이름 바꾸기</button>' +
+        '<button type="button" class="shelf-admin-btn danger" data-action="admin-student-delete" data-label="' + esc(g.label) + '" data-sid="' + esc(g.studentId || '') + '">전체 책장 삭제</button>' +
+        '</div>';
+    }
+    return '<section class="shelf-block" data-shelf-id="' + esc(g.studentId) + '" style="--shelf-color:' + esc(color) + '">' +
+      '<div class="shelf-head">' + avatarHtml(g.label, color) +
+        '<span class="shelf-name">' + esc(g.label) + '</span>' +
+        '<sup class="shelf-count">' + g.items.length + '</sup>' + adminBtns + '</div>' +
+      '<div class="shelf-row' + (coverMode ? ' cover-mode' : '') + '" data-shelf-row="' + esc(g.studentId) + '">' + cells +
+        '<button type="button" class="add-box" data-action="shelf-add" data-shelf="' + esc(g.studentId) + '" aria-label="' + esc(g.label) + ' 책장에 책 추가">+</button>' +
+      '</div>' +
+      '<div class="shelf-line" style="background:' + esc(color) + '"></div>' +
+    '</section>';
+  }
+
+  function emptyStateHtml(title, sub, actionHtml) {
+    return '<div class="empty-state"><div class="empty-icon">📖</div>' +
+      '<div class="empty-title">' + esc(title) + '</div>' +
+      '<div class="empty-sub">' + esc(sub) + '</div>' + (actionHtml || '') + '</div>';
+  }
+
+  function popularBooks() {
+    var items = state.data.items || [];
+    var notes = state.data.notes || [];
+    var map = {}, order = [];
+    function ensure(isbn) {
+      if (!isbn) return null;
+      if (!map[isbn]) {
+        map[isbn] = { isbn13: isbn, book: {}, itemId: '', readers: {}, readerCount: 0, noteCount: 0 };
+        order.push(isbn);
+      }
+      return map[isbn];
+    }
+    items.forEach(function (it) {
+      var b = it.book || {};
+      var p = ensure(it.isbn13 || b.isbn13);
+      if (!p) return;
+      if (!p.itemId) p.itemId = it.itemId;
+      if (!p.book.title && b.title) p.book = b;
+      var who = it.studentId || it.studentLabel;
+      if (who && !p.readers[who]) { p.readers[who] = 1; p.readerCount++; }
+    });
+    notes.forEach(function (n) {
+      var p = ensure(n.isbn);
+      if (!p) return;
+      p.noteCount++;
+      if (!p.book.title && n.book && n.book.title) p.book = n.book;
+    });
+    return order.map(function (k) { return map[k]; })
+      .filter(function (p) { return (p.readerCount + p.noteCount) > 0; })
+      .sort(function (a, b) {
+        if (b.readerCount !== a.readerCount) return b.readerCount - a.readerCount;
+        if (b.noteCount !== a.noteCount) return b.noteCount - a.noteCount;
+        return String(a.book.title || '').localeCompare(String(b.book.title || ''), 'ko');
+      });
+  }
+
+  function popularCardHtml(p, rank) {
+    var b = p.book || {};
+    var thumb = '<span class="pop-thumb"><span class="thumb-fallback">' + esc(initialOf(b.title || '?')) + '</span>' +
+      (b.coverUrl ? '<img src="' + esc(b.coverUrl) + '" alt="" onerror="this.remove()">' : '') + '</span>';
+    var metaBits = [];
+    if (b.authors) metaBits.push(esc(b.authors));
+    if (b.publisher) metaBits.push(esc(b.publisher));
+    var badges = '';
+    if (p.readerCount > 0) badges += '<span class="pop-badge">담은 학생 ' + p.readerCount + '명</span>';
+    if (p.noteCount > 0) badges += '<span class="pop-badge notes">독서노트 ' + p.noteCount + '개</span>';
+    var inner = '<span class="pop-rank">' + rank + '</span>' + thumb +
+      '<span class="pop-main">' +
+        '<span class="pop-title">' + esc(b.title || '제목 없음') + '</span>' +
+        (metaBits.length ? '<span class="pop-meta">' + metaBits.join(' · ') + '</span>' : '') +
+        (badges ? '<span class="pop-badges">' + badges + '</span>' : '') +
+      '</span>';
+    if (p.itemId) {
+      return '<button type="button" class="pop-card' + (rank <= 3 ? ' top' : '') + '" data-action="open-item" data-item-id="' + esc(p.itemId) + '" aria-label="' + esc(b.title || '책') + ' 상세 보기">' + inner + '</button>';
+    }
+    return '<div class="pop-card' + (rank <= 3 ? ' top' : '') + '">' + inner + '</div>';
+  }
+
+  function viewShelf() {
+    var items = state.data.items || [];
+    var read = [], reading = [];
+    items.forEach(function (it) { if (it.status === 'READING') reading.push(it); else read.push(it); });
+    var popular = popularBooks();
+    var tab = state.shelfTab || 'read';
+    if (['read', 'reading', 'popular'].indexOf(tab) < 0) tab = state.shelfTab = 'read';
+
+    var coverMode = state.shelfMode === 'cover';
+    var html = '<div class="view-shelf">';
+    html += '<div class="shelf-main">';
+    html += '<div class="shelf-topbar"><div class="shelf-tabs" role="tablist" aria-label="책장 구분">' +
+      '<button type="button" class="shelf-tab' + (tab === 'read' ? ' active' : '') + '" role="tab" aria-selected="' + (tab === 'read') + '" data-action="shelf-tab" data-tab="read">다 읽은 책<sup>' + read.length + '</sup></button>' +
+      '<button type="button" class="shelf-tab' + (tab === 'reading' ? ' active' : '') + '" role="tab" aria-selected="' + (tab === 'reading') + '" data-action="shelf-tab" data-tab="reading">읽고 있는 책<sup>' + reading.length + '</sup></button>' +
+      '<button type="button" class="shelf-tab' + (tab === 'popular' ? ' active' : '') + '" role="tab" aria-selected="' + (tab === 'popular') + '" data-action="shelf-tab" data-tab="popular">인기 도서<sup>' + popular.length + '</sup></button>' +
+      '</div>';
+    if (tab !== 'popular') {
+      html += '<div class="view-toggle" role="group" aria-label="책장 보기 방식">' +
+        '<button type="button" class="view-toggle-btn' + (!coverMode ? ' active' : '') + '" data-action="shelf-mode" data-mode="spine" aria-label="책등 보기" title="책등 보기" aria-pressed="' + (!coverMode) + '">' + iconSpineView() + '</button>' +
+        '<button type="button" class="view-toggle-btn' + (coverMode ? ' active' : '') + '" data-action="shelf-mode" data-mode="cover" aria-label="앞표지 보기" title="앞표지 보기" aria-pressed="' + coverMode + '">' + iconCoverView() + '</button>' +
+        '</div>';
+    }
+    html += '</div>';
+
+    if (tab === 'read') {
+      var shelves = groupShelves(read, true);
+      if (shelves.length) {
+        html += shelves.map(shelfBlockHtml).join('');
+      } else {
+        html += emptyStateHtml('아직 꽂힌 책이 없어요.', '프로필에서 닉네임을 정하고 첫 책을 꽂아 보세요.',
+          '<button type="button" class="btn-dark" data-action="nav" data-view="profile">프로필 만들기</button>');
+      }
+    } else if (tab === 'reading') {
+      var readingShelves = groupShelves(reading, false);
+      if (readingShelves.length) {
+        html += readingShelves.map(shelfBlockHtml).join('');
+      } else {
+        html += emptyStateHtml('읽고 있는 책이 없어요.', '책 검색에서 ‘읽고 있는 책에 담기’를 누르면 여기에 꽂혀요.',
+          '<button type="button" class="btn-dark" data-action="nav" data-view="search">책 검색하러 가기</button>');
+      }
+    } else if (popular.length) {
+      html += '<div class="popular-grid">' + popular.map(function (p, i) { return popularCardHtml(p, i + 1); }).join('') + '</div>';
+    } else {
+      html += emptyStateHtml('아직 인기 도서가 없어요.', '책을 담고 독서노트를 남기면 여기에 모여요.',
+        '<button type="button" class="btn-dark" data-action="nav" data-view="search">책 검색하러 가기</button>');
+    }
+    html += '</div>';
+    html += shelfSideHtml();
+    html += '</div>';
+    return html;
+  }
+
+  /* ---------- desktop side panel (최근 독서노트 + 사용 방법) ---------- */
+  function stepHtml(num, title, desc) {
+    return '<li class="step"><span class="step-num">' + num + '</span>' +
+      '<div class="step-body"><div class="step-title">' + title + '</div>' +
+      '<div class="step-desc">' + desc + '</div></div></li>';
+  }
+
+  function shelfSideHtml() {
+    var notes = state.data.notes || [];
+    var h = '<aside class="shelf-side" aria-label="최근 독서노트와 사용 방법">';
+    h += '<section class="side-card">' +
+      '<div class="side-card-head"><h2 class="side-title">최근 독서노트</h2>' +
+      (notes.length ? '<span class="side-count">' + notes.length + '개의 글</span>' : '') + '</div>';
+    if (notes.length) {
+      h += notes.slice(0, 3).map(function (n) {
+        var title = n.noteTitle || n.bookTitle || '독서노트';
+        var preview = notePreviewOf(n);
+        return '<button type="button" class="side-note" data-action="open-note" data-note-id="' + esc(n.noteId) + '">' +
+          '<div class="side-note-top">' + avatarHtml(n.authorNickname, n.avatarColor) +
+            '<span class="side-note-author">' + esc(n.authorNickname) + '</span>' +
+            '<span class="side-note-date">' + esc(formatDateKo(n.createdAt)) + '</span></div>' +
+          '<div class="side-note-book">' + esc(n.bookTitle || '책 제목 없음') + '</div>' +
+          '<div class="side-note-title">' + esc(title) + '</div>' +
+          (preview ? '<div class="side-note-preview">' + esc(preview) + '</div>' : '') +
+          '</button>';
+      }).join('');
+      h += '<button type="button" class="side-btn" data-action="nav" data-view="notes">독서노트 전체 보기 →</button>';
+    } else {
+      h += '<div class="side-empty"><p class="side-empty-text">아직 작성된 독서노트가 없어요.</p>' +
+        '<button type="button" class="side-btn green" data-action="side-first-note">첫 글 쓰기</button></div>';
+    }
+    h += '</section>';
+
+    h += '<section class="side-card"><div class="side-card-head"><h2 class="side-title">사용 방법</h2></div>' +
+      '<ol class="steps">' +
+        stepHtml(1, '👤 프로필에서 내 이름 등록', '학생/교사 선택 · 닉네임 · 아바타 색 저장') +
+        stepHtml(2, '🔍 검색에서 책 담기', '다 읽음·읽는 중 고르면 바로 꽂혀요') +
+        stepHtml(3, '책등 눌러서 글 쓰기', '질문 고르기 · 형광펜 · MLA 9판 자동 복사') +
+        stepHtml(4, '친구 노트에 댓글 남기기', '독서노트 탭에서 서로의 생각을 나눠요') +
+      '</ol></section>';
+    h += '</aside>';
+    return h;
+  }
+
+  function sideFirstNote() {
+    if (!state.currentUser) { toast('프로필에서 닉네임을 먼저 정해 주세요.'); setView('profile'); return; }
+    if (!(state.data.items || []).length) {
+      toast('먼저 검색에서 책을 책장에 담아 주세요.');
+      openShelfAdd(state.currentUser.id);
+      return;
+    }
+    openEditor({});
+  }
+
+  /* ---------- notes view ---------- */
+  function canEditNote(n) {
+    if (state.adminPin) return true;
+    return !!(state.currentUser && state.currentUser.label === n.authorNickname);
+  }
+  function sectionBlock(label, html) {
+    return '<section class="note-section"><div class="note-section-label">' + esc(label) + '</div>' +
+      '<div class="rich-body">' + sanitizeRichHtml(html) + '</div></section>';
+  }
+  function noteCardHtml(n) {
+    var color = n.avatarColor || pastelFor(n.authorNickname);
+    var cmts = (state.data.comments || []).filter(function (c) { return c.noteId === n.noteId; });
+    var flash = (state.highlightNoteId && state.highlightNoteId === n.noteId) ? ' flash' : '';
+    var h = '<article class="note-card' + flash + '" data-note-id="' + esc(n.noteId) + '">';
+    h += '<div class="note-head">' + avatarHtml(n.authorNickname, color, 'sm') +
+      '<span class="note-author">' + esc(n.authorNickname) + '</span>' +
+      '<span class="note-date">' + esc(formatDateKo(n.createdAt)) + '</span>';
+    if (canEditNote(n)) {
+      h += '<div class="note-actions">' +
+        '<button type="button" class="note-pill" data-action="note-edit" data-note-id="' + esc(n.noteId) + '" aria-label="독서노트 수정">수정</button>' +
+        '<button type="button" class="note-pill danger" data-action="note-delete" data-note-id="' + esc(n.noteId) + '" aria-label="독서노트 삭제">삭제</button>' +
+        '</div>';
+    }
+    h += '</div>';
+    h += '<div class="note-book">' + esc(n.bookTitle || '책 제목 없음') + '</div>';
+    if (n.noteTitle) h += '<h2 class="note-title">' + esc(n.noteTitle) + '</h2>';
+    if (hasRichText(n.reviewHtml)) h += sectionBlock('독후감', n.reviewHtml);
+    if (hasRichText(n.summaryHtml)) h += sectionBlock('내용 정리', n.summaryHtml);
+    if (hasRichText(n.quotesHtml)) h += sectionBlock('밑줄 친 문장', n.quotesHtml);
+    if (cmts.length) {
+      h += '<div class="note-comments">' + cmts.map(function (c) {
+        return '<div class="comment-line">' +
+          '<span class="comment-body"><b>' + esc(c.authorNickname) + '</b> ' + esc(c.content) + '</span>' +
+          ((state.adminPin && c.commentId) ? '<button type="button" class="comment-del" data-action="comment-delete" data-comment-id="' + esc(c.commentId) + '" aria-label="댓글 삭제">삭제</button>' : '') +
+          '</div>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="comment-form">' +
+      '<input class="comment-input" type="text" maxlength="500" placeholder="댓글 달기" data-comment-input="' + esc(n.noteId) + '" aria-label="댓글 달기">' +
+      '<button type="button" class="comment-btn" data-action="comment-submit" data-note-id="' + esc(n.noteId) + '">남기기</button>' +
+      '</div>';
+    h += '</article>';
+    return h;
+  }
+  function viewNotes() {
+    var notes = state.data.notes || [];
+    var filter = state.noteFilter || 'all';
+    if (['all', 'review', 'summary', 'quotes'].indexOf(filter) < 0) filter = state.noteFilter = 'all';
+
+    var cReview = notes.filter(function (n) { return hasRichText(n.reviewHtml); }).length;
+    var cSummary = notes.filter(function (n) { return hasRichText(n.summaryHtml); }).length;
+    var cQuotes = notes.filter(function (n) { return hasRichText(n.quotesHtml); }).length;
+
+    var filtered = notes.filter(function (n) {
+      if (filter === 'all') return true;
+      if (filter === 'review') return hasRichText(n.reviewHtml);
+      if (filter === 'summary') return hasRichText(n.summaryHtml);
+      if (filter === 'quotes') return hasRichText(n.quotesHtml);
+      return true;
+    });
+
+    function pill(key, label, count) {
+      return '<button type="button" class="filter-pill' + (filter === key ? ' active' : '') + '" data-action="note-filter" data-filter="' + esc(key) + '">' +
+        esc(label) + '<sup>' + count + '</sup></button>';
+    }
+    var pills = pill('all', '전체', notes.length) +
+      pill('review', '독후감', cReview) +
+      pill('summary', '내용 정리', cSummary) +
+      pill('quotes', '밑줄 친 문장', cQuotes);
+
+    var h = '<div class="view-notes">' +
+      '<div class="notes-head"><h1>독서노트</h1><span class="notes-total">' + notes.length + '개의 글</span></div>' +
+      '<div class="filter-row">' + pills + '</div>';
+    if (!filtered.length) {
+      h += notes.length
+        ? emptyStateHtml('이 분류의 글은 아직 없어요.', '다른 필터를 눌러 보세요.')
+        : emptyStateHtml('아직 독서노트가 없어요.', '책장에서 책을 누르고 ‘이 책으로 글 쓰기’를 눌러 첫 글을 남겨 보세요.',
+          '<button type="button" class="btn-dark" data-action="side-first-note">첫 글 쓰기</button>');
+    } else {
+      h += '<div class="notes-grid">' + filtered.map(noteCardHtml).join('') + '</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------- search view ---------- */
+  function resultCardHtml(b, idx) {
+    var thumb = '<div class="result-thumb"><span class="thumb-fallback">' + esc(initialOf(b.title || '?')) + '</span>' +
+      (b.coverUrl ? '<img src="' + esc(b.coverUrl) + '" alt="" onerror="this.remove()">' : '') + '</div>';
+    var metaBits = [];
+    if (b.authors) metaBits.push(esc(b.authors));
+    if (b.publisher) metaBits.push(esc(b.publisher));
+    if (b.pubYear) metaBits.push(esc(b.pubYear));
+    var badges = (b.spineUrl || b.hasSpine)
+      ? '<span class="badge badge-spine">책등 있음</span>'
+      : '<span class="badge badge-nospine">기본 책등으로 표시</span>';
+    badges += '<span class="badge badge-source">' + (b.source === 'yes24' ? '예스24' : '국중도·알라딘') + '</span>';
+    var busy = !!(state.adding && state.addingIdx === idx);
+    var readLabel = (busy && state.addingStatus === 'READ') ? '담는 중…' : '다 읽은 책에 담기';
+    var readingLabel = (busy && state.addingStatus === 'READING') ? '담는 중…' : '읽고 있는 책에 담기';
+    return '<div class="result-card">' + thumb +
+      '<div class="result-main">' +
+        '<div class="result-title">' + esc(b.title || '') + '</div>' +
+        '<div class="result-meta">' + metaBits.join(' · ') + '</div>' +
+        '<div class="result-badges">' + badges + '</div>' +
+        '<div class="result-actions">' +
+          '<button type="button" class="btn-add-read" data-action="add-book" data-idx="' + idx + '" data-status="READ"' + (busy ? ' disabled' : '') + '>' + readLabel + '</button>' +
+          '<button type="button" class="btn-add-reading" data-action="add-book" data-idx="' + idx + '" data-status="READING"' + (busy ? ' disabled' : '') + '>' + readingLabel + '</button>' +
+        '</div>' +
+      '</div></div>';
+  }
+  function viewSearch() {
+    var s = state.search || {};
+    var h = '<div class="view-search"><h1>책 검색</h1>';
+    h += '<form class="search-form" id="searchForm" onsubmit="return false;">' +
+      '<input class="search-input" id="searchInput" type="search" autocomplete="off" placeholder="제목, 저자, ISBN으로 찾아보기" value="' + esc(s.query || '') + '">' +
+      '<button type="button" class="search-submit" data-action="run-search"' + (s.loading ? ' disabled' : '') + '>' + (s.loading ? '검색 중' : '검색') + '</button>' +
+      '</form>';
+    if (s.target) h += '<div class="search-target-note">‘' + esc(s.target.label) + '’ 책장에 꽂을 책을 찾고 있어요.</div>';
+    if (s.error) h += '<div class="err">' + esc(s.error) + '</div>';
+    if (s.loading) {
+      h += '<div class="search-loading">도서 정보를 찾는 중입니다...</div>';
+    } else if (s.results) {
+      if (!s.results.length) {
+        h += '<div class="search-empty">검색 결과가 없습니다.<br>제목을 짧게 바꾸거나 ISBN 13자리로 다시 시도해 보세요.</div>';
+      } else {
+        h += '<div class="search-results">' + s.results.map(resultCardHtml).join('') + '</div>';
+      }
+    } else if (!s.ran) {
+      h += '<div class="search-hint">찾고 싶은 책의 제목이나 ISBN을 입력해 보세요.<br>예: 소년이 온다, 9788936434120</div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------- profile view ---------- */
+  function viewProfile() {
+    var u = state.currentUser;
+    var role = state.loginRole || (u && u.role) || 'student';
+    var selColor = state.profileColor || (u && u.color) || '';
+    var h = '<div class="view-profile"><h1>프로필</h1>';
+    if (u) {
+      h += '<div class="profile-card">' + avatarHtml(u.label, u.color || pastelFor(u.label), 'lg') +
+        '<div><div class="profile-name">' + esc(u.label) + '</div>' +
+        '<div class="profile-role">' + (u.role === 'teacher' ? '교사' : '학생') + ' 책장</div></div>' +
+        '<button type="button" class="text-btn" data-action="logout">다른 이름으로 로그인</button></div>';
+    }
+    h += '<label class="field-label">구분</label>' +
+      '<div class="seg">' +
+        '<button type="button" class="seg-btn' + (role === 'student' ? ' active' : '') + '" data-action="login-role" data-role="student">학생</button>' +
+        '<button type="button" class="seg-btn' + (role === 'teacher' ? ' active' : '') + '" data-action="login-role" data-role="teacher">교사</button>' +
+      '</div>';
+    h += '<label class="field-label" for="inNick">책장에 표시할 닉네임</label>' +
+      '<input class="warm-input" id="inNick" type="text" maxlength="24" autocomplete="off" placeholder="예: 하루, 책벌레, 김민채 쌤" value="' + esc(u ? u.label : '') + '">';
+    h += '<div id="studentFields" style="display:' + (role === 'teacher' ? 'none' : 'block') + ';">' +
+      '<label class="field-label">학년 · 반 · 번호 (선택 사항 — 비워 둬도 됩니다)</label>' +
+      '<div class="grade-row">' +
+        '<input class="warm-input" id="inGrade" type="number" inputmode="numeric" placeholder="학년" min="1" max="3" value="' + esc(u && u.grade ? u.grade : '') + '">' +
+        '<input class="warm-input" id="inClass" type="number" inputmode="numeric" placeholder="반" min="1" max="15" value="' + esc(u && u.cls ? u.cls : '') + '">' +
+        '<input class="warm-input" id="inNum" type="number" inputmode="numeric" placeholder="번호" min="1" max="40" value="' + esc(u && u.num ? u.num : '') + '">' +
+      '</div></div>';
+    h += '<p class="field-note" id="teacherNote" style="display:' + (role === 'teacher' ? 'block' : 'none') + '; margin-top:10px;">선생님은 이름(닉네임)만 입력하면 됩니다.</p>';
+    h += '<label class="field-label">아바타 색</label><div class="swatches" id="swatches">' +
+      AVATAR_COLORS.map(function (c) {
+        return '<button type="button" class="swatch' + (selColor === c ? ' selected' : '') + '" data-action="pick-color" data-color="' + c + '" style="background:' + c + '" aria-label="아바타 색 ' + c + '"></button>';
+      }).join('') + '</div>';
+    h += '<button type="button" class="btn-dark wide" data-action="save-profile">' + (u ? '프로필 저장' : '저장하고 시작하기') + '</button>';
+    h += myNotesSectionHtml(u);
+    h += exportSectionHtml(u);
+    h += '<section class="admin-section"><h2>교사 관리자</h2>' +
+      '<p class="field-note">관리자 PIN을 켜면 모든 학생의 책장 기록·독서노트·댓글을 고치거나 지울 수 있어요.</p>';
+    if (state.adminPin) {
+      h += '<div class="admin-on-row"><span class="admin-pill">관리자 모드 켜짐</span>' +
+        '<button type="button" class="btn-soft" data-action="admin-off">관리자 해제</button></div>';
+      h += adminToolsHtml();
+    } else {
+      h += '<div class="admin-form"><input class="warm-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 PIN">' +
+        '<button type="button" class="btn-dark" data-action="admin-on">확인</button></div>';
+    }
+    h += '</section></div>';
+    return h;
+  }
+
+  /* ---------- 내 기록 내려받기 (프런트 전용) ---------- */
+  function myShelfItems(u) {
+    if (!u) return [];
+    return (state.data.items || []).filter(function (it) { return it.studentId === u.id; });
+  }
+  function myNotesOf(u) {
+    if (!u) return [];
+    return (state.data.notes || []).filter(function (n) { return n.authorNickname === u.label; });
+  }
+  function myNotesSectionHtml(u) {
+    if (!u) return '';
+    var myNotes = myNotesOf(u);
+    var h = '<section class="my-notes-section">' +
+      '<div class="my-notes-head"><h2>내가 쓴 독서노트 <span class="my-notes-count">' + myNotes.length + '개</span></h2>' +
+      '<button type="button" class="btn-soft my-notes-write" data-action="side-first-note">글 쓰기</button></div>';
+    if (myNotes.length) {
+      h += '<div class="my-notes-grid">' + myNotes.map(noteCardHtml).join('') + '</div>';
+    } else {
+      h += '<div class="my-notes-empty"><p>아직 작성한 독서노트가 없어요.</p>' +
+        '<button type="button" class="side-btn green" data-action="side-first-note">첫 글 쓰기</button></div>';
+    }
+    h += '</section>';
+    return h;
+  }
+  function exportSectionHtml(u) {
+    if (!u) return '';
+    var mine = myShelfItems(u);
+    var myNotes = myNotesOf(u);
+    return '<section class="export-section"><h2>내 기록 내려받기</h2>' +
+      '<p class="field-note">내 책장 ' + mine.length + '권 · 독서노트 ' + myNotes.length + '개를 한 번에 모아요. 파일은 이 기기에서 바로 만들어져서 기다리지 않아도 돼요.</p>' +
+      '<div class="export-actions">' +
+        '<button type="button" class="btn-soft export-btn" data-action="export-print">PDF / 인쇄용 보기</button>' +
+        '<button type="button" class="btn-soft export-btn" data-action="export-csv">CSV로 저장</button>' +
+      '</div></section>';
+  }
+
+  /* ---------- 교사 관리자 도구 (학생 관리 + 예시·전체 정리) ---------- */
+  function studentRows() {
+    var map = {}, order = [];
+    function ensure(label, studentId) {
+      var k = String(label || '').trim();
+      if (!k) return null;
+      if (!map[k]) { map[k] = { label: k, studentId: '', color: '', shelves: 0, notes: 0, comments: 0 }; order.push(k); }
+      if (studentId && !map[k].studentId) map[k].studentId = studentId;
+      return map[k];
+    }
+    (state.data.items || []).forEach(function (it) {
+      var s = ensure(it.studentLabel, it.studentId);
+      if (s) { s.shelves++; if (!s.color && it.avatarColor) s.color = it.avatarColor; }
+    });
+    (state.data.notes || []).forEach(function (n) {
+      var s = ensure(n.authorNickname, '');
+      if (s) { s.notes++; if (!s.color && n.avatarColor) s.color = n.avatarColor; }
+    });
+    (state.data.comments || []).forEach(function (c) {
+      var s = ensure(c.authorNickname, '');
+      if (s) { s.comments++; if (!s.color && c.avatarColor) s.color = c.avatarColor; }
+    });
+    order.sort(function (a, b) {
+      var A = map[a], B = map[b];
+      return (B.shelves + B.notes + B.comments) - (A.shelves + A.notes + A.comments) || a.localeCompare(b);
+    });
+    return order.map(function (k) { return map[k]; });
+  }
+
+  function adminToolsHtml() {
+    var rows = studentRows();
+    var h = '<div class="admin-tools">';
+    h += '<div class="admin-tool-card">' +
+      '<div class="admin-tool-title">학생 관리</div>' +
+      '<p class="admin-tool-desc">학생의 닉네임을 바꾸거나, 그 학생의 책장·독서노트·댓글을 한 번에 지워요.</p>';
+    if (rows.length) {
+      h += '<div class="student-list">' + rows.map(function (s) {
+        var meta = '책 ' + s.shelves + '권 · 노트 ' + s.notes + '개 · 댓글 ' + s.comments + '개';
+        return '<div class="student-row">' + avatarHtml(s.label, s.color || pastelFor(s.label)) +
+          '<div class="student-info"><div class="student-name">' + esc(s.label) + '</div>' +
+          '<div class="student-meta">' + meta + '</div></div>' +
+          '<div class="student-actions">' +
+            '<button type="button" class="student-btn" data-action="admin-rename-open" data-label="' + esc(s.label) + '" data-sid="' + esc(s.studentId || '') + '">이름 바꾸기</button>' +
+            '<button type="button" class="student-btn danger" data-action="admin-student-delete" data-label="' + esc(s.label) + '" data-sid="' + esc(s.studentId || '') + '">전체 삭제</button>' +
+          '</div></div>';
+      }).join('') + '</div>';
+    } else {
+      h += '<p class="admin-empty">등록된 학생이 없어요.</p>';
+    }
+    h += '</div>';
+
+    h += '<div class="admin-tool-card">' +
+      '<div class="admin-tool-title">예시·전체 정리</div>' +
+      '<p class="admin-tool-desc">예시 닉네임(예시·test)의 기록을 한 번에 지우거나, 모든 학생의 책장 기록·독서노트·댓글을 비워요. 도서 정보(Books)는 그대로 남아요.</p>' +
+      '<div class="admin-tool-actions">' +
+        '<button type="button" class="btn-danger-soft" data-action="admin-clear-demo">예시 일괄 삭제</button>' +
+        '<button type="button" class="btn-danger-soft" data-action="admin-reset-all">책장·노트 초기화</button>' +
+      '</div></div>';
+
+    h += '<div class="admin-stats">' +
+      '<span class="admin-stat">책장 기록 ' + (state.data.items || []).length + '</span>' +
+      '<span class="admin-stat">독서노트 ' + (state.data.notes || []).length + '</span>' +
+      '<span class="admin-stat">댓글 ' + (state.data.comments || []).length + '</span>' +
+      '</div>';
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------- editor view ---------- */
+  function editorBookChoices(currentIsbn) {
+    var seen = {};
+    var list = [];
+    (state.data.items || []).forEach(function (it) {
+      var b = it.book || {};
+      if (!b.isbn13 || seen[b.isbn13]) return;
+      seen[b.isbn13] = 1;
+      list.push({ isbn13: b.isbn13, title: b.title || '(제목 없음)', authors: b.authors || '' });
+    });
+    if (currentIsbn && !seen[currentIsbn]) {
+      var found = null;
+      (state.data.items || []).forEach(function (it) { if (!found && it.isbn13 === currentIsbn) found = it.book; });
+      list.unshift({
+        isbn13: currentIsbn,
+        title: (found && found.title) || (state.editor && state.editor.loadingBookTitle) || currentIsbn,
+        authors: (found && found.authors) || ''
+      });
+    }
+    return list;
+  }
+
+  function viewEditor() {
+    var ed = state.editor || {};
+    var pre = ed.loading || {};
+    var choices = editorBookChoices(pre.bookIsbn || '');
+    var optsHtml = '<option value="">책을 골라 주세요</option>' + choices.map(function (c) {
+      return '<option value="' + esc(c.isbn13) + '"' + (c.isbn13 === pre.bookIsbn ? ' selected' : '') + '>' +
+        esc(c.title) + (c.authors ? ' · ' + esc(c.authors) : '') + '</option>';
+    }).join('');
+    var hlColor = ed.hlColor || '#FEF08A';
+    var h = '<div class="view-editor">';
+    h += '<div class="editor-top"><button type="button" class="back-btn" data-action="editor-back">' + iconChevronLeft() + ' 이전</button></div>';
+    h += '<div class="toolbar" role="toolbar" aria-label="서식">' +
+      '<button type="button" class="tool-btn" data-action="fmt" data-cmd="bold" title="굵게"><b>B</b></button>' +
+      '<button type="button" class="tool-btn" data-action="hl-toggle" title="형광펜 (노랑·민트·분홍)">A<span class="hl-indicator" id="hlIndicator" style="--hl:' + hlColor + '"></span></button>' +
+      '<button type="button" class="tool-btn text" data-action="fmt" data-cmd="h3" title="제목">제목</button>' +
+      '<button type="button" class="tool-btn" data-action="fmt" data-cmd="ul" title="글머리 목록">' + iconListUl() + '</button>' +
+      '<button type="button" class="tool-btn" data-action="fmt" data-cmd="ol" title="번호 목록">' + iconListOl() + '</button>' +
+      '<button type="button" class="tool-btn" data-action="fmt" data-cmd="quote" title="인용구">' + iconQuote() + '</button>' +
+      '</div>';
+    h += '<div class="hl-pop" id="hlPop" hidden>' +
+      '<button type="button" class="hl-dot" data-action="set-hilite" data-color="#FEF08A" style="background:#FEF08A" title="노랑"></button>' +
+      '<button type="button" class="hl-dot" data-action="set-hilite" data-color="#BBF7D0" style="background:#BBF7D0" title="민트"></button>' +
+      '<button type="button" class="hl-dot" data-action="set-hilite" data-color="#FBCFE8" style="background:#FBCFE8" title="분홍"></button>' +
+      '<button type="button" class="hl-dot hl-clear" data-action="set-hilite" data-color="transparent" title="형광펜 해제"></button>' +
+      '</div>';
+    h += '<h1 class="editor-title">' + (ed.noteId ? '글 수정' : '글 쓰기') + '</h1>';
+    h += '<p class="editor-sub">쓰고 싶은 칸만 채우고 한 번에 저장하면 돼요.</p>';
+    h += '<label class="field-label" for="noteBookSelect">책</label>';
+    h += '<select class="warm-input" id="noteBookSelect">' + optsHtml + '</select>';
+    h += '<label class="field-label" for="noteTitle">제목 (없어도 돼요)</label>';
+    h += '<input class="warm-input" id="noteTitle" type="text" maxlength="120" autocomplete="off" placeholder="제목 (없어도 돼요)" value="' + esc(pre.title || '') + '">';
+    h += '<div class="label-row"><label class="field-label">독후감</label>' +
+      '<button type="button" class="q-pick-btn" data-action="question-open">질문 고르기</button></div>';
+    h += '<div class="rich-input" id="noteReview" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="느낀 점을 자유롭게 적어 보세요">' + (hasRichText(pre.review) ? sanitizeRichHtml(pre.review) : '') + '</div>';
+    h += '<label class="field-label">내용 정리</label>';
+    h += '<div class="rich-input" id="noteSummary" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 내용을 정리해 보세요">' + (hasRichText(pre.summary) ? sanitizeRichHtml(pre.summary) : '') + '</div>';
+    h += '<label class="field-label">밑줄 친 문장</label>';
+    h += '<div class="rich-input" id="noteQuotes" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="기억하고 싶은 문장을 옮겨 적어 보세요">' + (hasRichText(pre.quotes) ? sanitizeRichHtml(pre.quotes) : '') + '</div>';
+    h += '</div>';
+    h += '<div class="editor-save-bar"><span class="hint">쓰던 글은 이 기기에 임시로 남아요.</span>' +
+      '<button type="button" class="btn-save" id="noteSaveBtn" data-action="note-save">저장</button></div>';
+    return h;
+  }
+
+  /* ---------- detail modal / confirm modal ---------- */
+  function detailModalHtml(item) {
+    var b = item.book || {};
+    var mla = (b.mla9Html || b.mla9Text) ? { html: b.mla9Html || generateMLA9(b).html, text: b.mla9Text || generateMLA9(b).text } : generateMLA9(b);
+    activeMla = mla;
+
+    var isOwner = !!(state.currentUser && state.currentUser.id === item.studentId);
+    var canEdit = !!(state.adminPin || isOwner);
+    var relatedNotes = (state.data.notes || []).filter(function (n) { return n.isbn === item.isbn13; });
+    var metaBits = [];
+    if (b.authors) metaBits.push(b.authors);
+    if (b.publisher) metaBits.push(b.publisher);
+    if (b.pubYear) metaBits.push('(' + b.pubYear + ')');
+
+    var h = '<div class="modal-bg" data-detail-bg="1"><div class="modal detail" role="dialog" aria-modal="true">' +
+      '<button type="button" class="modal-x" data-action="close-detail" aria-label="닫기">×</button>' +
+      '<div class="detail-top">' +
+        '<div class="detail-cover-wrap"><span class="cover-fallback">' + esc(initialOf(b.title || '?')) + '</span>' +
+          (b.coverUrl ? '<img class="detail-cover" src="' + esc(b.coverUrl) + '" alt="' + esc(b.title || '') + ' 표지" onerror="this.remove()">' : '') +
+        '</div>' +
+        '<div class="detail-info">' +
+          '<h2>' + esc(b.title || '(제목 없음)') + '</h2>' +
+          '<p class="detail-meta">' + esc(metaBits.join(' · ')) + (b.kdc ? ' · KDC ' + esc(b.kdc) : '') + '</p>' +
+          '<p class="detail-isbn">ISBN ' + esc(item.isbn13 || '-') + '</p>';
+    if (canEdit) {
+      h += '<div class="status-toggle" role="group" aria-label="읽기 상태">' +
+        '<button type="button" class="status-btn' + (item.status !== 'READING' ? ' active' : '') + '" data-action="set-status" data-item-id="' + esc(item.itemId) + '" data-status="READ">다 읽음</button>' +
+        '<button type="button" class="status-btn' + (item.status === 'READING' ? ' active' : '') + '" data-action="set-status" data-item-id="' + esc(item.itemId) + '" data-status="READING">읽고 있음</button>' +
+        '</div>';
+    } else {
+      h += '<span class="status-readonly">' + (item.status === 'READING' ? '읽고 있음' : '다 읽음') + '</span>';
+    }
+    h += '</div></div>';
+
+    h += '<div class="mla-box"><div><div class="mla-label">MLA 9판 참고문헌</div>' +
+      '<div class="mla-text" id="dMla">' + sanitizeRichHtml(mla.html) + '</div></div>' +
+      '<button type="button" class="btn-copy" data-action="copy-mla">복사</button></div>';
+
+    if (b.aladinUrl) {
+      h += '<div class="detail-links"><a href="' + esc(b.aladinUrl) + '" target="_blank" rel="noopener noreferrer">알라딘에서 보기 ↗</a></div>';
+    }
+    if (item.review) {
+      h += '<div class="legacy-review"><span>한 줄 후기 · ' + esc(item.studentLabel) + '</span><p>' + esc(item.review) + '</p></div>';
+    }
+
+    h += '<div class="detail-actions">' +
+      '<button type="button" class="btn-green" data-action="note-for-book" data-item-id="' + esc(item.itemId) + '">이 책으로 글 쓰기</button>' +
+      (canEdit ? '<button type="button" class="btn-danger-soft" data-action="ask-delete-item" data-item-id="' + esc(item.itemId) + '">책장에서 삭제</button>' : '') +
+      '</div>';
+
+    h += '<h3 class="detail-notes-head">이 책의 독서노트 <span>' + relatedNotes.length + '</span></h3>';
+    if (relatedNotes.length) {
+      h += '<div class="detail-notes">' + relatedNotes.map(function (n) {
+        var title = n.noteTitle || n.bookTitle || '독서노트';
+        return '<button type="button" class="detail-note" data-action="open-note" data-note-id="' + esc(n.noteId) + '">' +
+          '<div class="detail-note-author">' + avatarHtml(n.authorNickname, n.avatarColor) + '<span>' + esc(n.authorNickname) + '</span>' +
+          '<span style="font-weight:500;color:var(--muted);margin-left:auto;">' + esc(formatDateKo(n.createdAt)) + '</span></div>' +
+          '<div class="detail-note-title">' + esc(title) + '</div></button>';
+      }).join('') + '</div>';
+    } else {
+      h += '<p class="detail-notes-empty">아직 이 책의 독서노트가 없어요. 첫 번째 글을 남겨 보세요.</p>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+
+  function confirmModalHtml() {
+    var c = state.confirm || {};
+    return '<div class="modal-bg" data-confirm-bg="1"><div class="modal small" role="dialog" aria-modal="true">' +
+      '<div class="modal-head"><h3>' + esc(c.title || '확인') + '</h3></div>' +
+      '<p class="confirm-msg">' + esc(c.message || '') + '</p>' +
+      (c.note ? '<p class="confirm-sub">' + esc(c.note) + '</p>' : '') +
+      '<div class="modal-actions">' +
+        '<button type="button" class="btn-soft" data-action="confirm-no">취소</button>' +
+        '<button type="button" class="' + (c.danger === false ? 'btn-dark' : 'btn-danger') + '" data-action="confirm-yes">' + esc(c.confirmLabel || '삭제') + '</button>' +
+      '</div></div></div>';
+  }
+
+  /* ---------- 독서 질문 예시 모달 (질문 고르기) ---------- */
+  function questionModalHtml() {
+    var active = state.questionTab || QUESTION_GROUPS[0].key;
+    var group = QUESTION_GROUPS[0];
+    QUESTION_GROUPS.forEach(function (g) { if (g.key === active) group = g; });
+    var tabs = QUESTION_GROUPS.map(function (g) {
+      return '<button type="button" class="q-tab' + (g.key === group.key ? ' active' : '') + '" data-action="question-tab" data-tab="' + g.key + '">' + esc(g.label) + '</button>';
+    }).join('');
+    var items = group.items.map(function (q) {
+      return '<button type="button" class="q-item" data-action="question-pick" data-question="' + esc(q) + '">' +
+        '<span class="q-mark">Q.</span><span>' + esc(q) + '</span></button>';
+    }).join('');
+    return '<div class="modal-bg" data-question-bg="1"><div class="modal questions" role="dialog" aria-modal="true" aria-label="독서 질문 예시">' +
+      '<button type="button" class="modal-x" data-action="question-close" aria-label="닫기">×</button>' +
+      '<h3 class="q-head">독서 질문 예시</h3>' +
+      '<p class="q-sub">질문을 고르면 지금 쓰고 있는 칸에 붙여 드려요.</p>' +
+      '<div class="q-tabs" role="tablist">' + tabs + '</div>' +
+      '<div class="q-list">' + items + '</div>' +
+      '</div></div>';
+  }
+  function openQuestions() {
+    if (!state.editor) return;
+    if (!state.questionTab) state.questionTab = QUESTION_GROUPS[0].key;
+    state.questionModal = true;
+    renderModal();
+  }
+  function closeQuestions() {
+    state.questionModal = false;
+    renderModal();
+    if (state.editor) {
+      var el = document.getElementById(state.editor.activeField || 'noteReview');
+      if (el) { try { el.focus(); } catch (e) {} }
+    }
+  }
+  function pickQuestion(q) {
+    state.questionModal = false;
+    renderModal();
+    if (!state.editor || !q) return;
+    var fieldId = state.editor.activeField || 'noteReview';
+    var el = document.getElementById(fieldId) || document.getElementById('noteReview');
+    if (!el) return;
+    var p = document.createElement('p');
+    p.textContent = 'Q. ' + q;
+    var next = document.createElement('p');
+    next.appendChild(document.createElement('br')); // 빈 문단에도 커서가 확실히 자리 잡도록
+    el.appendChild(p);
+    el.appendChild(next);
+    try { el.focus(); } catch (e) {}
+    try {
+      var range = document.createRange();
+      range.setStart(next, 0);
+      range.collapse(true);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+    state.editor.activeField = el.id || 'noteReview';
+    saveDraftFromEditor();
+  }
+
+  /* ---------- 학생 이름 바꾸기 모달 ---------- */
+  function renameModalHtml() {
+    var rt = state.renameTarget || {};
+    return '<div class="modal-bg" data-rename-bg="1"><div class="modal small" role="dialog" aria-modal="true" aria-label="학생 이름 바꾸기">' +
+      '<button type="button" class="modal-x" data-action="rename-close" aria-label="닫기">×</button>' +
+      '<div class="modal-head"><h3>학생 이름 바꾸기</h3></div>' +
+      '<p class="confirm-sub">‘' + esc(rt.label || '') + '’ 학생의 새 닉네임을 입력해 주세요. 책장·독서노트·댓글에 보이는 이름이 함께 바꿔요.</p>' +
+      '<input class="warm-input" id="renameInput" type="text" maxlength="24" autocomplete="off" placeholder="새 닉네임" value="' + esc(rt.label || '') + '">' +
+      '<div class="modal-actions">' +
+        '<button type="button" class="btn-soft" data-action="rename-close">취소</button>' +
+        '<button type="button" class="btn-dark" data-action="rename-save">저장</button>' +
+      '</div></div></div>';
+  }
+  function openRename(label, sid) {
+    state.renameTarget = { label: String(label || ''), studentId: String(sid || '') };
+    renderModal();
+    setTimeout(function () {
+      var el = document.getElementById('renameInput');
+      if (el) { try { el.focus(); el.select(); } catch (e) {} }
+    }, 30);
+  }
+  function closeRename() {
+    state.renameTarget = null;
+    renderModal();
+  }
+  function saveRename() {
+    var rt = state.renameTarget;
+    if (!rt) return;
+    var el = document.getElementById('renameInput');
+    var next = el ? String(el.value || '').replace(/\s+/g, ' ').trim() : '';
+    if (!next) { toast('새 닉네임을 입력해 주세요.'); return; }
+    if (next.length > 24) next = next.slice(0, 24);
+    if (next === rt.label) { closeRename(); return; }
+    var oldLabel = rt.label;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        state.renameTarget = null;
+        if (state.currentUser && state.currentUser.label === oldLabel) {
+          state.currentUser.label = next;
+          try { localStorage.setItem(USER_KEY, JSON.stringify(state.currentUser)); } catch (e) {}
+        }
+        render();
+        toast('‘' + oldLabel + '’ → ‘' + next + '’ 이름을 바꿨어요.');
+      })
+      .withFailureHandler(function (err) { toast('이름을 바꾸지 못했어요. (' + failText(err) + ')'); })
+      .adminRenameStudent(state.adminPin || '', rt.studentId || '', next, oldLabel);
+  }
+
+  /* ---------- nav & render ---------- */
+  function renderNav() {
+    var nav = document.getElementById('navRoot');
+    if (state.view === 'editor') { nav.innerHTML = ''; return; }
+    var active = state.view;
+    var h = '<nav class="bottom-nav" aria-label="주요 메뉴">';
+    h += '<button type="button" class="nav-btn' + (active === 'shelf' ? ' active' : '') + '" data-action="nav" data-view="shelf">책장</button>';
+    h += '<button type="button" class="nav-btn' + (active === 'notes' ? ' active' : '') + '" data-action="nav" data-view="notes">독서노트</button>';
+    h += '<button type="button" class="nav-btn icon' + (active === 'search' ? ' active' : '') + '" data-action="nav" data-view="search" aria-label="책 검색">' + iconSearch() + '</button>';
+    h += '<button type="button" class="nav-btn icon' + (active === 'profile' ? ' active' : '') + '" data-action="nav" data-view="profile" aria-label="프로필">' + iconUser() + '</button>';
+    h += '</nav>';
+    nav.innerHTML = h;
+  }
+
+  function adminBannerHtml() {
+    if (!state.adminPin) return '';
+    return '<div class="admin-banner" role="status">' +
+      '<div class="admin-banner-text"><span class="admin-banner-dot" aria-hidden="true"></span>' +
+      '<span>관리자 모드 ON · 책장과 독서노트를 보며 바로 수정·삭제할 수 있어요</span></div>' +
+      '<button type="button" class="admin-banner-off" data-action="admin-off">관리자 해제</button>' +
+      '</div>';
+  }
+
+  function renderModal() {
+    var root = document.getElementById('modalRoot');
+    if (state.questionModal) { root.innerHTML = questionModalHtml(); return; }
+    if (state.renameTarget) { root.innerHTML = renameModalHtml(); return; }
+    if (state.confirm) { root.innerHTML = confirmModalHtml(); return; }
+    if (state.detailItemId) {
+      var it = findItem(state.detailItemId);
+      if (!it) { state.detailItemId = null; root.innerHTML = ''; return; }
+      root.innerHTML = detailModalHtml(it);
+      return;
+    }
+    root.innerHTML = '';
+  }
+
+  function render() {
+    var app = document.getElementById('app');
+    if (!state.loaded) {
+      if (state.loadError) {
+        app.innerHTML = '<div class="view-shelf"><div class="err">책장을 불러오지 못했습니다.<br>' + esc(state.loadError) + '</div>' +
+          '<button type="button" class="btn-dark" data-action="reload">다시 불러오기</button></div>';
+      } else {
+        app.innerHTML = '<div class="loading">책장을 불러오는 중입니다...</div>';
+      }
+      renderNav();
+      renderModal();
+      return;
+    }
+    if (state.view === 'editor') {
+      if (!state.editor || !state.editor.mounted) {
+        app.innerHTML = viewEditor();
+        if (state.editor) state.editor.mounted = true;
+      }
+    } else {
+      var banner = adminBannerHtml();
+      if (state.view === 'notes') app.innerHTML = banner + viewNotes();
+      else if (state.view === 'search') app.innerHTML = banner + viewSearch();
+      else if (state.view === 'profile') app.innerHTML = banner + viewProfile();
+      else app.innerHTML = banner + viewShelf();
+    }
+    renderNav();
+    renderModal();
+    afterRender();
+  }
+
+  function afterRender() {
+    if (state.view === 'shelf' && state.lastAddedItemId) {
+      var el = findByAttr('data-item-id', state.lastAddedItemId);
+      if (el) setTimeout(function () {
+        try { el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); }
+        catch (e) { el.scrollIntoView(); }
+      }, 80);
+    }
+    if (state.view === 'notes' && state.scrollToNoteId) {
+      var noteEl = findByAttr('data-note-id', state.scrollToNoteId);
+      state.scrollToNoteId = null;
+      if (noteEl) setTimeout(function () {
+        try { noteEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        catch (e) { noteEl.scrollIntoView(); }
+      }, 60);
+    }
+  }
+
+  /* ---------- view switching ---------- */
+  function setView(view) {
+    if (state.view === 'editor' && view !== 'editor') {
+      saveDraftFromEditor();
+      state.editor = null;
+    }
+    state.detailItemId = null;
+    state.confirm = null;
+    state.questionModal = false;
+    state.renameTarget = null;
+    state.view = view;
+    if (view === 'profile') {
+      state.loginRole = state.currentUser ? (state.currentUser.role || 'student') : (state.loginRole || 'student');
+      state.profileColor = state.currentUser ? (state.currentUser.color || '') : (state.profileColor || '');
+    }
+    render();
+    window.scrollTo(0, 0);
+    if (view === 'search') {
+      setTimeout(function () {
+        var el = document.getElementById('searchInput');
+        if (el) { try { el.focus(); } catch (e) {} }
+      }, 60);
+    }
+  }
+
+  /* ---------- data loading ---------- */
+  function loadData() {
+    state.loadError = '';
+    state.loaded = false;
+    render();
+    google.script.run
+      .withSuccessHandler(function (data) {
+        state.data = normalizeData(data);
+        state.loaded = true;
+        ensureUserColor();
+        render();
+      })
+      .withFailureHandler(function (err) {
+        state.loadError = failText(err);
+        state.loaded = false;
+        render();
+      })
+      .getAppData();
+  }
+
+  function loadStoredUser() {
+    try {
+      var raw = localStorage.getItem(USER_KEY);
+      var u = raw ? JSON.parse(raw) : null;
+      if (u && u.id && u.label) state.currentUser = u;
+    } catch (e) { state.currentUser = null; }
+    try { state.adminPin = sessionStorage.getItem(ADMIN_KEY) || ''; } catch (e) { state.adminPin = ''; }
+    try {
+      var savedMode = localStorage.getItem(SHELF_MODE_KEY);
+      if (savedMode === 'cover' || savedMode === 'spine') state.shelfMode = savedMode;
+    } catch (e) {}
+    state.loginRole = state.currentUser ? (state.currentUser.role || 'student') : 'student';
+    state.profileColor = state.currentUser ? (state.currentUser.color || '') : '';
+  }
+
+  function ensureUserColor() {
+    var u = state.currentUser;
+    if (!u) return;
+    if (!u.color) {
+      var found = null;
+      (state.data.items || []).forEach(function (it) { if (!found && it.studentId === u.id) found = it.avatarColor; });
+      u.color = found || pastelFor(u.label);
+      try { localStorage.setItem(USER_KEY, JSON.stringify(u)); } catch (e) {}
+    }
+  }
+
+  /* ---------- profile actions ---------- */
+  function pickRole(role) {
+    state.loginRole = role === 'teacher' ? 'teacher' : 'student';
+    var sBtn = document.querySelector('[data-action="login-role"][data-role="student"]');
+    var tBtn = document.querySelector('[data-action="login-role"][data-role="teacher"]');
+    if (sBtn) sBtn.classList.toggle('active', state.loginRole === 'student');
+    if (tBtn) tBtn.classList.toggle('active', state.loginRole === 'teacher');
+    var sf = document.getElementById('studentFields');
+    var tn = document.getElementById('teacherNote');
+    if (sf) sf.style.display = state.loginRole === 'teacher' ? 'none' : 'block';
+    if (tn) tn.style.display = state.loginRole === 'teacher' ? 'block' : 'none';
+  }
+  function pickColor(color) {
+    state.profileColor = color;
+    var sw = document.querySelectorAll('.swatch');
+    for (var i = 0; i < sw.length; i++) sw[i].classList.toggle('selected', sw[i].getAttribute('data-color') === color);
+  }
+  function nicknameSlug(nick) {
+    var s = String(nick || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+    return s || 'user';
+  }
+  function saveProfile() {
+    var nickEl = document.getElementById('inNick');
+    var nick = nickEl ? nickEl.value.replace(/\s+/g, ' ').trim() : '';
+    if (!nick) { toast('책장에 표시할 이름이나 닉네임을 입력해 주세요.'); return; }
+    if (nick.length > 24) nick = nick.slice(0, 24);
+    var role = state.loginRole === 'teacher' ? 'teacher' : 'student';
+    var slug = nicknameSlug(nick);
+    var g = '', c = '', n = '';
+    if (role === 'student') {
+      var ge = document.getElementById('inGrade'), ce = document.getElementById('inClass'), ne = document.getElementById('inNum');
+      g = ge ? ge.value.trim() : ''; c = ce ? ce.value.trim() : ''; n = ne ? ne.value.trim() : '';
+    }
+    var id = role === 'teacher' ? ('teacher_' + slug) : ((g && c && n) ? ('student_' + g + '_' + c + '_' + n + '_' + slug) : ('student_' + slug));
+    // 교사가 이름을 바꿔 studentId 가 예전 슬러그로 남아 있을 수 있다 — 같은 닉네임의 기존 책장이 있으면 그 studentId 를 이어받는다.
+    if (role === 'student') {
+      var hasOwn = (state.data.items || []).some(function (it) { return it.studentId === id; });
+      if (!hasOwn) {
+        var adopted = '';
+        (state.data.items || []).forEach(function (it) { if (!adopted && String(it.studentLabel || '').trim() === nick) adopted = it.studentId; });
+        if (adopted) id = adopted;
+      }
+    }
+    var color = state.profileColor || (state.currentUser && state.currentUser.color) || pastelFor(nick);
+    // 아바타 색을 따로 고르지 않았으면 그 책장에 이미 쓰이고 있는 색을 이어받는다.
+    if (!state.profileColor) {
+      var existingColor = '';
+      (state.data.items || []).forEach(function (it) { if (!existingColor && it.studentId === id && it.avatarColor) existingColor = it.avatarColor; });
+      if (existingColor) color = existingColor;
+    }
+    state.currentUser = { id: id, label: nick, role: role, color: color, grade: g, cls: c, num: n };
+    try { localStorage.setItem(USER_KEY, JSON.stringify(state.currentUser)); } catch (e) {}
+    state.profileColor = color;
+    toast('프로필을 저장했습니다.');
+    if (state.pendingEditorOpts) {
+      var opts = state.pendingEditorOpts;
+      state.pendingEditorOpts = null;
+      openEditor(opts);
+      return;
+    }
+    setView('shelf');
+  }
+  function doLogout() {
+    state.currentUser = null;
+    try { localStorage.removeItem(USER_KEY); } catch (e) {}
+    state.profileColor = '';
+    state.loginRole = 'student';
+    render();
+    toast('로그아웃했습니다.');
+  }
+  function doAdminOn() {
+    var el = document.getElementById('pinInput');
+    var pin = el ? el.value.trim() : '';
+    if (!pin) { toast('관리자 PIN을 입력해 주세요.'); return; }
+    google.script.run
+      .withSuccessHandler(function (ok) {
+        if (!ok) { toast('PIN이 올바르지 않습니다.'); return; }
+        state.adminPin = pin;
+        try { sessionStorage.setItem(ADMIN_KEY, pin); } catch (e) {}
+        render();
+        toast('관리자 모드가 켜졌습니다.');
+      })
+      .withFailureHandler(function (err) { toast('확인하지 못했습니다. (' + failText(err) + ')'); })
+      .verifyAdminPin(pin);
+  }
+  function doAdminOff() {
+    state.adminPin = '';
+    try { sessionStorage.removeItem(ADMIN_KEY); } catch (e) {}
+    render();
+    toast('관리자 모드를 해제했습니다.');
+  }
+
+  /* ---------- 관리자: 학생 전체 삭제 · 예시/전체 초기화 ---------- */
+  function askAdminStudentDelete(label, sid) {
+    var o = null;
+    studentRows().forEach(function (x) { if (!o && x.label === label) o = x; });
+    var counts = o
+      ? ('책 ' + o.shelves + '권 · 독서노트 ' + o.notes + '개 · 댓글 ' + o.comments + '개')
+      : '기록';
+    openConfirm({
+      title: '학생 기록 전체 삭제',
+      message: '"' + label + '" 학생의 ' + counts + '를 모두 지울까요?',
+      note: '이 학생이 쓴 댓글과 그 글에 달린 댓글도 함께 지워지고, 되돌릴 수 없어요.',
+      confirmLabel: '전체 삭제',
+      danger: true,
+      onYes: function () { doAdminStudentDelete(label, sid); }
+    });
+  }
+  function doAdminStudentDelete(label, sid) {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        render();
+        var rm = res.removed || {};
+        toast('‘' + label + '’ 학생 기록을 지웠어요. (책 ' + (rm.shelfItems || 0) + ' · 노트 ' + (rm.notes || 0) + ' · 댓글 ' + (rm.comments || 0) + ')');
+      })
+      .withFailureHandler(function (err) { toast('지우지 못했어요. (' + failText(err) + ')'); })
+      .adminDeleteStudent(state.adminPin || '', sid || '', label);
+  }
+  function askAdminClearDemo() {
+    openConfirm({
+      title: '예시 기록 일괄 삭제',
+      message: '예시 닉네임(예시·test)의 책장·독서노트·댓글을 모두 지울까요?',
+      note: '지워진 예시 데이터는 시트의 예시_백업 탭에 보관돼 있어요.',
+      confirmLabel: '예시 삭제',
+      danger: true,
+      onYes: doAdminClearDemo
+    });
+  }
+  function doAdminClearDemo() {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        render();
+        var rm = res.removed || {};
+        toast('예시 기록을 지웠어요. (책 ' + (rm.shelfItems || 0) + ' · 노트 ' + (rm.notes || 0) + ' · 댓글 ' + (rm.comments || 0) + ')');
+      })
+      .withFailureHandler(function (err) { toast('지우지 못했어요. (' + failText(err) + ')'); })
+      .adminClearAllDemo(state.adminPin || '');
+  }
+  function askAdminResetAll() {
+    openConfirm({
+      title: '책장·노트 초기화',
+      message: '모든 학생의 책장 기록·독서노트·댓글을 전부 비울까요?',
+      note: '도서 정보(Books)만 남고 기록은 되돌릴 수 없어요.',
+      confirmLabel: '모두 비우기',
+      danger: true,
+      onYes: doAdminResetAll
+    });
+  }
+  function doAdminResetAll() {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        render();
+        var rm = res.removed || {};
+        toast('책장·노트를 초기화했어요. (책 ' + (rm.shelfItems || 0) + ' · 노트 ' + (rm.notes || 0) + ' · 댓글 ' + (rm.comments || 0) + ')');
+      })
+      .withFailureHandler(function (err) { toast('초기화하지 못했어요. (' + failText(err) + ')'); })
+      .adminClearAllRecords(state.adminPin || '');
+  }
+
+  /* ---------- 책장 보기 방식 (책등 ↔ 앞표지) ---------- */
+  function setShelfMode(mode) {
+    state.shelfMode = mode === 'cover' ? 'cover' : 'spine';
+    try { localStorage.setItem(SHELF_MODE_KEY, state.shelfMode); } catch (e) {}
+    render();
+  }
+
+  /* ---------- 내 기록 내려받기 (CSV · 인쇄/PDF 보기, 전부 프런트에서 생성) ---------- */
+  function csvCell(v) {
+    var s = String(v === null || v === undefined ? '' : v);
+    return '"' + s.replace(/"/g, '""').replace(/\r\n/g, '\n') + '"';
+  }
+  function todayStamp() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function safeFileName(s) {
+    return String(s || '독서기록').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim() || '독서기록';
+  }
+  function noteTypesText(n) {
+    var t = [];
+    if (hasRichText(n.reviewHtml)) t.push('독후감');
+    if (hasRichText(n.summaryHtml)) t.push('내용 정리');
+    if (hasRichText(n.quotesHtml)) t.push('밑줄 친 문장');
+    return t.join('/');
+  }
+  function noteSectionsText(n) {
+    var parts = [];
+    if (hasRichText(n.reviewHtml)) parts.push('[독후감] ' + plainOfHtml(n.reviewHtml));
+    if (hasRichText(n.summaryHtml)) parts.push('[내용 정리] ' + plainOfHtml(n.summaryHtml));
+    if (hasRichText(n.quotesHtml)) parts.push('[밑줄 친 문장] ' + plainOfHtml(n.quotesHtml));
+    return parts.join('\n');
+  }
+  function noteDateYmd(n) {
+    var s = String(n.createdAt || '');
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function buildMyCsv() {
+    var u = state.currentUser;
+    var mine = myShelfItems(u);
+    var myNotes = myNotesOf(u);
+    var head = ['구분', '책 제목', '저자', '출판사', '상태/유형', '날짜', '제목', '내용', 'MLA 9판 참고문헌'];
+    var rows = [head];
+    mine.forEach(function (it) {
+      var b = it.book || {};
+      var mla = b.mla9Text || generateMLA9(b).text || '';
+      rows.push(['책장', b.title || '', b.authors || '', b.publisher || '',
+        it.status === 'READING' ? '읽고 있음' : '다 읽음', it.readDate || '', '', it.review || '', mla]);
+    });
+    myNotes.forEach(function (n) {
+      var b = n.book || {};
+      var mla = b.mla9Text || generateMLA9(b).text || '';
+      rows.push(['독서노트', n.bookTitle || b.title || '', b.authors || '', b.publisher || '',
+        noteTypesText(n), noteDateYmd(n), n.noteTitle || '', noteSectionsText(n), mla]);
+    });
+    return rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  }
+  function exportCsv() {
+    var u = state.currentUser;
+    if (!u) { toast('프로필에서 닉네임을 먼저 정해 주세요.'); return; }
+    try {
+      var csv = '\uFEFF' + buildMyCsv();
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = safeFileName(u.label) + '_독서기록_' + todayStamp() + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+      toast('CSV 파일을 내려받았어요. (' + (myShelfItems(u).length + myNotesOf(u).length) + '건)');
+    } catch (err) {
+      toast('CSV를 만들지 못했어요. (' + failText(err) + ')');
+    }
+  }
+  function buildPrintHtml() {
+    var u = state.currentUser;
+    var mine = myShelfItems(u);
+    var myNotes = myNotesOf(u);
+    var today = new Date();
+    var dateLine = today.getFullYear() + '년 ' + (today.getMonth() + 1) + '월 ' + today.getDate() + '일';
+    var h = '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>' + esc(u.label) + ' 독서 기록</title>' +
+      '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">' +
+      '<style>' +
+      '@page { size: A4; margin: 16mm; }' +
+      '* { box-sizing: border-box; }' +
+      'body { margin: 0; background: #fff; color: #18181b; font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; letter-spacing: -0.01em; }' +
+      '.print-bar { position: sticky; top: 0; display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: #fff; border-bottom: 1px solid #ece9e4; }' +
+      '.print-bar button { border: none; background: #18181b; color: #fff; border-radius: 10px; padding: 10px 18px; font-family: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }' +
+      '.print-bar span { font-size: .8rem; color: #71717a; }' +
+      '.sheet { max-width: 820px; margin: 0 auto; padding: 28px 24px 60px; }' +
+      '.sheet-kicker { font-size: .78rem; font-weight: 700; color: #8a8a93; margin-bottom: 6px; }' +
+      '.sheet-head h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.04em; margin: 0 0 6px; }' +
+      '.sheet-meta { font-size: .84rem; color: #71717a; margin-bottom: 26px; }' +
+      'section { margin-bottom: 30px; }' +
+      'section > h2 { font-size: 1.15rem; font-weight: 800; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid #18181b; }' +
+      'table.books { width: 100%; border-collapse: collapse; font-size: .84rem; }' +
+      'table.books th { text-align: left; font-size: .76rem; color: #71717a; font-weight: 600; padding: 6px 8px; border-bottom: 1px solid #d4d4d8; }' +
+      'table.books td { padding: 10px 8px; border-bottom: 1px solid #ece9e4; vertical-align: top; }' +
+      '.bk-title { font-weight: 700; font-size: .92rem; }' +
+      '.bk-mla { font-size: .76rem; color: #71717a; margin-top: 3px; line-height: 1.45; }' +
+      '.note { border: 1px solid #ece9e4; border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; break-inside: avoid; page-break-inside: avoid; }' +
+      '.note-date { font-size: .78rem; color: #8a8a93; }' +
+      '.note-book { font-size: .86rem; font-weight: 600; color: #52525b; margin-top: 3px; }' +
+      '.note-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 10px; }' +
+      '.note-sec { margin-top: 8px; }' +
+      '.sec-label { font-size: .76rem; font-weight: 600; color: #8a8a93; margin-bottom: 3px; }' +
+      '.rich { font-size: .9rem; line-height: 1.7; color: #27272a; }' +
+      '.rich p { margin: .25em 0; } .rich ul, .rich ol { margin: .3em 0; padding-left: 1.25em; } .rich blockquote { margin: .4em 0; padding-left: 12px; border-left: 3px solid #d4d4d8; color: #52525b; } .rich li { margin: .18em 0; }' +
+      '.rich [style*="background-color"] { padding: 1px 2px; border-radius: 3px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }' +
+      '.empty { font-size: .86rem; color: #8a8a93; }' +
+      '@media print { .print-bar { display: none; } .sheet { max-width: none; padding: 0; } }' +
+      '</style></head><body>' +
+      '<div class="print-bar"><button type="button" onclick="window.print()">인쇄 / PDF 저장</button><span>인쇄 대화상자에서 ‘PDF로 저장’을 고르면 PDF 파일이 돼요.</span></div>' +
+      '<main class="sheet">' +
+        '<header class="sheet-head"><div class="sheet-kicker">우리 학교 온라인 책장</div>' +
+        '<h1>' + esc(u.label) + '의 독서 기록</h1>' +
+        '<div class="sheet-meta">' + dateLine + ' 기준 · 책 ' + mine.length + '권 · 독서노트 ' + myNotes.length + '개</div></header>';
+
+    h += '<section><h2>내 책장</h2>';
+    if (mine.length) {
+      h += '<table class="books"><thead><tr><th>제목</th><th>저자</th><th>출판사</th><th>상태</th><th>완독일</th></tr></thead><tbody>' +
+        mine.map(function (it) {
+          var b = it.book || {};
+          var mla = b.mla9Text || generateMLA9(b).text || '';
+          return '<tr><td><div class="bk-title">' + esc(b.title || '') + '</div><div class="bk-mla">' + esc(mla) + '</div></td>' +
+            '<td>' + esc(b.authors || '') + '</td><td>' + esc(b.publisher || '') + '</td>' +
+            '<td>' + (it.status === 'READING' ? '읽고 있음' : '다 읽음') + '</td><td>' + esc(it.readDate || '-') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    } else {
+      h += '<p class="empty">아직 책장에 꽂힌 책이 없어요.</p>';
+    }
+    h += '</section>';
+
+    h += '<section><h2>내 독서노트</h2>';
+    if (myNotes.length) {
+      h += myNotes.map(function (n) {
+        var out = '<article class="note">';
+        out += '<div class="note-date">' + esc(noteDateYmd(n)) + '</div>';
+        out += '<div class="note-book">' + esc(n.bookTitle || '') + '</div>';
+        if (n.noteTitle) out += '<h3 class="note-title">' + esc(n.noteTitle) + '</h3>';
+        if (hasRichText(n.reviewHtml)) out += '<div class="note-sec"><div class="sec-label">독후감</div><div class="rich">' + sanitizeRichHtml(n.reviewHtml) + '</div></div>';
+        if (hasRichText(n.summaryHtml)) out += '<div class="note-sec"><div class="sec-label">내용 정리</div><div class="rich">' + sanitizeRichHtml(n.summaryHtml) + '</div></div>';
+        if (hasRichText(n.quotesHtml)) out += '<div class="note-sec"><div class="sec-label">밑줄 친 문장</div><div class="rich">' + sanitizeRichHtml(n.quotesHtml) + '</div></div>';
+        out += '</article>';
+        return out;
+      }).join('');
+    } else {
+      h += '<p class="empty">아직 작성한 독서노트가 없어요.</p>';
+    }
+    h += '</section></main></body></html>';
+    return h;
+  }
+  function exportPrintView() {
+    var u = state.currentUser;
+    if (!u) { toast('프로필에서 닉네임을 먼저 정해 주세요.'); return; }
+    var w = null;
+    try { w = window.open('', '_blank'); } catch (e) { w = null; }
+    if (!w) { toast('새 창이 차단됐어요. 주소창 오른쪽의 팝업 허용을 켜고 다시 눌러 주세요.'); return; }
+    try {
+      w.document.open();
+      w.document.write(buildPrintHtml());
+      w.document.close();
+      w.focus();
+    } catch (err) {
+      toast('인쇄용 화면을 열지 못했어요. (' + failText(err) + ')');
+    }
+  }
+
+  /* ---------- search actions ---------- */
+  function runSearch() {
+    var input = document.getElementById('searchInput');
+    var q = input ? input.value.trim() : (state.search.query || '');
+    if (!q) { toast('책 제목이나 ISBN을 입력해 주세요.'); return; }
+    if (state.search.loading) return;
+    state.search.query = q;
+    state.search.loading = true;
+    state.search.error = '';
+    state.search.results = null;
+    state.search.ran = true;
+    render();
+    google.script.run
+      .withSuccessHandler(function (list) {
+        state.search.loading = false;
+        state.search.results = list || [];
+        render();
+      })
+      .withFailureHandler(function (err) {
+        state.search.loading = false;
+        state.search.error = '검색에 실패했습니다. 잠시 후 다시 시도해 주세요. (' + failText(err) + ')';
+        render();
+      })
+      .searchBooksApi(q);
+  }
+
+  function shelfInfoById(shelfId) {
+    var list = state.data.items || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].studentId === shelfId) return { studentId: shelfId, label: list[i].studentLabel, color: list[i].avatarColor };
+    }
+    if (state.currentUser && state.currentUser.id === shelfId) {
+      return { studentId: shelfId, label: state.currentUser.label, color: state.currentUser.color || pastelFor(state.currentUser.label) };
+    }
+    return null;
+  }
+
+  function openShelfAdd(shelfId) {
+    var info = shelfInfoById(shelfId);
+    var canTarget = !!(state.currentUser && (state.currentUser.id === shelfId || state.adminPin));
+    if (!canTarget) {
+      if (!state.currentUser) toast('프로필에서 닉네임을 정하면 내 책장에 책을 꽂을 수 있어요.');
+      else toast('다른 친구의 책장에는 책을 꽂을 수 없어요. 내 책장의 +를 눌러 주세요.');
+    }
+    state.search = {
+      query: state.search.query || '',
+      results: null, loading: false, error: '', ran: false,
+      target: canTarget ? info : null
+    };
+    state.view = 'search';
+    render();
+    window.scrollTo(0, 0);
+    setTimeout(function () {
+      var el = document.getElementById('searchInput');
+      if (el) { try { el.focus(); } catch (e) {} }
+    }, 60);
+  }
+
+  function addBookFromSearch(idx, status) {
+    if (state.adding) return;
+    var b = (state.search.results || [])[idx];
+    if (!b) return;
+    var target = state.search.target;
+    var studentId, label, color;
+    if (target) {
+      if (!state.currentUser) { toast('프로필에서 닉네임을 먼저 정해 주세요.'); setView('profile'); return; }
+      if (state.currentUser.id !== target.studentId && !state.adminPin) {
+        toast('다른 친구의 책장에는 책을 꽂을 수 없어요.');
+        return;
+      }
+      studentId = target.studentId; label = target.label; color = target.color || pastelFor(label);
+    } else {
+      if (!state.currentUser) { toast('프로필에서 닉네임을 먼저 정해 주세요.'); setView('profile'); return; }
+      studentId = state.currentUser.id; label = state.currentUser.label; color = state.currentUser.color || pastelFor(label);
+    }
+
+    state.adding = true;
+    state.addingIdx = idx;
+    state.addingStatus = status === 'READING' ? 'READING' : 'READ';
+    render(); // 누른 즉시 버튼을 ‘담는 중…’으로 바꾸고 중복 클릭을 막는다
+    var mla = generateMLA9(b);
+    var payload = {
+      studentId: studentId,
+      studentLabel: label,
+      avatarColor: color,
+      status: status === 'READING' ? 'READING' : 'READ',
+      book: {
+        isbn13: b.isbn13,
+        title: b.title || '',
+        authors: b.authors || '',
+        publisher: b.publisher || '',
+        pubYear: b.pubYear || '',
+        coverUrl: b.coverUrl || '',
+        spineUrl: b.spineUrl || '',
+        hasSpine: b.hasSpine === true,
+        kdc: b.kdc || '',
+        heightMm: b.heightMm || 0
+      },
+      mla9Html: mla.html,
+      mla9Text: mla.text
+    };
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.adding = false;
+        state.addingIdx = -1;
+        state.addingStatus = '';
+        state.data = normalizeData(res);
+        state.lastAddedItemId = res.addedItemId || '';
+        state.search.target = null;
+        state.search.results = null;
+        state.search.ran = false;
+        state.detailItemId = null;
+        state.view = 'shelf';
+        render();
+        window.scrollTo(0, 0);
+        toast(res.addedSpineUrl ? '책장에 책등을 꽂았어요!' : '책장에 책을 꽂았어요! (기본 책등으로 표시)');
+        setTimeout(function () { state.lastAddedItemId = null; }, 4500);
+      })
+      .withFailureHandler(function (err) {
+        state.adding = false;
+        state.addingIdx = -1;
+        state.addingStatus = '';
+        render();
+        toast('책을 꽂지 못했습니다. (' + failText(err) + ')');
+      })
+      .addBookToShelf(payload);
+  }
+
+  /* ---------- detail modal actions ---------- */
+  function openDetail(itemId) {
+    if (!findItem(itemId)) return;
+    state.detailItemId = itemId;
+    renderModal();
+  }
+  function closeDetail() {
+    state.detailItemId = null;
+    renderModal();
+  }
+  function doSetStatus(itemId, status) {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        render();
+        toast(status === 'READING' ? '읽고 있는 책으로 옮겼어요.' : '다 읽은 책으로 옮겼어요.');
+      })
+      .withFailureHandler(function (err) { toast('상태를 바꾸지 못했습니다. (' + failText(err) + ')'); })
+      .updateShelfStatus(itemId, status, state.adminPin || '', state.currentUser ? state.currentUser.id : '');
+  }
+  function askDeleteItem(itemId) {
+    var it = findItem(itemId);
+    if (!it) return;
+    openConfirm({
+      title: '책장에서 빼기',
+      message: '‘' + ((it.book && it.book.title) || '이 책') + '’을(를) 책장에서 뺄까요?',
+      note: '이 책에 남긴 독서노트는 지워지지 않아요.',
+      confirmLabel: '빼기',
+      danger: true,
+      onYes: function () { doDeleteItem(itemId); }
+    });
+  }
+  function doDeleteItem(itemId) {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        if (state.detailItemId === itemId) state.detailItemId = null;
+        render();
+        toast('책장에서 뺐습니다.');
+      })
+      .withFailureHandler(function (err) { toast('삭제하지 못했습니다. (' + failText(err) + ')'); })
+      .deleteShelfItem(itemId, state.adminPin || '', state.currentUser ? state.currentUser.id : '');
+  }
+  function openNoteFromDetail(noteId) {
+    state.detailItemId = null;
+    state.view = 'notes';
+    state.noteFilter = 'all';
+    state.highlightNoteId = noteId;
+    state.scrollToNoteId = noteId;
+    render();
+    setTimeout(function () { state.highlightNoteId = null; }, 2200);
+  }
+
+  /* ---------- confirm modal ---------- */
+  function openConfirm(opts) {
+    state.confirm = opts || {};
+    state.detailItemId = state.detailItemId || null;
+    renderModal();
+  }
+  function confirmNo() { state.confirm = null; renderModal(); }
+  function confirmYes() {
+    var fn = state.confirm && state.confirm.onYes;
+    state.confirm = null;
+    renderModal();
+    if (typeof fn === 'function') fn();
+  }
+
+  /* ---------- note actions ---------- */
+  function loadDraft() {
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+  function saveDraftFromEditor() {
+    if (!state.editor) return;
+    var titleEl = document.getElementById('noteTitle');
+    var sel = document.getElementById('noteBookSelect');
+    var rev = document.getElementById('noteReview');
+    var sum = document.getElementById('noteSummary');
+    var quo = document.getElementById('noteQuotes');
+    if (!titleEl && !rev) return;
+    var draft = {
+      noteId: state.editor.noteId || '',
+      isbn: sel ? sel.value : (state.editor.bookIsbn || ''),
+      title: titleEl ? titleEl.value : '',
+      review: rev ? rev.innerHTML : '',
+      summary: sum ? sum.innerHTML : '',
+      quotes: quo ? quo.innerHTML : '',
+      ts: Date.now()
+    };
+    var hasAny = String(draft.title || '').trim() || hasRichText(draft.review) || hasRichText(draft.summary) || hasRichText(draft.quotes) || draft.isbn;
+    try {
+      if (hasAny) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      else localStorage.removeItem(DRAFT_KEY);
+    } catch (e) {}
+  }
+
+  function openEditor(opts) {
+    opts = opts || {};
+    if (!state.currentUser) {
+      state.pendingEditorOpts = opts;
+      toast('프로필에서 닉네임을 먼저 정해 주세요.');
+      setView('profile');
+      return;
+    }
+    var note = opts.noteId ? findNote(opts.noteId) : null;
+    var draft = loadDraft();
+    var targetNoteId = note ? note.noteId : '';
+    var useDraft = !!(draft && String(draft.noteId || '') === String(targetNoteId || ''));
+    var loading = {
+      bookIsbn: (useDraft && draft.isbn) ? draft.isbn : (opts.isbn || (note && note.isbn) || ''),
+      title: useDraft ? (draft.title || '') : (note ? (note.noteTitle || '') : ''),
+      review: useDraft ? (draft.review || '') : (note ? (note.reviewHtml || '') : ''),
+      summary: useDraft ? (draft.summary || '') : (note ? (note.summaryHtml || '') : ''),
+      quotes: useDraft ? (draft.quotes || '') : (note ? (note.quotesHtml || '') : '')
+    };
+    state.detailItemId = null;
+    state.confirm = null;
+    state.editor = {
+      noteId: targetNoteId,
+      mounted: false,
+      activeField: 'noteReview',
+      loading: loading,
+      loadingBookTitle: opts.bookTitle || '',
+      returnView: opts.returnView || (state.view === 'editor' ? 'notes' : state.view),
+      fromDetailItemId: opts.fromDetailItemId || null,
+      hlColor: '#FEF08A'
+    };
+    state.view = 'editor';
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function openEditorForItem(itemId) {
+    var it = findItem(itemId);
+    if (!it) return;
+    var opts = { isbn: it.isbn13, bookTitle: (it.book && it.book.title) || '', fromDetailItemId: itemId, returnView: 'shelf' };
+    state.detailItemId = null;
+    openEditor(opts);
+  }
+
+  function editorBack() {
+    saveDraftFromEditor();
+    var ed = state.editor;
+    var back = (ed && ed.returnView) || 'notes';
+    var fromDetail = ed && ed.fromDetailItemId;
+    state.editor = null;
+    state.view = back;
+    state.detailItemId = fromDetail || null;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function applyFormat(cmd) {
+    if (!state.editor) return;
+    var el = document.getElementById(state.editor.activeField || 'noteReview');
+    if (!el) el = document.getElementById('noteReview');
+    if (!el) return;
+    if (document.activeElement !== el) { try { el.focus(); } catch (e) {} }
+    var ok = true;
+    try {
+      if (cmd === 'bold') ok = document.execCommand('bold', false, null);
+      else if (cmd === 'h3') ok = document.execCommand('formatBlock', false, 'h3');
+      else if (cmd === 'ul') ok = document.execCommand('insertUnorderedList', false, null);
+      else if (cmd === 'ol') ok = document.execCommand('insertOrderedList', false, null);
+      else if (cmd === 'quote') ok = document.execCommand('formatBlock', false, 'blockquote');
+    } catch (e) { ok = false; }
+    if (!ok) toast('이 브라우저에서는 그 서식을 적용하지 못했어요.');
+    saveDraftFromEditor();
+  }
+  function toggleHlPop() {
+    var pop = document.getElementById('hlPop');
+    if (pop) pop.hidden = !pop.hidden;
+  }
+  function applyHilite(color) {
+    if (!state.editor) return;
+    var el = document.getElementById(state.editor.activeField || 'noteReview');
+    if (!el) el = document.getElementById('noteReview');
+    if (!el) return;
+    if (document.activeElement !== el) { try { el.focus(); } catch (e) {} }
+    var ok = true;
+    try {
+      ok = document.execCommand('hiliteColor', false, color);
+      if (!ok) ok = document.execCommand('backColor', false, color);
+    } catch (e) { ok = false; }
+    var pop = document.getElementById('hlPop');
+    if (pop) pop.hidden = true;
+    if (!ok) { toast('형광펜을 적용하지 못했어요.'); return; }
+    state.editor.hlColor = color === 'transparent' ? '#FEF08A' : color;
+    var ind = document.getElementById('hlIndicator');
+    if (ind) ind.style.setProperty('--hl', state.editor.hlColor);
+    saveDraftFromEditor();
+  }
+
+  function saveNoteFromEditor() {
+    if (!state.currentUser) { toast('프로필에서 닉네임을 먼저 정해 주세요.'); setView('profile'); return; }
+    if (!state.editor) return;
+    var sel = document.getElementById('noteBookSelect');
+    var isbn = sel ? sel.value : '';
+    if (!isbn) { toast('책을 먼저 골라 주세요.'); return; }
+    var bookTitle = '';
+    if (sel && sel.selectedIndex >= 0) {
+      var opt = sel.options[sel.selectedIndex];
+      var txt = String(opt.textContent || '');
+      bookTitle = txt.indexOf(' · ') >= 0 ? txt.slice(0, txt.indexOf(' · ')) : txt;
+    }
+    var titleEl = document.getElementById('noteTitle');
+    var noteTitle = titleEl ? titleEl.value.replace(/\s+/g, ' ').trim() : '';
+    var review = sanitizeRichHtml(document.getElementById('noteReview') ? document.getElementById('noteReview').innerHTML : '');
+    var summary = sanitizeRichHtml(document.getElementById('noteSummary') ? document.getElementById('noteSummary').innerHTML : '');
+    var quotes = sanitizeRichHtml(document.getElementById('noteQuotes') ? document.getElementById('noteQuotes').innerHTML : '');
+    if (!noteTitle && !hasRichText(review) && !hasRichText(summary) && !hasRichText(quotes)) {
+      toast('제목이나 내용을 하나 이상 적어 주세요.');
+      return;
+    }
+    var btn = document.getElementById('noteSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+    var nick = state.currentUser.label;
+    var payload = {
+      noteId: state.editor.noteId || '',
+      isbn: isbn,
+      bookTitle: bookTitle,
+      authorNickname: nick,
+      avatarColor: state.currentUser.color || pastelFor(nick),
+      noteTitle: noteTitle,
+      reviewHtml: review,
+      summaryHtml: summary,
+      quotesHtml: quotes,
+      adminPin: state.adminPin || ''
+    };
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        clearDraft();
+        state.editor = null;
+        state.view = 'notes';
+        state.noteFilter = 'all';
+        state.highlightNoteId = res.savedNoteId || null;
+        state.scrollToNoteId = res.savedNoteId || null;
+        render();
+        toast(res.savedMode === 'updated' ? '독서노트를 고쳤어요.' : '독서노트를 저장했어요.');
+        setTimeout(function () { state.highlightNoteId = null; }, 2200);
+      })
+      .withFailureHandler(function (err) {
+        if (btn) { btn.disabled = false; btn.textContent = '저장'; }
+        toast('저장하지 못했습니다. (' + failText(err) + ')');
+      })
+      .saveNote(payload);
+  }
+
+  function askDeleteNote(noteId) {
+    var n = findNote(noteId);
+    if (!n) return;
+    openConfirm({
+      title: '독서노트 삭제',
+      message: '‘' + (n.noteTitle || n.bookTitle || '이 글') + '’을(를) 지울까요?',
+      note: '이 글에 달린 댓글도 함께 지워지고, 되돌릴 수 없어요.',
+      confirmLabel: '삭제',
+      danger: true,
+      onYes: function () { doDeleteNote(noteId); }
+    });
+  }
+  function doDeleteNote(noteId) {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        render();
+        toast('독서노트를 지웠어요.');
+      })
+      .withFailureHandler(function (err) { toast('지우지 못했습니다. (' + failText(err) + ')'); })
+      .deleteNote(noteId, state.adminPin || '', state.currentUser ? state.currentUser.label : '');
+  }
+
+  function submitComment(noteId) {
+    if (!state.currentUser) { toast('댓글을 남기려면 프로필에서 닉네임을 정해 주세요.'); setView('profile'); return; }
+    var input = findByAttr('data-comment-input', noteId);
+    var val = input ? input.value.trim() : '';
+    if (!val) { toast('댓글 내용을 입력해 주세요.'); return; }
+    var nick = state.currentUser.label;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        state.highlightNoteId = noteId;
+        render();
+        toast('댓글을 남겼어요.');
+      })
+      .withFailureHandler(function (err) { toast('댓글을 남기지 못했습니다. (' + failText(err) + ')'); })
+      .addComment({ noteId: noteId, authorNickname: nick, avatarColor: state.currentUser.color || pastelFor(nick), content: val });
+  }
+
+  function askDeleteComment(commentId) {
+    var c = null;
+    (state.data.comments || []).forEach(function (x) { if (!c && x.commentId === commentId) c = x; });
+    if (!c) return;
+    var content = String(c.content || '');
+    if (content.length > 40) content = content.slice(0, 40) + '…';
+    openConfirm({
+      title: '댓글 삭제',
+      message: '‘' + c.authorNickname + '’이 남긴 댓글 “' + content + '”을(를) 지울까요?',
+      note: '지운 댓글은 되돌릴 수 없어요.',
+      confirmLabel: '삭제',
+      danger: true,
+      onYes: function () { doDeleteComment(commentId); }
+    });
+  }
+  function doDeleteComment(commentId) {
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        render();
+        toast('댓글을 지웠어요.');
+      })
+      .withFailureHandler(function (err) { toast('댓글을 지우지 못했어요. (' + failText(err) + ')'); })
+      .deleteComment(commentId, state.adminPin || '', state.currentUser ? state.currentUser.label : '');
+  }
+
+  /* ---------- MLA 9 ---------- */
+  function invertEng(name) {
+    var p = String(name || '').trim().split(/\s+/);
+    if (p.length < 2) return name;
+    var last = p.pop();
+    return last + ', ' + p.join(' ');
+  }
+  function generateMLA9(book) {
+    book = book || {};
+    var authorsArr = String(book.authors || '').split(/[;,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var isKorean = /[가-힣]/.test((book.title || '') + (book.authors || ''));
+    var a = '';
+    if (authorsArr.length === 1) a = isKorean ? authorsArr[0] : invertEng(authorsArr[0]);
+    else if (authorsArr.length === 2) a = isKorean ? authorsArr[0] + ', ' + authorsArr[1] : invertEng(authorsArr[0]) + ', and ' + authorsArr[1];
+    else if (authorsArr.length >= 3) a = isKorean ? authorsArr[0] + ' 외' : invertEng(authorsArr[0]) + ', et al.';
+    var cleanA = a ? (a.charAt(a.length - 1) === '.' ? a : a + '.') : '';
+    var title = book.title || '';
+    var publisher = book.publisher || '';
+    var year = book.pubYear || '';
+    return {
+      html: (cleanA ? esc(cleanA) + ' ' : '') + '<i>' + esc(title) + '</i>. ' + esc(publisher) + (publisher ? ', ' : '') + esc(year) + '.',
+      text: (cleanA ? cleanA + ' ' : '') + title + '. ' + publisher + ', ' + year + '.'
+    };
+  }
+  function copyMLA() {
+    var done = function () { toast('MLA 9판 참고문헌을 복사했습니다.'); };
+    var html = activeMla.html || '';
+    var text = activeMla.text || '';
+    if (!text) return;
+    try {
+      if (navigator.clipboard && window.ClipboardItem) {
+        navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([text], { type: 'text/plain' })
+        })]).then(done).catch(function () { plainCopy(text, done); });
+        return;
+      }
+    } catch (e) {}
+    plainCopy(text, done);
+  }
+  function plainCopy(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { legacyCopy(text, done); });
+    } else {
+      legacyCopy(text, done);
+    }
+  }
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('복사에 실패했습니다. 직접 선택해 복사해 주세요.'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- delegated events ---------- */
+  function onDocClick(e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) {
+      if (e.target && e.target.classList && e.target.classList.contains('modal-bg')) {
+        if (e.target.getAttribute('data-detail-bg') === '1') closeDetail();
+        else if (e.target.getAttribute('data-question-bg') === '1') closeQuestions();
+        else if (e.target.getAttribute('data-rename-bg') === '1') closeRename();
+      }
+      return;
+    }
+    var action = el.getAttribute('data-action');
+    switch (action) {
+      case 'reload': loadData(); break;
+      case 'nav': setView(el.getAttribute('data-view')); break;
+      case 'open-item': openDetail(el.getAttribute('data-item-id')); break;
+      case 'shelf-add': openShelfAdd(el.getAttribute('data-shelf')); break;
+      case 'shelf-mode': setShelfMode(el.getAttribute('data-mode')); break;
+      case 'shelf-tab': state.shelfTab = el.getAttribute('data-tab') || 'read'; render(); break;
+      case 'side-first-note': sideFirstNote(); break;
+      case 'question-open': openQuestions(); break;
+      case 'question-close': closeQuestions(); break;
+      case 'question-tab': state.questionTab = el.getAttribute('data-tab') || 'character'; renderModal(); break;
+      case 'question-pick': pickQuestion(el.getAttribute('data-question') || ''); break;
+      case 'admin-rename-open': openRename(el.getAttribute('data-label'), el.getAttribute('data-sid')); break;
+      case 'rename-close': closeRename(); break;
+      case 'rename-save': saveRename(); break;
+      case 'admin-student-delete': askAdminStudentDelete(el.getAttribute('data-label'), el.getAttribute('data-sid')); break;
+      case 'admin-clear-demo': askAdminClearDemo(); break;
+      case 'admin-reset-all': askAdminResetAll(); break;
+      case 'export-print': exportPrintView(); break;
+      case 'export-csv': exportCsv(); break;
+      case 'note-filter': state.noteFilter = el.getAttribute('data-filter') || 'all'; render(); break;
+      case 'note-edit': openEditor({ noteId: el.getAttribute('data-note-id') }); break;
+      case 'note-delete': askDeleteNote(el.getAttribute('data-note-id')); break;
+      case 'comment-submit': submitComment(el.getAttribute('data-note-id')); break;
+      case 'comment-delete': askDeleteComment(el.getAttribute('data-comment-id')); break;
+      case 'run-search': runSearch(); break;
+      case 'add-book': addBookFromSearch(parseInt(el.getAttribute('data-idx'), 10), el.getAttribute('data-status')); break;
+      case 'login-role': pickRole(el.getAttribute('data-role')); break;
+      case 'pick-color': pickColor(el.getAttribute('data-color')); break;
+      case 'save-profile': saveProfile(); break;
+      case 'logout': doLogout(); break;
+      case 'admin-on': doAdminOn(); break;
+      case 'admin-off': doAdminOff(); break;
+      case 'editor-back': editorBack(); break;
+      case 'fmt': applyFormat(el.getAttribute('data-cmd')); break;
+      case 'hl-toggle': toggleHlPop(); break;
+      case 'set-hilite': applyHilite(el.getAttribute('data-color')); break;
+      case 'note-save': saveNoteFromEditor(); break;
+      case 'close-detail': closeDetail(); break;
+      case 'set-status': doSetStatus(el.getAttribute('data-item-id'), el.getAttribute('data-status')); break;
+      case 'copy-mla': copyMLA(); break;
+      case 'note-for-book': openEditorForItem(el.getAttribute('data-item-id')); break;
+      case 'ask-delete-item': askDeleteItem(el.getAttribute('data-item-id')); break;
+      case 'open-note': openNoteFromDetail(el.getAttribute('data-note-id')); break;
+      case 'confirm-yes': confirmYes(); break;
+      case 'confirm-no': confirmNo(); break;
+    }
+  }
+
+  function onDocKeydown(e) {
+    if (e.key !== 'Enter') return;
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    if (t.hasAttribute('data-comment-input')) {
+      e.preventDefault();
+      submitComment(t.getAttribute('data-comment-input'));
+    } else if (t.id === 'searchInput') {
+      e.preventDefault();
+      runSearch();
+    } else if (t.id === 'pinInput') {
+      e.preventDefault();
+      doAdminOn();
+    } else if (t.id === 'renameInput') {
+      e.preventDefault();
+      saveRename();
+    }
+  }
+
+  function onDocInput(e) {
+    if (state.view !== 'editor') return;
+    saveDraftFromEditor();
+  }
+
+  function onDocFocusIn(e) {
+    if (state.view !== 'editor' || !state.editor) return;
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('rich-input') && t.id) {
+      state.editor.activeField = t.id;
+    }
+  }
+
+  function onDocChange(e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === 'noteBookSelect' && state.editor) {
+      state.editor.bookIsbn = t.value;
+      saveDraftFromEditor();
+    }
+  }
+
+  function onDocMousedown(e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-action="fmt"], [data-action="hl-toggle"], [data-action="set-hilite"]') : null;
+    if (t) e.preventDefault();
+  }
+
+  window.onload = function () {
+    loadStoredUser();
+    document.body.addEventListener('click', onDocClick);
+    document.body.addEventListener('keydown', onDocKeydown);
+    document.body.addEventListener('input', onDocInput);
+    document.body.addEventListener('focusin', onDocFocusIn);
+    document.body.addEventListener('change', onDocChange);
+    document.body.addEventListener('mousedown', onDocMousedown);
+    loadData();
+  };
+</script>
+</body>
+</html>
