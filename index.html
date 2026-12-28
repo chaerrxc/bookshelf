@@ -1392,7 +1392,7 @@
         '<button type="button" class="seg-btn' + (role === 'teacher' ? ' active' : '') + '" data-action="login-role" data-role="teacher">교사</button>' +
       '</div>';
     h += '<label class="field-label" for="inNick">책장에 표시할 닉네임</label>' +
-      '<input class="warm-input" id="inNick" type="text" maxlength="24" autocomplete="off" placeholder="예: 하루, 책벌레, 김민채 쌤" value="' + esc(u ? u.label : '') + '">';
+      '<input class="warm-input" id="inNick" type="text" maxlength="24" autocomplete="off" placeholder="예: 책벌레, 사서쌤" value="' + esc(u ? u.label : '') + '">';
     h += '<div id="studentFields" style="display:' + (role === 'teacher' ? 'none' : 'block') + ';">' +
       '<label class="field-label">학년 · 반 · 번호 (선택 사항 — 비워 둬도 됩니다)</label>' +
       '<div class="grade-row">' +
