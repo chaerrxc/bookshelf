@@ -1955,7 +1955,7 @@
     return h;
   }
 
-  /* ---------- v5.0 내 동그라미 꾸미기 (프로필 탭) ---------- */
+  /* ---------- v5.0 내 프로필 꾸미기 (프로필 탭) ---------- */
   function ensureDecoDraft(u) {
     if (!u) return;
     var key = u.id + '|' + u.label + '|' + (u.role || '');
@@ -1982,8 +1982,8 @@
   function decoSectionHtml(u) {
     var h = '<section class="deco-section" id="decoSection">';
     if (!u) {
-      h += '<div class="deco-top"><div><h2>내 동그라미 꾸미기</h2><p class="deco-sub">독서노트를 쓰면 동그라미 꾸미기가 하나씩 열려요.</p></div></div>' +
-        '<div class="deco-empty">프로필을 저장하면 내 동그라미를 꾸밀 수 있어요! ✨</div></section>';
+      h += '<div class="deco-top"><div><h2>내 프로필 꾸미기</h2><p class="deco-sub">독서노트를 쓰면 프로필 꾸미기가 하나씩 열려요.</p></div></div>' +
+        '<div class="deco-empty">프로필을 저장하면 내 프로필을 꾸밀 수 있어요! ✨</div></section>';
       return h;
     }
     ensureDecoDraft(u);
@@ -2011,7 +2011,7 @@
       var cls = (verified || noteCount >= s.threshold) ? 'done' : (nextStep && s.threshold === nextStep.threshold ? 'next' : '');
       return '<span class="deco-marker ' + cls + '">' + s.threshold + '</span>';
     }).join('');
-    h += '<div class="deco-top"><div><h2>내 동그라미 꾸미기</h2><p class="deco-sub">독서노트를 쓸 때마다 꾸미기가 하나씩 열려요. 이모티콘과 띠지를 골라 나만의 동그라미를 만들어 보세요.</p></div>';
+    h += '<div class="deco-top"><div><h2>내 프로필 꾸미기</h2><p class="deco-sub">독서노트를 쓸 때마다 꾸미기가 하나씩 열려요. 이모티콘과 띠지를 골라 나만의 프로필을 만들어 보세요.</p></div>';
     if (verified) h += '<span class="deco-teacher-badge">👩‍🏫 선생님 인증 완료 · 전체 꾸미기 해금!</span>';
     else if (u.role === 'teacher') h += '<span class="deco-pending-badge">🔒 사서쌤 명부 등록 대기 중</span>';
     h += '</div>';
@@ -2059,7 +2059,7 @@
     h += '</div>';
     h += '<div class="deco-medal-note">🥇🥈🥉은 독서노트 작성 TOP 3 학생에게 자동 지급!</div>';
     h += '<div class="deco-save-row"><button type="button" class="btn-dark wide" data-action="save-deco" id="decoSaveBtn"' + (state.decoSaving ? ' disabled' : '') + '>' + (state.decoSaving ? '저장 중...' : '꾸미기 저장') + '</button>' +
-      '<p class="field-note deco-save-note">저장하면 책장·독서노트·프로필의 내 동그라미에 바로 반영돼요.</p></div>';
+      '<p class="field-note deco-save-note">저장하면 책장·독서노트·프로필의 내 아바타에 바로 반영돼요.</p></div>';
     h += '</section>';
     return h;
   }
