@@ -49,8 +49,17 @@
     }
     .avatar.sm { width: 30px; height: 30px; flex: 0 0 30px; font-size: .85rem; }
     .avatar.lg { width: 54px; height: 54px; flex: 0 0 54px; font-size: 1.4rem; }
-    .avatar .av-face { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; line-height: 1; pointer-events: none; }
-    .avatar .av-emoji { font-weight: 400; font-size: 1em; transform: translateY(-.02em); }
+    .avatar .av-face {
+      position: absolute; inset: 0; z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; height: 100%; margin: 0; padding: 0;
+      line-height: 1; text-align: center; pointer-events: none;
+    }
+    .avatar .av-emoji {
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      font-weight: 400; font-size: 1.06em; line-height: 1;
+      transform: translateY(0.03em);
+    }
 
     /* v5.0 프로필 꾸미기 링 (파스텔 → 투톤 → 그라데이션 → 메탈릭 → 로얄골드 → 마스터) */
     .avatar.ring-pastel-mint, .deco-ring-swatch.ring-pastel-mint { border: 3px solid #9FE8D0; background: var(--av-bg, #F4F2EE) padding-box; }
@@ -251,8 +260,13 @@
     @media (min-width: 640px) { .deco-emoji-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; } }
     .deco-emoji-btn {
       position: relative; aspect-ratio: 1 / 1; border: 1.5px solid transparent; border-radius: 13px; background: #fff;
-      font-family: inherit; font-size: 1.34rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+      font-family: inherit; font-size: 1.34rem; line-height: 1; display: grid; place-items: center;
       cursor: pointer; padding: 0; transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease, opacity .12s ease;
+    }
+    .deco-emoji-glyph {
+      display: grid; place-items: center; width: 100%; height: 100%;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      line-height: 1; text-align: center; transform: translateY(0.03em);
     }
     .deco-emoji-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(24, 24, 27, .10); }
     .deco-emoji-btn.selected { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(24, 24, 27, .06), 0 3px 9px rgba(24, 24, 27, .12); }
