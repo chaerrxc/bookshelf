@@ -539,6 +539,15 @@
     }
     .note-card.flash { animation: cardFlash 1.6s ease; }
     @keyframes cardFlash { 0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, .55); } 100% { box-shadow: 0 0 0 12px rgba(22, 163, 74, 0); } }
+    /* ---------- v5.7 ?note={noteId} 딥링크 — 대상 독서노트 카드를 3초간 은은한 초록·노랑 강조 링으로 표시 ---------- */
+    .note-card.deeplink-hl { animation: deeplinkHl 3s ease; }
+    @keyframes deeplinkHl {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, .55), 0 0 0 0 rgba(250, 204, 21, 0); }
+      10% { box-shadow: 0 0 0 4px rgba(22, 163, 74, .85), 0 0 0 8px rgba(250, 204, 21, .45); }
+      55% { box-shadow: 0 0 0 4px rgba(22, 163, 74, .80), 0 0 0 8px rgba(250, 204, 21, .40); }
+      85% { box-shadow: 0 0 0 4px rgba(22, 163, 74, .55), 0 0 0 8px rgba(250, 204, 21, .20); }
+      100% { box-shadow: 0 0 0 14px rgba(22, 163, 74, 0), 0 0 0 18px rgba(250, 204, 21, 0); }
+    }
     .note-head { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
     .note-author { font-weight: 700; font-size: .96rem; }
     .note-date { color: var(--muted); font-size: .82rem; }
@@ -1535,6 +1544,8 @@
     search: { query: '', results: null, loading: false, error: '', target: null, ran: false },
     lastAddedItemId: null,
     highlightNoteId: null,
+    /* v5.7 ?note={noteId} 딥링크로 진입한 대상 — 해당 카드만 3초 강조 */
+    deepLinkNoteId: '',
     scrollToNoteId: null,
     adding: false,
     addingIdx: -1,
@@ -2448,7 +2459,8 @@
     var color = n.avatarColor || pastelFor(n.authorNickname);
     var cmts = (state.data.comments || []).filter(function (c) { return c.noteId === n.noteId; });
     var flash = (state.highlightNoteId && state.highlightNoteId === n.noteId) ? ' flash' : '';
-    var h = '<article class="note-card' + flash + '" data-note-id="' + esc(n.noteId) + '">';
+    var deepLink = (state.deepLinkNoteId && state.deepLinkNoteId === n.noteId) ? ' deeplink-hl' : '';
+    var h = '<article class="note-card' + flash + deepLink + '" data-note-id="' + esc(n.noteId) + '">';
     h += '<div class="note-head">' + avatarHtml(n.authorNickname, color, 'sm') +
       '<span class="note-author">' + esc(n.authorNickname) + '</span>' +
       '<span class="note-date">' + esc(formatDateKo(n.createdAt)) + '</span>';
@@ -4465,6 +4477,47 @@
     }
   }
 
+  /* ---------- v5.7 ?note={noteId} 딥링크 — 독서노트 탭으로 이동 후 해당 카드로 스크롤·3초 강조 ---------- */
+  function parseNoteDeepLink() {
+    try {
+      var m = /[?&]note=([^&#]*)/.exec(String(window.location.search || ''));
+      if (!m) return '';
+      var id = decodeURIComponent(m[1].replace(/\+/g, ' ')).trim();
+      return /^[A-Za-z0-9_\-]{1,80}$/.test(id) ? id : '';
+    } catch (e) { return ''; }
+  }
+  function applyNoteDeepLink(noteId) {
+    /* 딥링크로 들어오면 유형·교사 필터 모두 '전체'로 되돌려 대상 카드가 가려지지 않게 한다 */
+    state.noteFilter = 'all';
+    state.noteGradeFilter = 'all';
+    state.noteClassFilter = 'all';
+    state.noteTermFilter = 'all';
+    state.noteDateFrom = '';
+    state.noteDateTo = '';
+    state.studentPage = null;
+    state.detailItemId = null;
+    state.highlightNoteId = null;
+    state.view = 'notes';
+    var note = findNote(noteId);
+    if (!note) {
+      state.deepLinkNoteId = '';
+      state.scrollToNoteId = null;
+      render();
+      window.scrollTo(0, 0);
+      toast('해당 독서노트를 찾을 수 없어요.');
+      return;
+    }
+    state.deepLinkNoteId = noteId;
+    state.scrollToNoteId = noteId;
+    render();
+    window.scrollTo(0, 0);
+    setTimeout(function () {
+      if (state.deepLinkNoteId === noteId) state.deepLinkNoteId = '';
+      var el = findByAttr('data-note-id', noteId);
+      if (el) el.classList.remove('deeplink-hl');
+    }, 3250);
+  }
+
   /* ---------- data loading ---------- */
   function loadData() {
     state.loadError = '';
@@ -4475,6 +4528,8 @@
         state.data = normalizeData(data);
         state.loaded = true;
         ensureUserColor();
+        var deepLinkNoteId = parseNoteDeepLink();
+        if (deepLinkNoteId) { applyNoteDeepLink(deepLinkNoteId); return; }
         render();
       })
       .withFailureHandler(function (err) {
