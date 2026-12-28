@@ -564,7 +564,7 @@
     .seg { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 14px; background: #f1eee9; border-radius: 999px; }
     .seg-btn {
       border: none; background: transparent; color: var(--muted); font-family: inherit;
-      font-size: .86rem; font-weight: 600; padding: 8px 22px; border-radius: 999px; cursor: pointer;
+      font-size: .86rem; font-weight: 600; padding: 8px 22px; border-radius: 999px; cursor: pointer; white-space: nowrap;
     }
     .seg-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(24, 24, 27, .12); }
     .field-label { display: block; font-size: .95rem; font-weight: 700; margin: 18px 0 8px; color: var(--ink); }
@@ -1067,6 +1067,46 @@
       .user-actions { gap: 5px; }
     }
 
+    /* ---------- v5.5 로그인/신규 이용자 탭 · 선생님 승인 요청 · 이용자 직접 등록 · 꾸미기 색상 ---------- */
+    .auth-tabs { display: flex; gap: 4px; padding: 4px; background: #f1eee9; border-radius: 999px; margin: 2px 0 18px; }
+    .auth-tab { flex: 1 1 0; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: .93rem; font-weight: 800; padding: 11px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+    .auth-tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(24, 24, 27, .14); }
+    .auth-help { font-size: .82rem; color: var(--muted); margin: 14px 0 0; line-height: 1.5; word-break: keep-all; text-align: center; }
+    .auth-help b { color: var(--ink); font-weight: 800; }
+    .login-error { display: none; margin-top: 10px; background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C; border-radius: 12px; padding: 10px 12px; font-size: .82rem; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+    .login-submit { margin-top: 18px; }
+    .login-submit:disabled { opacity: .55; cursor: default; }
+    .teacher-request-box { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 16px; padding: 13px 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .teacher-request-text { font-size: .84rem; font-weight: 700; color: #92400E; line-height: 1.55; word-break: keep-all; }
+    .teacher-request-btn { width: 100%; white-space: nowrap; }
+    .teacher-request-btn:disabled { opacity: .55; cursor: default; }
+    .teacher-requested-banner { display: flex; align-items: center; justify-content: center; gap: 6px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; border-radius: 12px; padding: 12px 14px; font-size: .86rem; font-weight: 800; text-align: center; line-height: 1.45; }
+    @media (max-width: 520px) { .teacher-requested-banner { white-space: normal; } }
+    .user-gcn { font-size: .76rem; font-weight: 600; color: #8a8a93; margin-left: 4px; white-space: nowrap; }
+    .user-badge.requested { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+    .user-req-time { font-size: .72rem; font-weight: 700; color: #047857; margin-top: 4px; }
+    .users-add-fold { background: var(--card); border-radius: 18px; overflow: hidden; margin-bottom: 14px; }
+    .users-add-fold > summary { list-style: none; cursor: pointer; user-select: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; font-size: .9rem; font-weight: 800; color: var(--ink); }
+    .users-add-fold > summary::-webkit-details-marker { display: none; }
+    .users-add-fold > summary::after { content: '펼치기 ▾'; font-size: .74rem; font-weight: 700; color: #71717a; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+    .users-add-fold[open] > summary::after { content: '접기 ▴'; }
+    .users-add-fold[open] > summary { border-bottom: 1px solid var(--line); }
+    .users-add-fold-body { padding: 14px 16px 16px; }
+    .direct-reg-form { display: flex; flex-direction: column; gap: 8px; }
+    .direct-reg-form .warm-input { background: #fff; padding: 12px 14px; font-size: .9rem; }
+    .direct-reg-form .pin-input { margin-top: 0; }
+    .direct-reg-form .seg { margin-bottom: 0; }
+    .direct-reg-form .btn-dark { padding: 13px 16px; font-size: .92rem; white-space: nowrap; }
+    .direct-reg-form .field-note { margin-top: 6px; }
+    .direct-role-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .direct-reg-form #directStudentFields, .direct-reg-form #directTeacherFields { display: flex; flex-direction: column; gap: 8px; }
+    .deco-color-block { background: var(--card); border-radius: 18px; padding: 14px 16px 12px; margin-bottom: 10px; }
+    .deco-color-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .deco-color-title { font-size: .86rem; font-weight: 800; color: var(--ink); }
+    .deco-color-sub { font-size: .72rem; font-weight: 600; color: #8a8a93; }
+    .deco-color-block .swatches { padding: 0 0 4px; }
+    .deco-color-block .teacher-swatches { margin-top: 4px; }
+
     /* ---------- v5.1 개인 PIN · 카테고리 꾸미기 · 학생 페이지 ---------- */
     .profile-role { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; }
     .profile-role .role-chip { white-space: nowrap; }
@@ -1384,6 +1424,14 @@
     pinReveal: {},
     pinChangeOpen: false,
     studentPage: null,
+    /* v5.5 로그인/신규 이용자 탭 · 선생님 승인 요청 · 이용자 직접 등록 */
+    authTab: 'login',
+    authBusy: false,
+    loginError: '',
+    loginNick: '',
+    teacherRequestBusy: false,
+    directRole: 'student',
+    directBusy: false,
     _medalCache: null
   };
   var activeMla = { html: '', text: '' };
@@ -2357,30 +2405,122 @@
   }
 
   /* ---------- profile view ---------- */
+  function parseStudentKey(key) {
+    var m = /^student_(\d{1,2})_(\d{1,2})_(\d{1,3})_/.exec(String(key || '').trim());
+    return m ? { grade: m[1], cls: m[2], num: m[3] } : { grade: '', cls: '', num: '' };
+  }
+  function colorSwatchesHtml(selColor, colorUnlocked, actionName) {
+    var selColorNorm = expandHexColor(selColor || '');
+    var act = actionName || 'pick-color';
+    return '<div class="swatches" id="swatches">' +
+      AVATAR_COLORS.map(function (c) {
+        return '<button type="button" class="swatch' + (selColorNorm === expandHexColor(c) ? ' selected' : '') + '" data-action="' + act + '" data-color="' + c + '" style="background:' + c + '" aria-label="프로필 색상 ' + c + '"></button>';
+      }).join('') + '</div>' +
+      '<div class="swatches teacher-swatches" id="teacherSwatches">' +
+      TEACHER_COLORS.map(function (c) {
+        var isWhite = c === '#FFFFFF';
+        var name = isWhite ? '흰색' : '검은색';
+        var locked = !colorUnlocked;
+        var sel = selColorNorm === c;
+        return '<button type="button" class="swatch swatch-teacher ' + (isWhite ? 'swatch-white' : 'swatch-black') + (sel ? ' selected' : '') + (locked ? ' locked' : '') + '" data-action="' + act + '" data-color="' + c + '" aria-label="' + name + ' 프로필 색상' + (locked ? ' (🔒 쌤 전용, 선생님 승인 후 선택)' : '') + '" title="' + name + (locked ? ' · 🔒 쌤 전용' : '') + '"' + (locked ? ' disabled' : '') + '>' + (locked ? '<span class="swatch-lock-glyph" aria-hidden="true">🔒</span>' : '') + '</button>';
+      }).join('') +
+      '<span class="teacher-swatch-note' + (colorUnlocked ? ' unlocked' : '') + '">' + (colorUnlocked ? '👩‍🏫 선생님 전용 색상' : '🔒 쌤 전용 — 선생님 승인 후 선택') + '</span>' +
+      '</div>';
+  }
+  function adminSectionHtml() {
+    var h = '<section class="admin-section"><h2>교사 관리자</h2>' +
+      '<p class="field-note">관리자 PIN을 켜면 모든 학생의 책장 기록·독서노트·댓글을 고치거나 지울 수 있어요.</p>';
+    if (state.adminPin) {
+      h += '<div class="admin-on-row admin-on-wrap"><span class="admin-pill">관리자 모드 켜짐</span>' +
+        '<button type="button" class="btn-soft" data-action="admin-off">관리자 해제</button>' +
+        '<button type="button" class="btn-dark admin-users-open" data-action="open-users">이용자 관리 페이지 열기 →</button></div>';
+      h += adminToolsHtml();
+    } else {
+      h += '<div class="admin-form"><input class="warm-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 비밀번호">' +
+        '<button type="button" class="btn-dark" data-action="admin-on">확인</button></div>';
+    }
+    h += '</section>';
+    return h;
+  }
   function viewProfile() {
     var u = state.currentUser;
-    var role = state.loginRole || (u && u.role) || 'student';
-    var selColor = state.profileColor || (u && u.color) || '';
     var h = '<div class="view-profile"><h1>프로필</h1>';
-    if (u) {
-      var prof = decoProfileFor(u.id, u.label) || {};
-      var verified = teacherUnlockedFor(u, prof);
-      var pendingTeacher = u.role === 'teacher' && !verified;
-      var rank = medalForLabel(u.label);
-      h += '<div class="profile-card">' + avatarHtml(u.label, u.color || pastelFor(u.label), 'lg', u.id) +
-        '<div style="min-width:0;">' +
-          '<div class="profile-name">' + esc(u.label) + '</div>' +
-          '<div class="profile-role"><span class="role-chip">' + (u.role === 'teacher' ? '교사' : '학생') + ' 책장</span>' +
-            (verified ? '<span class="role-chip verified">· 👩‍🏫 선생님 인증 완료</span>' : '') + '</div>' +
-          (pendingTeacher ? '<div class="profile-pending">⏳ 선생님 승인 대기 중</div>' : '') +
-          (rank ? '<div class="profile-rank-chip">현재 독서노트 ' + rank.rank + '위 ' + rank.medal + '</div>' : '') +
-        '</div>' +
-        '<button type="button" class="text-btn profile-logout" data-action="logout"><span class="logout-full">다른 이름으로 로그인</span><span class="logout-short">계정 전환</span></button></div>';
+    if (!u) {
+      /* v5.5 계정 전환·로그아웃 상태 — ‘로그인’ | ‘신규 이용자’ 2탭 (기본: 로그인) */
+      var authTab = state.authTab === 'signup' ? 'signup' : 'login';
+      h += '<div class="auth-tabs" role="tablist" aria-label="로그인 또는 신규 이용자">' +
+        '<button type="button" role="tab" class="auth-tab' + (authTab === 'login' ? ' active' : '') + '" data-action="auth-tab" data-tab="login" aria-selected="' + (authTab === 'login' ? 'true' : 'false') + '">로그인</button>' +
+        '<button type="button" role="tab" class="auth-tab' + (authTab === 'signup' ? ' active' : '') + '" data-action="auth-tab" data-tab="signup" aria-selected="' + (authTab === 'signup' ? 'true' : 'false') + '">신규 이용자</button>' +
+        '</div>';
+      if (authTab === 'login') {
+        /* 로그인 탭 — 닉네임 + 4자리 비밀번호만. 구분·학년반번호·프로필 색상은 보이지 않는다 */
+        h += '<div class="auth-login-form" role="tabpanel" aria-label="로그인">' +
+          '<label class="field-label" for="loginNick">닉네임</label>' +
+          '<input class="warm-input" id="loginNick" type="text" maxlength="24" autocomplete="off" placeholder="예: 책벌레" value="' + esc(state.loginNick || '') + '">' +
+          '<label class="field-label" for="loginPin">4자리 비밀번호</label>' +
+          '<input class="warm-input pin-input" id="loginPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" aria-label="4자리 비밀번호">' +
+          '<div class="login-error" id="loginError" role="alert"' + (state.loginError ? ' style="display:block;"' : '') + '>' + esc(state.loginError || '') + '</div>' +
+          '<button type="button" class="btn-dark wide login-submit" data-action="login-submit"' + (state.authBusy ? ' disabled' : '') + '>' + (state.authBusy ? '로그인 중...' : '로그인') + '</button>' +
+          '<p class="auth-help">처음이라면 위에서 <b>‘신규 이용자’</b>를 눌러 주세요.</p>' +
+          '</div>';
+      } else {
+        /* 신규 이용자 탭 — 기존 가입 화면 전체 (구분 · 학년·반·번호 · 프로필 색상) */
+        var role = state.loginRole === 'teacher' ? 'teacher' : 'student';
+        h += '<div class="auth-signup-form" role="tabpanel" aria-label="신규 이용자 가입">';
+        h += '<label class="field-label">구분</label>' +
+          '<div class="seg">' +
+            '<button type="button" class="seg-btn' + (role === 'student' ? ' active' : '') + '" data-action="login-role" data-role="student">학생</button>' +
+            '<button type="button" class="seg-btn' + (role === 'teacher' ? ' active' : '') + '" data-action="login-role" data-role="teacher">교사</button>' +
+          '</div>';
+        h += '<label class="field-label" for="inNick">책장에 표시할 닉네임</label>' +
+          '<input class="warm-input" id="inNick" type="text" maxlength="24" autocomplete="off" placeholder="예: 책벌레, 사서쌤" value="">';
+        h += '<label class="field-label" for="inPin">내 4자리 비밀번호</label>' +
+          '<input class="warm-input pin-input" id="inPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" aria-label="내 4자리 비밀번호">' +
+          '<p class="field-note pin-note">' + esc(PIN_HELP_TEXT) + '</p>';
+        h += '<div id="studentFields" style="display:' + (role === 'teacher' ? 'none' : 'block') + ';">' +
+          '<label class="field-label">학년 · 반 · 번호 (선택 사항 — 비워 둬도 됩니다)</label>' +
+          '<div class="grade-row">' +
+            '<input class="warm-input" id="inGrade" type="number" inputmode="numeric" placeholder="학년" min="1" max="3" value="">' +
+            '<input class="warm-input" id="inClass" type="number" inputmode="numeric" placeholder="반" min="1" max="15" value="">' +
+            '<input class="warm-input" id="inNum" type="number" inputmode="numeric" placeholder="번호" min="1" max="40" value="">' +
+          '</div></div>';
+        h += '<p class="field-note" id="teacherNote" style="display:' + (role === 'teacher' ? 'block' : 'none') + '; margin-top:10px;">선생님은 이름(닉네임)만 입력하면 됩니다. 가입 후 사서 선생님이 관리자 이용자 페이지에서 확인·승인하면 선생님 권한이 열려요.</p>';
+        h += '<label class="field-label">프로필 색상</label>' + colorSwatchesHtml(state.profileColor || '', false, 'pick-color');
+        h += '<button type="button" class="btn-dark wide" data-action="save-profile">가입하기</button>' +
+          '<p class="auth-help">이미 계정이 있다면 위에서 <b>‘로그인’</b>을 눌러 주세요.</p>';
+        h += '</div>';
+      }
+      h += adminSectionHtml();
+      h += '</div>';
+      return h;
     }
+    var prof = decoProfileFor(u.id, u.label) || {};
+    var verified = teacherUnlockedFor(u, prof);
+    var pendingTeacher = u.role === 'teacher' && !verified;
+    var reqAt = String(prof.teacherRequestedAt || '');
+    var role = state.loginRole || (u && u.role) || 'student';
+    var rank = medalForLabel(u.label);
+    h += '<div class="profile-card">' + avatarHtml(u.label, u.color || pastelFor(u.label), 'lg', u.id) +
+      '<div style="min-width:0;">' +
+        '<div class="profile-name">' + esc(u.label) + '</div>' +
+        '<div class="profile-role"><span class="role-chip">' + (u.role === 'teacher' ? '교사' : '학생') + ' 책장</span>' +
+          (verified ? '<span class="role-chip verified">· 👩‍🏫 선생님 인증 완료</span>' : '') + '</div>' +
+        (pendingTeacher ? '<div class="profile-pending">⏳ 선생님 승인 대기 중' + (reqAt ? ' · ✅ 승인 요청 완료' : '') + '</div>' : '') +
+        (rank ? '<div class="profile-rank-chip">현재 독서노트 ' + rank.rank + '위 ' + rank.medal + '</div>' : '') +
+      '</div>' +
+      '<button type="button" class="text-btn profile-logout" data-action="logout"><span class="logout-full">다른 이름으로 로그인</span><span class="logout-short">계정 전환</span></button></div>';
+    /* v5.5 교사 가입 직후 ‘선생님 승인 요청’ — 승인 전에만 보인다 */
     if (pendingTeacher) {
-      h += '<div class="profile-pending-note">가입 완료! 사서 선생님이 관리자 이용자 페이지에서 확인·승인하면 선생님 권한이 열려요.</div>';
+      h += '<div class="teacher-request-box">' +
+        '<div class="teacher-request-text">가입 완료! 사서 선생님이 확인·승인하면 선생님 권한(전체 꾸미기 해금·♥ 추천)이 열려요. 아래 버튼을 누르면 승인 요청이 사서 선생님께 전달돼요.</div>';
+      if (reqAt) {
+        h += '<div class="teacher-requested-banner">✅ 승인 요청 완료 · 사서 선생님 확인 대기 중</div>';
+      } else {
+        h += '<button type="button" class="btn-dark teacher-request-btn" data-action="teacher-request"' + (state.teacherRequestBusy ? ' disabled' : '') + '>' + (state.teacherRequestBusy ? '요청 중...' : '선생님 승인 요청') + '</button>';
+      }
+      h += '</div>';
     }
-    var profPin = u ? (decoProfileFor(u.id, u.label) || {}) : {};
+    var profPin = prof;
     var hasPinNow = !!(u && profPin.hasPin);
     var pinReady = hasPinNow && /^\d{4}$/.test(String(u.userPin || ''));
     h += '<label class="field-label">구분</label>' +
@@ -2414,38 +2554,13 @@
         '<input class="warm-input" id="inNum" type="number" inputmode="numeric" placeholder="번호" min="1" max="40" value="' + esc(u && u.num ? u.num : '') + '">' +
       '</div></div>';
     h += '<p class="field-note" id="teacherNote" style="display:' + (role === 'teacher' ? 'block' : 'none') + '; margin-top:10px;">선생님은 이름(닉네임)만 입력하면 됩니다. 가입 후 사서 선생님이 관리자 이용자 페이지에서 확인·승인하면 선생님 권한이 열려요.</p>';
-    var colorUnlocked = !!(u && teacherUnlockedFor(u, decoProfileFor(u.id, u.label) || {}));
-    var selColorNorm = expandHexColor(selColor);
-    h += '<label class="field-label">프로필 색상</label><div class="swatches" id="swatches">' +
-      AVATAR_COLORS.map(function (c) {
-        return '<button type="button" class="swatch' + (selColorNorm === expandHexColor(c) ? ' selected' : '') + '" data-action="pick-color" data-color="' + c + '" style="background:' + c + '" aria-label="프로필 색상 ' + c + '"></button>';
-      }).join('') + '</div>' +
-      '<div class="swatches teacher-swatches" id="teacherSwatches">' +
-      TEACHER_COLORS.map(function (c) {
-        var isWhite = c === '#FFFFFF';
-        var name = isWhite ? '흰색' : '검은색';
-        var locked = !colorUnlocked;
-        var sel = selColorNorm === c;
-        return '<button type="button" class="swatch swatch-teacher ' + (isWhite ? 'swatch-white' : 'swatch-black') + (sel ? ' selected' : '') + (locked ? ' locked' : '') + '" data-action="pick-color" data-color="' + c + '" aria-label="' + name + ' 프로필 색상' + (locked ? ' (🔒 쌤 전용, 선생님 승인 후 선택)' : '') + '" title="' + name + (locked ? ' · 🔒 쌤 전용' : '') + '"' + (locked ? ' disabled' : '') + '>' + (locked ? '<span class="swatch-lock-glyph" aria-hidden="true">🔒</span>' : '') + '</button>';
-      }).join('') +
-      '<span class="teacher-swatch-note' + (colorUnlocked ? ' unlocked' : '') + '">' + (colorUnlocked ? '👩‍🏫 선생님 전용 색상' : '🔒 쌤 전용 — 선생님 승인 후 선택') + '</span>' +
-      '</div>';
-    h += '<button type="button" class="btn-dark wide" data-action="save-profile">' + (u ? '프로필 저장' : '저장하고 시작하기') + '</button>';
+    /* v5.5 프로필 색상 스와치는 아래 ‘내 프로필 꾸미기’로 이동했다 (띠지·이모티콘과 한곳에서 ‘꾸미기 저장’) */
+    h += '<button type="button" class="btn-dark wide" data-action="save-profile">프로필 저장</button>';
     h += decoSectionHtml(u);
     h += myNotesSectionHtml(u);
     h += exportSectionHtml(u);
-    h += '<section class="admin-section"><h2>교사 관리자</h2>' +
-      '<p class="field-note">관리자 PIN을 켜면 모든 학생의 책장 기록·독서노트·댓글을 고치거나 지울 수 있어요.</p>';
-    if (state.adminPin) {
-      h += '<div class="admin-on-row admin-on-wrap"><span class="admin-pill">관리자 모드 켜짐</span>' +
-        '<button type="button" class="btn-soft" data-action="admin-off">관리자 해제</button>' +
-        '<button type="button" class="btn-dark admin-users-open" data-action="open-users">이용자 관리 페이지 열기 →</button></div>';
-      h += adminToolsHtml();
-    } else {
-      h += '<div class="admin-form"><input class="warm-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 비밀번호">' +
-        '<button type="button" class="btn-dark" data-action="admin-on">확인</button></div>';
-    }
-    h += '</section></div>';
+    h += adminSectionHtml();
+    h += '</div>';
     return h;
   }
 
@@ -2455,7 +2570,7 @@
     var key = u.id + '|' + u.label + '|' + (u.role || '');
     if (state.decoDraftKey === key && state.decoDraft) return;
     var p = decoProfileFor(u.id, u.label) || {};
-    state.decoDraft = { emoji: p.emoji || '', ring: p.ring || 'none' };
+    state.decoDraft = { emoji: p.emoji || '', ring: p.ring || 'none', color: expandHexColor(p.color || u.color || '') || pastelFor(u.label) };
     state.decoDraftKey = key;
   }
   function decoRingBtnHtml(ring, selected, locked, threshold) {
@@ -2499,6 +2614,7 @@
     }
     ensureDecoDraft(u);
     var draft = state.decoDraft || { emoji: '', ring: 'none' };
+    var draftColor = expandHexColor(draft.color || u.color || '') || pastelFor(u.label);
     var prof = decoProfileFor(u.id, u.label) || {};
     var verified = teacherUnlockedFor(u, prof);
     var owner = isOwnerUser(u);
@@ -2530,7 +2646,7 @@
     else if (u.role === 'teacher') h += '<span class="deco-pending-badge">⏳ 선생님 승인 대기 중</span>';
     h += '</div>';
     h += '<div class="deco-card"><div class="deco-preview-wrap"><div class="deco-preview" id="decoPreview">' +
-      avatarInnerHtml(u.label, u.color || pastelFor(u.label), 'lg', draftEmoji, draftRing, liked, rank) +
+      avatarInnerHtml(u.label, draftColor, 'lg', draftEmoji, draftRing, liked, rank) +
       '</div><div class="deco-preview-name">' + esc(u.label) + '</div></div>' +
       '<div class="deco-stats">' +
         '<div class="deco-stat-row"><span>작성한 독서노트</span><b>' + noteCount + '개</b></div>' +
@@ -2556,6 +2672,11 @@
     if (u.role === 'teacher' && !verified) {
       h += '<div class="deco-lock-hint">역할을 ‘교사’로 골라도 사서 선생님이 <b>관리자 이용자 페이지</b>에서 승인하기 전에는 전체 해금·추천 하트가 열리지 않아요. 승인되면 바로 열려요.</div>';
     }
+    /* v5.5 프로필 색상 — 띠지·이모티콘과 한곳(내 프로필 꾸미기)에 모아 ‘꾸미기 저장’으로 저장한다 */
+    h += '<div class="deco-color-block" id="decoColorBlock">' +
+      '<div class="deco-color-head"><span class="deco-color-title">🎨 프로필 색상</span><span class="deco-color-sub">누르면 위 미리보기에 바로 반영돼요</span></div>' +
+      colorSwatchesHtml(draftColor, verified, 'pick-deco-color') +
+      '</div>';
     /* 지금 쓸 수 있는 항목 (띠지 = 고정 개수 해금, 이모티콘 = 티켓으로 획득한 것 + 30개 👑 + 선생님 전용) */
     var ownedRings = ['none'];
     DECO_RING_CATS.forEach(function (cat) {
@@ -2687,10 +2808,16 @@
       rb[j].classList.toggle('selected', sel);
       rb[j].setAttribute('aria-pressed', sel ? 'true' : 'false');
     }
+    var sw = document.querySelectorAll('.swatch');
+    var draftColorNorm = expandHexColor(draft.color || '');
+    for (var k = 0; k < sw.length; k++) {
+      sw[k].classList.toggle('selected', expandHexColor(sw[k].getAttribute('data-color')) === draftColorNorm);
+    }
     var pv = document.getElementById('decoPreview');
     var u = state.currentUser;
     if (pv && u) {
-      pv.innerHTML = avatarInnerHtml(u.label, u.color || pastelFor(u.label), 'lg', draft.emoji || '', draft.ring || 'none', teacherLikedCountFor(u.label, u.id), medalForLabel(u.label));
+      var pvColor = expandHexColor(draft.color || '') || u.color || pastelFor(u.label);
+      pv.innerHTML = avatarInnerHtml(u.label, pvColor, 'lg', draft.emoji || '', draft.ring || 'none', teacherLikedCountFor(u.label, u.id), medalForLabel(u.label));
     }
   }
   function pickDecoEmoji(emoji) {
@@ -2727,6 +2854,16 @@
     state.decoDraft.ring = r;
     refreshDecoSelectionDom();
   }
+  /* v5.5 내 프로필 꾸미기 안의 프로필 색상 — 누르면 #decoPreview 에 바로 반영, ‘꾸미기 저장’으로 저장 */
+  function pickDecoColor(color) {
+    var u = state.currentUser; if (!u) return;
+    ensureDecoDraft(u);
+    var prof = decoProfileFor(u.id, u.label) || {};
+    var unlocked = teacherUnlockedFor(u, prof);
+    if (isTeacherColor(color) && !unlocked) { toast('👩‍🏫 선생님 전용 프로필 색상이에요. 사서 선생님 승인 후 사용할 수 있어요.'); return; }
+    state.decoDraft.color = expandHexColor(color);
+    refreshDecoSelectionDom();
+  }
   function saveDeco() {
     var u = state.currentUser;
     if (!u) { toast('프로필에서 닉네임을 먼저 정해 주세요.'); return; }
@@ -2740,7 +2877,7 @@
       userKey: u.id, nickname: u.label,
       role: u.role === 'teacher' ? 'teacher' : 'student',
       emoji: draft.emoji || '', ring: draft.ring || 'none',
-      color: u.color || '',
+      color: draft.color || u.color || '',
       pin: state.adminPin || '',
       userPin: u.userPin || ''
     };
@@ -2758,7 +2895,7 @@
           state.currentUser.role = sp.role;
           try { localStorage.setItem(USER_KEY, JSON.stringify(state.currentUser)); } catch (e) {}
         }
-        state.decoDraft = { emoji: sp.emoji || draft.emoji || '', ring: sp.ring || draft.ring || 'none' };
+        state.decoDraft = { emoji: sp.emoji || draft.emoji || '', ring: sp.ring || draft.ring || 'none', color: sp.color ? expandHexColor(sp.color) : (draft.color || '') };
         state.decoDraftKey = '';
         render();
         toast('꾸미기를 저장했어요! ✨');
@@ -3059,7 +3196,7 @@
       var k = String(label || '').trim();
       if (!k) return null;
       if (!map[k]) {
-        map[k] = { label: k, studentId: id ? String(id) : '', profileUserKey: '', teacherUserKey: '', color: '', shelves: 0, notes: 0, comments: 0, role: 'student', inRegistry: false, pendingTeacher: false, profile: null, teacherNote: '', demo: DEMO_USER_RE.test(k) };
+        map[k] = { label: k, studentId: id ? String(id) : '', profileUserKey: '', teacherUserKey: '', color: '', shelves: 0, notes: 0, comments: 0, role: 'student', inRegistry: false, pendingTeacher: false, teacherRequestedAt: '', profile: null, teacherNote: '', demo: DEMO_USER_RE.test(k) };
         order.push(k);
       }
       var s = map[k];
@@ -3086,6 +3223,7 @@
       if (!s) return;
       if (!s.profileUserKey) s.profileUserKey = String(p.userKey || k);
       s.profile = p;
+      if (p.teacherRequestedAt) s.teacherRequestedAt = String(p.teacherRequestedAt);
       if (p.role === 'teacher' || p.isTeacherVerified === true) s.role = 'teacher';
     });
     (state.data.teachers || []).forEach(function (t) {
@@ -3114,11 +3252,16 @@
       if (s.inRegistry) s.role = 'teacher';
       // v5.2 승인 대기 선생님 — role 이 교사인데 아직 Teachers 명부에 없는 이용자
       s.pendingTeacher = !!(!s.inRegistry && s.role === 'teacher' && !(s.profile && s.profile.isTeacherVerified === true));
+      // v5.5 교사 가입 후 ‘선생님 승인 요청’ 시각
+      s.teacherRequestedAt = s.pendingTeacher ? String((s.profile && s.profile.teacherRequestedAt) || s.teacherRequestedAt || '') : '';
     });
     var list = order.map(function (k) { return map[k]; });
     list.sort(function (a, b) {
       if (a.inRegistry !== b.inRegistry) return a.inRegistry ? -1 : 1;
       if (a.pendingTeacher !== b.pendingTeacher) return a.pendingTeacher ? -1 : 1;
+      var ra = a.pendingTeacher ? String(a.teacherRequestedAt || '') : '';
+      var rb = b.pendingTeacher ? String(b.teacherRequestedAt || '') : '';
+      if (ra !== rb) { if (!ra) return 1; if (!rb) return -1; return ra > rb ? -1 : 1; }
       var ca = a.shelves + a.notes + a.comments, cb = b.shelves + b.notes + b.comments;
       if (cb !== ca) return cb - ca;
       return a.label.localeCompare(b.label, 'ko');
@@ -3224,9 +3367,14 @@
       var liked = teacherLikedCountFor(s.label, key || s.studentId);
       var badges = '';
       if (s.inRegistry) badges += '<span class="user-badge teacher">선생님</span>';
-      else if (s.pendingTeacher) badges += '<span class="user-badge teacher">교사</span><span class="user-badge pending">승인 대기</span>';
+      else if (s.pendingTeacher) {
+        badges += '<span class="user-badge teacher">교사</span><span class="user-badge pending">승인 대기</span>';
+        if (s.teacherRequestedAt) badges += '<span class="user-badge requested">승인 요청됨</span>';
+      }
       else badges += '<span class="user-badge student">학생</span>';
       if (s.demo) badges += '<span class="user-badge demo">예시</span>';
+      var gcn = userGradeLabel(s);
+      var reqLine = (s.pendingTeacher && s.teacherRequestedAt) ? '<div class="user-req-time">🙋 승인 요청 시각 · ' + esc(formatDateTimeKo(s.teacherRequestedAt)) + '</div>' : '';
       var sid = s.studentId || s.profileUserKey || s.teacherUserKey || '';
       var buttons = '';
       if (s.inRegistry) {
@@ -3239,8 +3387,9 @@
       return '<div class="user-row' + (s.pendingTeacher ? ' is-pending' : '') + '">' +
         avatarHtml(s.label, s.color || pastelFor(s.label), 'lg', key || s.studentId) +
         '<div class="user-main">' +
-          '<div class="user-name-line"><span class="user-name">' + esc(s.label) + '</span>' + badges + '</div>' +
+          '<div class="user-name-line"><span class="user-name">' + esc(s.label) + '</span>' + (gcn ? '<span class="user-gcn">' + esc(gcn) + '</span>' : '') + badges + '</div>' +
           '<div class="user-stats">책 ' + s.shelves + '권 · 노트 ' + s.notes + '개 · <span class="user-heart">♥</span> ' + liked + '</div>' +
+          reqLine +
           userPinLineHtml(userPinKeyFor(s), s.label) +
           '<div class="user-actions">' + buttons + '</div>' +
         '</div></div>';
@@ -3269,14 +3418,35 @@
       '<p class="users-summary">전체 이용자 <b>' + all.length + '명</b> · 등록 선생님 <b>' + teacherCount + '명</b>' + (pendingCount ? ' · 승인 대기 <b>' + pendingCount + '명</b>' : '') + ' · 학생 <b>' + studentCount + '명</b></p></div></div>' +
       '<div class="users-search-row"><input class="warm-input users-search" id="userSearchInput" type="search" autocomplete="off" placeholder="이름으로 찾기…" value="' + esc(state.userAdminQuery || '') + '"></div>' +
       '<div class="filter-row users-filters">' + tab('all', '전체') + tab('teacher', '선생님') + tab('pending', '승인 대기 (' + pendingCount + ')', pendingCount ? 'pending-hot' : '') + tab('student', '학생') + tab('demo', '예시/test') + '</div>' +
-      (pendingCount ? '<div class="users-pending-banner">⏳ 승인 대기 선생님이 <b>' + pendingCount + '명</b> 있어요! 노란 카드의 <b>선생님 승인</b>을 누르면 Teachers 명부에 등록되고 전체 꾸미기 해금·♥ 추천 권한이 바로 열려요.</div>' : '') +
+      (pendingCount ? '<div class="users-pending-banner">⏳ 승인 대기 선생님이 <b>' + pendingCount + '명</b> 있어요! <b>승인 요청됨</b> 배지가 있는 선생님이 먼저 기다려요. 노란 카드의 <b>선생님 승인</b>을 누르면 Teachers 명부에 등록되고 전체 꾸미기 해금·♥ 추천 권한이 바로 열려요.</div>' : '') +
       '<div class="users-pin-note">🔑 각 이용자의 4자리 비밀번호는 <b>보기</b>로 확인하고, 잊어버렸다면 <b>비번 초기화</b>를 눌러 주세요.</div>' +
-      '<div class="users-add-bar"><div class="users-add-title">👩‍🏫 새 선생님 직접 등록</div>' +
-        '<div class="users-add-form">' +
-          '<input class="warm-input" id="teacherNickInput" type="text" maxlength="24" autocomplete="off" placeholder="닉네임 (예: 사서쌤)">' +
-          '<input class="warm-input" id="teacherNoteInput" type="text" maxlength="40" autocomplete="off" placeholder="메모 (선택, 예: 1학년 국어)">' +
-          '<button type="button" class="btn-dark" data-action="admin-teacher-add-form">명부에 등록</button>' +
-        '</div></div>' +
+      '<details class="users-add-fold" id="directRegFold">' +
+        '<summary><span>➕ 이용자 직접 등록 (선택)</span></summary>' +
+        '<div class="users-add-fold-body">' +
+          '<p class="field-note" style="margin:0 0 10px;">학생·교사를 여기서 바로 추가할 수 있어요. 교사는 바로 승인된 선생님으로 등록돼요.</p>' +
+          '<div class="direct-reg-form">' +
+            '<div class="direct-role-row"><div class="seg" role="tablist" aria-label="직접 등록 구분">' +
+              '<button type="button" class="seg-btn' + (state.directRole === 'teacher' ? '' : ' active') + '" data-action="direct-role" data-role="student">학생</button>' +
+              '<button type="button" class="seg-btn' + (state.directRole === 'teacher' ? ' active' : '') + '" data-action="direct-role" data-role="teacher">교사</button>' +
+            '</div></div>' +
+            '<input class="warm-input" id="directNick" type="text" maxlength="24" autocomplete="off" placeholder="닉네임 (필수)">' +
+            '<input class="warm-input pin-input" id="directPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 비밀번호" aria-label="4자리 비밀번호">' +
+            '<div id="directStudentFields" style="display:' + (state.directRole === 'teacher' ? 'none' : 'flex') + ';">' +
+              '<div class="grade-row">' +
+                '<input class="warm-input" id="directGrade" type="number" inputmode="numeric" placeholder="학년" min="1" max="3">' +
+                '<input class="warm-input" id="directClass" type="number" inputmode="numeric" placeholder="반" min="1" max="15">' +
+                '<input class="warm-input" id="directNum" type="number" inputmode="numeric" placeholder="번호" min="1" max="40">' +
+              '</div>' +
+              '<p class="field-note" style="margin-top:0;">학년·반·번호는 선택 — 넣으면 이용자 카드에 <b>1-2-3</b> 처럼 표시돼요.</p>' +
+            '</div>' +
+            '<div id="directTeacherFields" style="display:' + (state.directRole === 'teacher' ? 'flex' : 'none') + ';">' +
+              '<input class="warm-input" id="directNote" type="text" maxlength="40" autocomplete="off" placeholder="메모 (선택, 예: 1학년 국어)">' +
+              '<p class="field-note" style="margin-top:0;">교사는 등록 즉시 선생님 명부에 승인 등록돼요. 비밀번호를 비우면 명부에만 먼저 등록돼요.</p>' +
+            '</div>' +
+            '<button type="button" class="btn-dark" data-action="admin-direct-register">등록하기</button>' +
+          '</div>' +
+        '</div>' +
+      '</details>' +
       '<div id="userList">' + usersListInnerHtml() + '</div>' +
       '<div class="users-danger-zone"><div class="admin-tool-title">예시·전체 정리</div>' +
         '<p class="admin-tool-desc">예시 닉네임(예시·test)의 기록을 한 번에 지우거나, 모든 학생 기록을 비워요. 도서 정보(Books)는 그대로 남아요.</p>' +
@@ -3985,7 +4155,8 @@
         var finalNick = String(lp.nickname || nick);
         var finalRole = lp.role === 'teacher' ? 'teacher' : (lp.role === 'student' ? 'student' : role);
         var finalColor = lp.color ? expandHexColor(lp.color) : color;
-        state.currentUser = { id: finalId, label: finalNick, role: finalRole, color: finalColor, grade: g, cls: c, num: n, userPin: pin, hasPin: true };
+        var pnSaved = parseStudentKey(finalId);
+        state.currentUser = { id: finalId, label: finalNick, role: finalRole, color: finalColor, grade: g || pnSaved.grade, cls: c || pnSaved.cls, num: n || pnSaved.num, userPin: pin, hasPin: true };
         try { localStorage.setItem(USER_KEY, JSON.stringify(state.currentUser)); } catch (e) {}
         state.profileColor = finalColor;
         state.loginRole = finalRole;
@@ -4005,6 +4176,193 @@
         toast(failText(err));
       })
       .registerOrLoginProfile(payload);
+  }
+
+  /* v5.5 ‘로그인’ 탭 — 닉네임 + 4자리 비밀번호만으로 로그인 (학년·반·번호 불필요) */
+  function loginSubmit() {
+    if (state.authBusy) return;
+    var nickEl = document.getElementById('loginNick');
+    var pinEl = document.getElementById('loginPin');
+    var nick = nickEl ? nickEl.value.replace(/\s+/g, ' ').trim() : '';
+    var pin = pinEl ? String(pinEl.value || '').replace(/\D/g, '').slice(0, 4) : '';
+    var errEl = document.getElementById('loginError');
+    function showErr(msg) {
+      state.loginError = msg;
+      if (errEl) { errEl.textContent = msg; errEl.style.display = msg ? 'block' : 'none'; }
+      toast(msg);
+    }
+    if (!nick) { showErr('닉네임을 입력해 주세요.'); if (nickEl) { try { nickEl.focus(); } catch (e) {} } return; }
+    if (!/^\d{4}$/.test(pin)) { showErr('4자리 비밀번호를 입력해 주세요.'); if (pinEl) { try { pinEl.focus(); } catch (e) {} } return; }
+    state.loginError = '';
+    if (errEl) { errEl.style.display = 'none'; }
+    state.authBusy = true;
+    var btn = document.querySelector('[data-action="login-submit"]');
+    if (btn) { btn.disabled = true; btn.textContent = '로그인 중...'; }
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.authBusy = false;
+        state.data = normalizeData(res);
+        var lp = res.loggedInProfile || {};
+        var finalId = String(lp.userKey || '');
+        var pn = parseStudentKey(finalId);
+        var finalRole = lp.role === 'teacher' ? 'teacher' : 'student';
+        var finalNick = String(lp.nickname || nick);
+        var finalColor = lp.color ? expandHexColor(lp.color) : pastelFor(finalNick);
+        state.currentUser = { id: finalId, label: finalNick, role: finalRole, color: finalColor, grade: pn.grade, cls: pn.cls, num: pn.num, userPin: pin, hasPin: true };
+        try { localStorage.setItem(USER_KEY, JSON.stringify(state.currentUser)); } catch (e) {}
+        state.profileColor = finalColor;
+        state.loginRole = finalRole;
+        state.pinChangeOpen = false;
+        state.decoDraftKey = '';
+        state.loginError = '';
+        ensureUserColor();
+        if (lp.pendingTeacher) toast('로그인했어요! 사서 선생님 승인을 기다리는 교사 계정이에요.');
+        else toast('로그인했어요! 어서 오세요, ' + state.currentUser.label + '님.');
+        if (state.pendingEditorOpts) {
+          var opts = state.pendingEditorOpts;
+          state.pendingEditorOpts = null;
+          openEditor(opts);
+          return;
+        }
+        setView('shelf');
+      })
+      .withFailureHandler(function (err) {
+        state.authBusy = false;
+        var b = document.querySelector('[data-action="login-submit"]');
+        if (b) { b.disabled = false; b.textContent = '로그인'; }
+        showErr(failText(err));
+      })
+      .registerOrLoginProfile({ nickname: nick, pin: pin, loginMode: 'login' });
+  }
+
+  /* v5.5 교사 가입 후 ‘선생님 승인 요청’ */
+  function requestTeacherApprovalAction() {
+    var u = state.currentUser;
+    if (!u || state.teacherRequestBusy) return;
+    state.teacherRequestBusy = true;
+    var btn = document.querySelector('[data-action="teacher-request"]');
+    if (btn) { btn.disabled = true; btn.textContent = '요청 중...'; }
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.teacherRequestBusy = false;
+        state.data = normalizeData(res);
+        render();
+        toast('✅ 선생님 승인 요청을 보냈어요! 사서 선생님이 확인하면 승인돼요.');
+      })
+      .withFailureHandler(function (err) {
+        state.teacherRequestBusy = false;
+        render();
+        toast('승인 요청을 보내지 못했어요. (' + failText(err) + ')');
+      })
+      .requestTeacherApproval({ userKey: u.id, nickname: u.label, userPin: u.userPin || '', adminPin: state.adminPin || '' });
+  }
+
+  /* v5.5 이용자 관리 — 학년·반·번호 라벨 · 승인 요청 시각 표시 */
+  function userGradeLabel(s) {
+    var p = s.profile || {};
+    var g = String(p.grade || '').trim(), c = String(p.cls || '').trim(), n = String(p.num || '').trim();
+    if (g && c && n) return g + '-' + c + '-' + n;
+    var keys = [s.profileUserKey, s.studentId, p.userKey];
+    for (var i = 0; i < keys.length; i++) {
+      var pn = parseStudentKey(keys[i]);
+      if (pn.grade) return pn.grade + '-' + pn.cls + '-' + pn.num;
+    }
+    return '';
+  }
+  function formatDateTimeKo(v) {
+    if (!v) return '';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v).slice(0, 16);
+    try {
+      return d.toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Seoul' });
+    } catch (e) {
+      return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+  }
+  /* v5.5 이용자 직접 등록 — 학생 / 교사 선택 토글 (입력값 유지용 DOM 토글) */
+  function pickDirectRole(role) {
+    state.directRole = role === 'teacher' ? 'teacher' : 'student';
+    var btns = document.querySelectorAll('[data-action="direct-role"]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-role') === state.directRole);
+    var sf = document.getElementById('directStudentFields');
+    var tf = document.getElementById('directTeacherFields');
+    if (sf) sf.style.display = state.directRole === 'teacher' ? 'none' : 'flex';
+    if (tf) tf.style.display = state.directRole === 'teacher' ? 'flex' : 'none';
+  }
+  /* v5.5 이용자 직접 등록 — 학생은 registerOrLoginProfile(관리자 PIN), 교사는 추가로 adminAddTeacher 로 바로 승인 등록 */
+  function directRegister() {
+    if (!state.adminPin) { toast('관리자 비밀번호 인증 후에만 등록할 수 있어요.'); return; }
+    if (state.directBusy) return;
+    var nickEl = document.getElementById('directNick');
+    var nick = nickEl ? nickEl.value.replace(/\s+/g, ' ').trim() : '';
+    if (!nick) { toast('닉네임을 입력해 주세요.'); if (nickEl) { try { nickEl.focus(); } catch (e) {} } return; }
+    if (nick.length > 24) nick = nick.slice(0, 24);
+    var pinEl = document.getElementById('directPin');
+    var pin = pinEl ? String(pinEl.value || '').replace(/\D/g, '').slice(0, 4) : '';
+    var role = state.directRole === 'teacher' ? 'teacher' : 'student';
+    var g = '', c = '', n = '', note = '';
+    if (role === 'student') {
+      var ge = document.getElementById('directGrade'), ce = document.getElementById('directClass'), ne = document.getElementById('directNum');
+      g = ge ? ge.value.trim() : ''; c = ce ? ce.value.trim() : ''; n = ne ? ne.value.trim() : '';
+    } else {
+      var noEl = document.getElementById('directNote');
+      note = noEl ? noEl.value.trim() : '';
+    }
+    if (!/^\d{4}$/.test(pin)) {
+      if (role === 'teacher' && !pin) {
+        /* 교사는 비밀번호 없이 명부에 미리 등록 가능 — 나중에 ‘신규 이용자’에서 같은 닉네임으로 가입하며 비밀번호를 정한다 */
+        state.directBusy = true;
+        google.script.run
+          .withSuccessHandler(function (res) {
+            state.directBusy = false;
+            state.data = normalizeData(res);
+            render();
+            loadUserPins(true);
+            toast('👩‍🏫 ‘' + nick + '’ 선생님을 명부에 미리 등록했어요. 선생님은 ‘신규 이용자’에서 같은 닉네임으로 가입해 비밀번호를 정해요.');
+          })
+          .withFailureHandler(function (err) { state.directBusy = false; toast('등록하지 못했어요. (' + failText(err) + ')'); })
+          .adminAddTeacher({ pin: state.adminPin || '', nickname: nick, note: note || '', userKey: '' });
+        return;
+      }
+      toast('4자리 비밀번호를 숫자 4자리로 정해 주세요.');
+      if (pinEl) { try { pinEl.focus(); } catch (e) {} }
+      return;
+    }
+    state.directBusy = true;
+    var slug = nicknameSlug(nick);
+    var userKey = role === 'teacher' ? ('teacher_' + slug) : ((g && c && n) ? ('student_' + g + '_' + c + '_' + n + '_' + slug) : ('student_' + slug));
+    google.script.run
+      .withSuccessHandler(function (res) {
+        var lp = res.loggedInProfile || {};
+        var finalKey = String(lp.userKey || userKey);
+        var finalNick = String(lp.nickname || nick);
+        if (role !== 'teacher') {
+          state.directBusy = false;
+          state.data = normalizeData(res);
+          render();
+          loadUserPins(true);
+          toast('🙋 ‘' + finalNick + '’ 학생을 등록했어요. 이제 ‘로그인’에서 닉네임 + 4자리 비밀번호로 들어와요.');
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(function (res2) {
+            state.directBusy = false;
+            state.data = normalizeData(res2);
+            render();
+            loadUserPins(true);
+            toast('👩‍🏫 ‘' + finalNick + '’ 선생님을 바로 승인 등록했어요! 전체 꾸미기 해금과 ♥ 추천 권한이 열렸어요.');
+          })
+          .withFailureHandler(function (err2) {
+            state.directBusy = false;
+            state.data = normalizeData(res);
+            render();
+            loadUserPins(true);
+            toast('교사 승인 등록에 실패했어요. (' + failText(err2) + ')');
+          })
+          .adminAddTeacher({ pin: state.adminPin || '', nickname: finalNick, note: note || '', userKey: finalKey });
+      })
+      .withFailureHandler(function (err) { state.directBusy = false; toast('등록하지 못했어요. (' + failText(err) + ')'); })
+      .registerOrLoginProfile({ userKey: userKey, nickname: nick, role: role, pin: pin, grade: g, cls: c, num: n, adminPin: state.adminPin || '' });
   }
 
   function togglePinChange() {
@@ -4039,6 +4397,13 @@
     try { localStorage.removeItem(USER_KEY); } catch (e) {}
     state.profileColor = '';
     state.loginRole = 'student';
+    /* v5.5 계정 전환 → ‘로그인’ 탭으로 */
+    state.authTab = 'login';
+    state.loginError = '';
+    state.loginNick = '';
+    state.authBusy = false;
+    state.teacherRequestBusy = false;
+    state.decoDraftKey = '';
     render();
     toast('로그아웃했습니다.');
   }
@@ -4868,6 +5233,12 @@
       case 'add-book': addBookFromSearch(parseInt(el.getAttribute('data-idx'), 10), el.getAttribute('data-status')); break;
       case 'login-role': pickRole(el.getAttribute('data-role')); break;
       case 'pick-color': pickColor(el.getAttribute('data-color')); break;
+      case 'auth-tab': state.authTab = (el.getAttribute('data-tab') === 'signup') ? 'signup' : 'login'; state.loginError = ''; render(); break;
+      case 'login-submit': loginSubmit(); break;
+      case 'teacher-request': requestTeacherApprovalAction(); break;
+      case 'pick-deco-color': pickDecoColor(el.getAttribute('data-color') || ''); break;
+      case 'direct-role': pickDirectRole(el.getAttribute('data-role') || 'student'); break;
+      case 'admin-direct-register': directRegister(); break;
       case 'save-profile': saveProfile(); break;
       case 'logout': doLogout(); break;
       case 'admin-on': doAdminOn(); break;
@@ -4930,6 +5301,12 @@
     } else if (t.id === 'teacherNickInput' || t.id === 'teacherNoteInput') {
       e.preventDefault();
       addTeacherFromForm();
+    } else if (t.id === 'loginNick' || t.id === 'loginPin') {
+      e.preventDefault();
+      loginSubmit();
+    } else if (t.id === 'directNick' || t.id === 'directPin' || t.id === 'directNote' || t.id === 'directGrade' || t.id === 'directClass' || t.id === 'directNum') {
+      e.preventDefault();
+      directRegister();
     }
   }
 
@@ -4940,8 +5317,12 @@
       updateUsersListDom();
       return;
     }
-    // v5.1 개인 4자리 비밀번호 입력은 숫자만 4자리까지
-    if (t && (t.id === 'inPin' || t.id === 'inOldPin' || t.id === 'inNewPin')) {
+    if (t && t.id === 'loginNick') {
+      state.loginNick = t.value || '';
+      return;
+    }
+    // v5.1 개인 4자리 비밀번호 입력은 숫자만 4자리까지 (v5.5 로그인·직접 등록 비밀번호 포함)
+    if (t && (t.id === 'inPin' || t.id === 'inOldPin' || t.id === 'inNewPin' || t.id === 'loginPin' || t.id === 'directPin')) {
       var digits = String(t.value || '').replace(/\D/g, '').slice(0, 4);
       if (digits !== String(t.value || '')) {
         t.value = digits;
