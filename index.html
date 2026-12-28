@@ -5612,10 +5612,13 @@
     if (!t) return;
     var tfDate = t.getAttribute ? t.getAttribute('data-tf-date') : null;
     if (tfDate) {
+      /* 날짜를 연·월·일 일부만 입력한 중(badInput)에는 change 가 와도 무시 — 입력 중인 필드를 지우지 않는다 */
+      if (t.validity && t.validity.badInput) return;
       var tfVal = String(t.value || '');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(tfVal)) tfVal = '';
+      if (tfVal && !/^\d{4}-\d{2}-\d{2}$/.test(tfVal)) return;
+      var tfPrev = (tfDate === 'from') ? state.noteDateFrom : state.noteDateTo;
       if (tfDate === 'from') state.noteDateFrom = tfVal; else state.noteDateTo = tfVal;
-      render();
+      if (tfPrev !== tfVal) render();
       return;
     }
     if (t.id === 'noteBookSelect' && state.editor) {
