@@ -1611,6 +1611,8 @@
     ticketModal: null,
     heartSync: {},
     heartPopNoteId: null,
+    /* v5.8.1 관리자 숨김/숨김 해제 낙관적 UI 동기화 상태 (targetType:targetId 별 in-flight 큐) */
+    hiddenSync: {},
     userAdminFilter: 'all',
     userAdminQuery: '',
     /* v5.6 이용자 관리 학년·학급 필터 */
@@ -4953,19 +4955,79 @@
       .updateMyProfileInfo({ userKey: u.id, currentPin: pin, newNickname: nick, grade: g, cls: c, num: n });
   }
 
-  /* ---------- v5.8 관리자 숨김 / 숨김 해제 ---------- */
+  /* ---------- v5.8.1 관리자 숨김 / 숨김 해제 — 즉시 반영(Optimistic UI) ----------
+   * 버튼을 누르는 순간 state.data 의 isHidden 을 먼저 토글하고 render() 로 버튼(숨김↔숨김 해제) ·
+   * 숨김됨 배지 · 토스트가 바로 바뀐다(서버 왕복 1~3초를 기다리지 않음).
+   * 서버 저장(adminToggleHidden)은 항목별로 한 번에 하나씩 순서대로 보내고, 응답 도착 전에 다시 눌러도
+   * 탭을 버리지 않는다 — '사용자가 마지막으로 원한 상태(target)' 와 '서버가 확인된 상태(lastServer)' 가
+   * 다를 때만 한 번 더 보내 맞춘다(버튼을 무겁게 잠그지 않는 in-flight 플래그만 사용).
+   * 성공하면 전체 재조회 데이터를 화면 깜빡임 없이 조용히 동기화하고,
+   * 실패하면 서버 확인 상태로 롤백 + render() + 오류 토스트. */
+  function findHiddenTarget(targetType, targetId) {
+    var list, idKey;
+    if (targetType === 'note') { list = state.data.notes || []; idKey = 'noteId'; }
+    else if (targetType === 'comment') { list = state.data.comments || []; idKey = 'commentId'; }
+    else if (targetType === 'item') { list = state.data.items || []; idKey = 'itemId'; }
+    else return null;
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i][idKey] || '') === String(targetId)) return list[i];
+    }
+    return null;
+  }
   function doAdminToggleHidden(targetType, targetId, isHidden) {
     if (!state.adminPin) { toast('관리자 모드에서만 숨김 처리할 수 있어요.'); return; }
     if (!targetId) return;
+    var tg = findHiddenTarget(targetType, targetId);
+    if (!tg) { toast('숨김 처리할 항목을 찾지 못했어요. 새로고침 후 다시 시도해 주세요.'); return; }
+    if (!state.hiddenSync) state.hiddenSync = {};
+    var key = targetType + ':' + targetId;
+    var prev = !!tg.isHidden;
+    var next = !!isHidden;
+    var q = state.hiddenSync[key];
+    if (!q) {
+      q = state.hiddenSync[key] = { inFlight: false, target: prev, lastServer: prev };
+    }
+    q.target = next;
+    // 1) 즉시 낙관적 반영 — 버튼·배지·토스트가 바로 바뀐다
+    tg.isHidden = next;
+    render();
+    toast(next ? '숨김 처리했어요.' : '숨김을 해제했어요.');
+    // 2) 요청이 이미 진행 중이면 끝났을 때 target 과 맞추는 요청을 한 번 더 보낸다
+    if (!q.inFlight) sendHiddenSync(key, targetType, targetId);
+  }
+  function sendHiddenSync(key, targetType, targetId) {
+    var q = state.hiddenSync && state.hiddenSync[key];
+    if (!q) return;
+    if (!findHiddenTarget(targetType, targetId)) { delete state.hiddenSync[key]; return; }
+    q.inFlight = true;
     google.script.run
       .withSuccessHandler(function (res) {
+        var tog = (res && res.hiddenToggle) || {};
+        var serverHidden = (tog.isHidden === true || String(tog.isHidden || '').trim().toUpperCase() === 'TRUE');
+        q.lastServer = serverHidden;
+        var want = q.target;
         state.data = normalizeData(res);
-        render();
-        var tg = res.hiddenToggle || {};
-        toast(tg.isHidden ? '숨김 처리했어요.' : '숨김을 해제했어요.');
+        var t2 = findHiddenTarget(targetType, targetId);
+        if (t2) t2.isHidden = want;
+        if (want !== serverHidden) {
+          // 응답 도착 전에 사용자가 다시 눌렀다 — 원하는 상태를 그대로 보여 주고 서버와 한 번 더 맞춘다
+          render();
+          sendHiddenSync(key, targetType, targetId);
+          return;
+        }
+        q.inFlight = false;
+        delete state.hiddenSync[key];
+        // 서버 데이터로 조용히 동기화 — 화면은 이미 원하는 상태와 같으므로 전체 재렌더(깜빡임) 없이 마친다
       })
-      .withFailureHandler(function (err) { toast('숨김 처리하지 못했어요. (' + failText(err) + ')'); })
-      .adminToggleHidden({ pin: state.adminPin || '', targetType: targetType, targetId: targetId, isHidden: isHidden });
+      .withFailureHandler(function (err) {
+        q.inFlight = false;
+        delete state.hiddenSync[key];
+        var t2 = findHiddenTarget(targetType, targetId);
+        if (t2) t2.isHidden = q.lastServer;
+        render();
+        toast('숨김 처리하지 못했어요. (' + failText(err) + ')');
+      })
+      .adminToggleHidden({ pin: state.adminPin || '', targetType: targetType, targetId: targetId, isHidden: q.target });
   }
 
   /* v5.5 ‘로그인’ 탭 — 닉네임 + 4자리 비밀번호만으로 로그인 (학년·반·번호 불필요) */
