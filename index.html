@@ -1567,6 +1567,10 @@
   var ADMIN_KEY = 'school_shelf_admin_pin';
   var DRAFT_KEY = 'school_shelf_note_draft';
   var SHELF_MODE_KEY = 'school_shelf_view_mode';
+  /* v5.8.2 첫 화면 캐시 즉시 표시(stale-while-revalidate) — 일반(공개) getAppData 응답만 저장한다.
+   * 키에 버전(v1)을 붙여 저장 형식이 바뀌면 예전 캐시는 자동으로 무시된다. */
+  var DATA_CACHE_KEY = 'booklog_appdata_cache_v1';
+  var DATA_CACHE_VERSION = 1;
 
   var state = {
     loaded: false,
@@ -1637,10 +1641,15 @@
     directRole: 'student',
     directBusy: false,
     _medalCache: null,
-    _notedBookCache: null
+    _notedBookCache: null,
+    /* v5.8.2 캐시 즉시 표시 — 백그라운드 최신화 상태 · 캐시 지문 · 지연된 딥링크 */
+    cacheFingerprint: '',
+    refreshing: false,
+    pendingDeepLink: ''
   };
   var activeMla = { html: '', text: '' };
   var toastTimer = null;
+  var loadSeq = 0;
 
   /* ---------- basic helpers ---------- */
   function esc(v) {
@@ -3402,7 +3411,7 @@
     google.script.run
       .withSuccessHandler(function (res) {
         state.decoSaving = false;
-        state.data = normalizeData(res);
+        applyServerData(res);
         var sp = res.savedProfile || {};
         if (sp.color && state.currentUser) {
           state.currentUser.color = expandHexColor(sp.color);
@@ -3445,7 +3454,7 @@
     renderModal();
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         var t = res.ticketOpened || {};
         var offers = t.ticketOffers || { step: 0, choices: [] };
         state.ticketModal = { step: offers.step || 0, choices: (offers.choices || []).slice(), selected: '', busy: false, loading: false, error: '' };
@@ -3481,7 +3490,7 @@
     renderModal();
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         state.ticketModal = null;
         render();
         scheduleEmojiOpticalCenter();
@@ -3674,7 +3683,7 @@
     if (!nick) { toast('선생님 닉네임을 입력해 주세요.'); return; }
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         render();
         var at = res.addedTeacher || {};
         if (userKey) toast('👩‍🏫 ‘' + (at.nickname || nick) + '’ 선생님을 승인했어요! 전체 꾸미기 해금과 ♥ 추천 권한이 열렸어요.');
@@ -3698,7 +3707,7 @@
     if (!state.adminPin) return;
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         render();
         toast('‘' + (nickname || userKey) + '’ 선생님을 명부에서 해제했어요.');
       })
@@ -3923,7 +3932,7 @@
     if (!state.adminPin) return;
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         if (state.userPins && key) state.userPins[key] = '';
         delete state.pinReveal[key];
         render();
@@ -4097,7 +4106,7 @@
         var serverBy = tog.teacherLikedBy || '';
         q.lastServer = serverLiked;
         q.lastServerBy = serverBy;
-        state.data = normalizeData(res);
+        applyServerData(res);
         var n2 = findNote(noteId);
         if (n2 && q.target !== serverLiked) {
           // 응답 도착 전에 사용자가 다시 눌렀다 — 원하는 상태를 그대로 보여 주고 서버와 한 번 더 맞춘다
@@ -4421,7 +4430,7 @@
     var oldLabel = rt.label;
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         state.renameTarget = null;
         var up = res.updatedUser || {};
         if (state.currentUser && state.currentUser.id === (rt.profileKey || rt.studentId)) {
@@ -4628,6 +4637,7 @@
 
   /* ---------- view switching ---------- */
   function setView(view) {
+    state.pendingDeepLink = '';
     if (view === 'users' && !state.adminPin) { toast('관리자 비밀번호 인증 후에만 열 수 있어요.'); view = 'profile'; }
     if (view !== 'student') state.studentPage = null;
     if (state.view === 'editor' && view !== 'editor') {
@@ -4696,20 +4706,220 @@
   }
 
   /* ---------- data loading ---------- */
+  /* v5.8.2 첫 화면 캐시 즉시 표시 (stale-while-revalidate)
+   * · 일반(공개) getAppData 응답만 localStorage(booklog_appdata_cache_v1)에 저장한다.
+   *   관리자 모드(state.adminPin) 응답에는 숨김 처리된 글·댓글·도서 원문이 들어 있으므로 절대 저장하지 않는다.
+   * · localStorage 를 못 쓰는 환경(QuotaExceededError · 사파리 프라이빗 모드 등)은 조용히 넘기고
+   *   기존 로딩 흐름 그대로 동작한다.
+   * · 캐시가 있으면 서버 응답을 기다리지 않고 첫 화면을 즉시 그리고, 백그라운드에서 최신 데이터를 받아
+   *   내용이 실제로 달라졌을 때만 조용히 다시 그린다. */
+  function publicDataSnapshot(data) {
+    var d = data || {};
+    return {
+      items: Array.isArray(d.items) ? d.items : [],
+      notes: Array.isArray(d.notes) ? d.notes : [],
+      comments: Array.isArray(d.comments) ? d.comments : [],
+      profiles: (d.profiles && typeof d.profiles === 'object' && !Array.isArray(d.profiles)) ? d.profiles : {},
+      teachers: Array.isArray(d.teachers) ? d.teachers : []
+    };
+  }
+  function dataFingerprint(data) {
+    try { return JSON.stringify(publicDataSnapshot(data)); } catch (e) { return ''; }
+  }
+  /* 안전장치 — 공개 응답에서 숨김 항목은 서버가 원문을 비워 내려보낸다.
+   * 숨김 원문이 섞여 있으면(관리자 뷰) 캐시에 저장하지 않는다. */
+  function hasUnmaskedHiddenContent(data) {
+    try {
+      var d = data || {}, i, arr;
+      arr = d.items || [];
+      for (i = 0; i < arr.length; i++) {
+        var it = arr[i];
+        if (!it || !it.isHidden) continue;
+        var b = it.book || {};
+        if (String(it.review || '') || Number(it.rating || 0) || String(b.title || '') || String(b.authors || '') || String(b.publisher || '') || String(b.coverUrl || '') || String(b.mla9Html || '') || String(b.mla9Text || '')) return true;
+      }
+      arr = d.notes || [];
+      for (i = 0; i < arr.length; i++) {
+        var n = arr[i];
+        if (!n || !n.isHidden) continue;
+        if (String(n.bookTitle || '') || String(n.noteTitle || '') || String(n.reviewHtml || '') || String(n.summaryHtml || '') || String(n.quotesHtml || '') || n.book || n.teacherLiked || String(n.teacherLikedBy || '')) return true;
+      }
+      arr = d.comments || [];
+      for (i = 0; i < arr.length; i++) {
+        var c = arr[i];
+        if (!c || !c.isHidden) continue;
+        if (String(c.content || '')) return true;
+      }
+      return false;
+    } catch (e) { return true; }
+  }
+  function readDataCache() {
+    try {
+      var raw = localStorage.getItem(DATA_CACHE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || obj.v !== DATA_CACHE_VERSION || !obj.data) return null;
+      var d = obj.data;
+      if (!Array.isArray(d.items) || !Array.isArray(d.notes) || !Array.isArray(d.comments) || !Array.isArray(d.teachers)) return null;
+      if (!d.profiles || typeof d.profiles !== 'object' || Array.isArray(d.profiles)) return null;
+      var snap = publicDataSnapshot(d);
+      if (hasUnmaskedHiddenContent(snap)) {
+        /* 숨김 원문이 섞인 캐시는 쓰지 않고 지운다 */
+        try { localStorage.removeItem(DATA_CACHE_KEY); } catch (e0) {}
+        return null;
+      }
+      return { v: DATA_CACHE_VERSION, savedAt: obj.savedAt || '', data: snap };
+    } catch (e) { return null; }
+  }
+  function saveDataCache(data) {
+    /* 보안: 관리자 모드에서는 어떤 경로로도 캐시에 쓰지 않는다 */
+    if (state.adminPin) return false;
+    try {
+      var snap = publicDataSnapshot(normalizeData(data));
+      if (hasUnmaskedHiddenContent(snap)) return false;
+      localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({
+        v: DATA_CACHE_VERSION,
+        savedAt: new Date().toISOString(),
+        data: snap
+      }));
+      return true;
+    } catch (e) {
+      /* QuotaExceededError · 사파리 프라이빗 모드 등 — 캐시 없이 정상 동작 */
+      return false;
+    }
+  }
+  /* 서버 응답을 state.data 에 반영 — 일반(공개) 데이터일 때만 기기 캐시도 함께 갱신한다. */
+  function applyServerData(res) {
+    var d = normalizeData(res);
+    state.data = d;
+    /* 진행 중이던 백그라운드 최신화 응답이 방금 받은 더 새로운 데이터를 덮지 않도록 무효화 */
+    if (state.refreshing) { loadSeq++; state.refreshing = false; }
+    if (!state.adminPin) {
+      saveDataCache(d);
+      state.cacheFingerprint = dataFingerprint(d);
+    }
+    return d;
+  }
+  /* 편집기·모달이 열려 있거나 입력 칸에 글자를 쓰는 중이면 조용한 render() 를 미룬다(입력값·커서 보존) */
+  function isTypingField(el) {
+    if (!el || !el.tagName) return false;
+    var tag = String(el.tagName).toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      var t = String(el.type || 'text').toLowerCase();
+      return ['text', 'search', 'number', 'email', 'tel', 'password', 'url', 'date'].indexOf(t) >= 0;
+    }
+    return !!el.isContentEditable;
+  }
+  function isQuietRenderBlocked() {
+    if (state.view === 'editor' || state.editor) return true;
+    if (state.detailItemId || state.confirm || state.questionModal || state.renameTarget || state.ticketModal) return true;
+    try {
+      if (isTypingField(document.activeElement)) return true;
+      var fields = document.querySelectorAll('#app input, #app textarea, #modalRoot input, #modalRoot textarea, #app [contenteditable="true"], #modalRoot [contenteditable="true"]');
+      for (var i = 0; i < fields.length; i++) {
+        var el = fields[i];
+        if (!isTypingField(el)) continue;
+        var val = el.isContentEditable ? String(el.textContent || '') : String(el.value || '');
+        if (val !== '') return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   function loadData() {
+    var seq = ++loadSeq;
     state.loadError = '';
-    state.loaded = false;
-    render();
+    var reqAdmin = !!state.adminPin;
+    var cached = reqAdmin ? null : readDataCache();
+    var usedCache = !!cached;
+
+    if (cached) {
+      /* ① 캐시가 있으면 Apps Script 응답을 기다리지 않고 즉시 state.data 에 넣어 첫 화면을 그린다 */
+      var cachedData = normalizeData(cached.data);
+      state.data = cachedData;
+      state.cacheFingerprint = dataFingerprint(cachedData);
+      state.loaded = true;
+      state.refreshing = true;
+      ensureUserColor();
+      var dl = parseNoteDeepLink();
+      if (dl && !findNote(dl)) {
+        /* 캐시에 아직 없는 노트 — 최신 응답을 받은 뒤에 적용한다(오래된 캐시로 '없음' 안내 금지) */
+        state.pendingDeepLink = dl;
+        render();
+      } else if (dl) {
+        state.pendingDeepLink = '';
+        applyNoteDeepLink(dl);
+      } else {
+        state.pendingDeepLink = '';
+        render();
+      }
+    } else {
+      /* 캐시가 전혀 없는 최초 접속 기기(또는 관리자 모드 진입) — 기존 로딩 흐름 그대로 */
+      state.refreshing = true;
+      state.loaded = false;
+      state.pendingDeepLink = '';
+      render();
+    }
+
     google.script.run
       .withSuccessHandler(function (data) {
-        state.data = normalizeData(data);
+        if (seq !== loadSeq) return; /* 뒤늦게 도착한 이전 요청 응답은 버린다 */
+        var fresh = normalizeData(data);
+        var freshFp = dataFingerprint(fresh);
+        state.refreshing = false;
+        state.loadError = '';
+
+        if (usedCache) {
+          /* 캐시 화면을 이미 보여 주고 있다 — 내용이 실제로 달라졌을 때만 조용히 갱신 */
+          if (freshFp === state.cacheFingerprint) {
+            if (state.pendingDeepLink) {
+              var p0 = state.pendingDeepLink;
+              state.pendingDeepLink = '';
+              applyNoteDeepLink(p0);
+            }
+            return;
+          }
+          state.data = fresh;
+          state.loaded = true;
+          if (!state.adminPin) {
+            saveDataCache(fresh);
+            state.cacheFingerprint = freshFp;
+          }
+          ensureUserColor();
+          if (state.pendingDeepLink) {
+            var p1 = state.pendingDeepLink;
+            state.pendingDeepLink = '';
+            applyNoteDeepLink(p1);
+            return;
+          }
+          if (state.deepLinkNoteId) state.scrollToNoteId = state.deepLinkNoteId;
+          if (isQuietRenderBlocked()) return; /* 편집·모달·입력 중이면 데이터만 갱신하고 화면은 그대로 */
+          render();
+          return;
+        }
+
+        /* 캐시 없이 처음 불러온 경우 · 관리자 모드 — 기존 흐름 그대로 */
+        state.data = fresh;
         state.loaded = true;
+        if (!reqAdmin && !state.adminPin) {
+          saveDataCache(fresh);
+          state.cacheFingerprint = freshFp;
+        }
         ensureUserColor();
         var deepLinkNoteId = parseNoteDeepLink();
         if (deepLinkNoteId) { applyNoteDeepLink(deepLinkNoteId); return; }
         render();
       })
       .withFailureHandler(function (err) {
+        if (seq !== loadSeq) return;
+        state.refreshing = false;
+        if (usedCache) {
+          /* 캐시 화면을 보여 주고 있으므로 하얗게 덮지 않고 조용히 유지 */
+          state.pendingDeepLink = '';
+          toast('오프라인 상태예요. 마지막 기록을 표시 중이에요.');
+          return;
+        }
         state.loadError = failText(err);
         state.loaded = false;
         render();
@@ -4831,7 +5041,7 @@
     };
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         var lp = res.loggedInProfile || {};
         var finalId = String(lp.userKey || id);
         var finalNick = String(lp.nickname || nick);
@@ -4929,7 +5139,7 @@
     google.script.run
       .withSuccessHandler(function (res) {
         state.infoSaving = false;
-        state.data = normalizeData(res);
+        applyServerData(res);
         var up = res.updatedProfile || {};
         var newLabel = String(up.nickname || nick);
         state.currentUser.label = newLabel;
@@ -5006,7 +5216,7 @@
         var serverHidden = (tog.isHidden === true || String(tog.isHidden || '').trim().toUpperCase() === 'TRUE');
         q.lastServer = serverHidden;
         var want = q.target;
-        state.data = normalizeData(res);
+        applyServerData(res);
         var t2 = findHiddenTarget(targetType, targetId);
         if (t2) t2.isHidden = want;
         if (want !== serverHidden) {
@@ -5053,7 +5263,7 @@
     google.script.run
       .withSuccessHandler(function (res) {
         state.authBusy = false;
-        state.data = normalizeData(res);
+        applyServerData(res);
         var lp = res.loggedInProfile || {};
         var finalId = String(lp.userKey || '');
         var pn = parseStudentKey(finalId);
@@ -5097,7 +5307,7 @@
     google.script.run
       .withSuccessHandler(function (res) {
         state.teacherRequestBusy = false;
-        state.data = normalizeData(res);
+        applyServerData(res);
         render();
         toast('✅ 선생님 승인 요청을 보냈어요! 사서 선생님이 확인하면 승인돼요.');
       })
@@ -5178,7 +5388,7 @@
         google.script.run
           .withSuccessHandler(function (res) {
             state.directBusy = false;
-            state.data = normalizeData(res);
+            applyServerData(res);
             render();
             loadUserPins(true);
             toast('👩‍🏫 ‘' + nick + '’ 선생님을 명부에 미리 등록했어요. 선생님은 ‘신규 이용자’에서 같은 닉네임으로 가입해 비밀번호를 정해요.');
@@ -5201,7 +5411,7 @@
         var finalNick = String(lp.nickname || nick);
         if (role !== 'teacher') {
           state.directBusy = false;
-          state.data = normalizeData(res);
+          applyServerData(res);
           render();
           loadUserPins(true);
           toast('🙋 ‘' + finalNick + '’ 학생을 등록했어요. 이제 ‘로그인’에서 닉네임 + 4자리 비밀번호로 들어와요.');
@@ -5210,14 +5420,14 @@
         google.script.run
           .withSuccessHandler(function (res2) {
             state.directBusy = false;
-            state.data = normalizeData(res2);
+            applyServerData(res2);
             render();
             loadUserPins(true);
             toast('👩‍🏫 ‘' + finalNick + '’ 선생님을 바로 승인 등록했어요! 전체 꾸미기 해금과 ♥ 추천 권한이 열렸어요.');
           })
           .withFailureHandler(function (err2) {
             state.directBusy = false;
-            state.data = normalizeData(res);
+            applyServerData(res);
             render();
             loadUserPins(true);
             toast('교사 승인 등록에 실패했어요. (' + failText(err2) + ')');
@@ -5244,7 +5454,7 @@
     if (oldPin === newPin) { toast('지금 비밀번호와 다른 새 비밀번호를 정해 주세요.'); return; }
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         state.currentUser.userPin = newPin;
         state.currentUser.hasPin = true;
         try { localStorage.setItem(USER_KEY, JSON.stringify(state.currentUser)); } catch (e) {}
@@ -5321,7 +5531,7 @@
   function doAdminStudentDelete(label, sid) {
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         render();
         var rm = res.removed || {};
         toast('‘' + label + '’ 학생 기록을 지웠어요. (책 ' + (rm.shelfItems || 0) + ' · 노트 ' + (rm.notes || 0) + ' · 댓글 ' + (rm.comments || 0) + ')');
@@ -5342,7 +5552,7 @@
   function doAdminClearDemo() {
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         render();
         var rm = res.removed || {};
         toast('예시 기록을 지웠어요. (책 ' + (rm.shelfItems || 0) + ' · 노트 ' + (rm.notes || 0) + ' · 댓글 ' + (rm.comments || 0) + ')');
@@ -5363,7 +5573,7 @@
   function doAdminResetAll() {
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         render();
         var rm = res.removed || {};
         toast('책장·노트를 초기화했어요. (책 ' + (rm.shelfItems || 0) + ' · 노트 ' + (rm.notes || 0) + ' · 댓글 ' + (rm.comments || 0) + ')');
@@ -5656,7 +5866,7 @@
         state.adding = false;
         state.addingIdx = -1;
         state.addingStatus = '';
-        state.data = normalizeData(res);
+        applyServerData(res);
         state.lastAddedItemId = res.addedItemId || '';
         state.search.target = null;
         state.search.results = null;
@@ -5681,6 +5891,7 @@
   /* ---------- detail modal actions ---------- */
   function openDetail(itemId) {
     if (!findItem(itemId)) return;
+    state.pendingDeepLink = '';
     state.detailItemId = itemId;
     renderModal();
   }
@@ -5691,7 +5902,7 @@
   function doSetStatus(itemId, status) {
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         render();
         toast(status === 'READING' ? '읽고 있는 책으로 옮겼어요.' : '다 읽은 책으로 옮겼어요.');
       })
@@ -5713,7 +5924,7 @@
   function doDeleteItem(itemId) {
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         if (state.detailItemId === itemId) state.detailItemId = null;
         render();
         toast('책장에서 뺐습니다.');
@@ -5914,7 +6125,7 @@
     };
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         clearDraft();
         state.editor = null;
         state.view = 'notes';
@@ -5947,7 +6158,7 @@
   function doDeleteNote(noteId) {
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         render();
         toast('독서노트를 지웠어요.');
       })
@@ -5963,7 +6174,7 @@
     var nick = state.currentUser.label;
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         state.highlightNoteId = noteId;
         render();
         toast('댓글을 남겼어요.');
@@ -5990,7 +6201,7 @@
   function doDeleteComment(commentId) {
     google.script.run
       .withSuccessHandler(function (res) {
-        state.data = normalizeData(res);
+        applyServerData(res);
         render();
         toast('댓글을 지웠어요.');
       })
@@ -6069,6 +6280,8 @@
       return;
     }
     var action = el.getAttribute('data-action');
+    /* 사용자가 먼저 조작하면 지연된 딥링크(?note=) 적용은 취소한다 */
+    if (action !== 'reload') state.pendingDeepLink = '';
     switch (action) {
       case 'reload': loadData(); break;
       case 'nav': setView(el.getAttribute('data-view')); break;
