@@ -1017,16 +1017,16 @@
       pointer-events: none; z-index: 3; transition: top .16s ease;
     }
     .book-index-bar.is-teacher { background: #FF5252; box-shadow: 0 0 6px rgba(255, 82, 82, .55); }
-    /* 앞표지 리본 책갈피 — 우측 상단에서 위로 8px 삐죽 나온 V컷 리본(13 × 22), 책 제목을 가리지 않는다 */
+    /* 앞표지 리본 책갈피 — 우측 상단에서 위로 3px만 살짝 보이는 슬림 V컷 리본(10 × 15) */
     .book-index-ribbon {
-      position: absolute; top: -8px; right: 8px; width: 13px; height: 22px;
+      position: absolute; top: -3px; right: 10px; width: 10px; height: 15px;
       background: #1DE9B6;
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
-      -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
-      filter: drop-shadow(0 0 3px rgba(29, 233, 182, .55));
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+      -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+      filter: drop-shadow(0 0 2px rgba(29, 233, 182, .45));
       pointer-events: none; z-index: 3; transition: top .16s ease;
     }
-    .book-index-ribbon.is-teacher { background: #FF5252; filter: drop-shadow(0 0 3px rgba(255, 82, 82, .55)); }
+    .book-index-ribbon.is-teacher { background: #FF5252; filter: drop-shadow(0 0 2px rgba(255, 82, 82, .45)); }
 
     @media (min-width: 1024px) {
       .view-shelf {
@@ -1083,7 +1083,7 @@
       .cover-btn img { transition: transform .16s ease, filter .16s ease; }
       .cover-btn:hover img, .cover-btn:focus-visible img { transform: translateY(-6px); filter: brightness(1.03); }
       .spine-btn.has-note:hover .book-index-bar, .spine-btn.has-note:focus-visible .book-index-bar { top: -6px; }
-      .cover-btn.has-note:hover .book-index-ribbon, .cover-btn.has-note:focus-visible .book-index-ribbon { top: -14px; }
+      .cover-btn.has-note:hover .book-index-ribbon, .cover-btn.has-note:focus-visible .book-index-ribbon { top: -9px; }
     }
 
     @media (max-width: 560px) {
