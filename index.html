@@ -1344,6 +1344,55 @@
       .student-page-card { padding: 14px; gap: 12px; }
       .student-page-avatar .avatar.lg { width: 56px; height: 56px; flex-basis: 56px; font-size: 1.45rem; }
     }
+    /* ---------- v5.8 내 정보 수정 · 이용자 정보 수정 · 숨김 처리 · 연도 표시 ---------- */
+    .profile-gcn { font-size: .84rem; font-weight: 700; color: #52525b; margin-top: 4px; }
+    .info-edit-card { background: var(--card); border-radius: 18px; margin: 0 0 14px; overflow: hidden; }
+    .info-edit-head {
+      width: 100%; border: none; background: transparent; cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 14px 16px; text-align: left;
+    }
+    .info-edit-title { font-size: .92rem; font-weight: 800; color: var(--ink); letter-spacing: -.02em; white-space: nowrap; }
+    .info-edit-summary { font-size: .78rem; font-weight: 600; color: #71717a; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .info-edit-caret {
+      flex: 0 0 auto; font-size: .74rem; font-weight: 700; color: #71717a;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+    }
+    .info-edit-body { padding: 0 16px 16px; display: flex; flex-direction: column; }
+    .info-edit-body .field-label { margin-top: 12px; }
+    .info-edit-body .warm-input { background: #fff; }
+    .info-edit-help { font-size: .8rem; color: #52525b; margin: 0 0 4px; line-height: 1.5; word-break: keep-all; }
+    .info-edit-help b { color: var(--ink); }
+    .info-edit-error { display: none; margin-top: 12px; font-size: .82rem; font-weight: 700; color: var(--danger); background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 9px 12px; line-height: 1.45; }
+    .info-save-btn { margin-top: 14px; }
+    .nick-dup-hint { margin-top: 8px; font-size: .78rem; font-weight: 700; color: #92400E; background: #FFFBEB; border: 1px dashed #F5D36B; border-radius: 10px; padding: 8px 11px; line-height: 1.45; word-break: keep-all; }
+    .field-optional { font-weight: 500; color: #8a8a93; font-size: .74rem; }
+    /* 숨김 처리 (v5.8) */
+    .hidden-badge { display: inline-flex; align-items: center; background: #FEECEC; color: #B91C1C; border: 1px solid #FCA5A5; border-radius: 999px; padding: 1px 8px; font-size: .68rem; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; line-height: 1.6; vertical-align: middle; }
+    .hidden-badge.sm { font-size: .62rem; padding: 0 6px; }
+    .hidden-red-note { font-size: .9rem; font-weight: 700; color: var(--danger); line-height: 1.5; word-break: keep-all; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 11px 13px; }
+    .hidden-red-note.small { display: inline-block; font-size: .8rem; padding: 4px 9px; font-weight: 700; }
+    .note-card.is-hidden-item { background: #FDF7F7; }
+    .comment-line.is-hidden-comment { align-items: center; }
+    .comment-mods { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .comment-mod {
+      flex: 0 0 auto; border: 1px solid #fde68a; background: #fff; color: #92400E; border-radius: 999px;
+      padding: 2px 9px; font-family: inherit; font-size: .7rem; font-weight: 700; cursor: pointer; white-space: nowrap; line-height: 1.35;
+    }
+    .comment-mod:hover { background: #FFFBEB; }
+    .comment-mod.hide { border-color: #fecaca; color: var(--danger); }
+    .comment-mod.hide:hover { background: #fef2f2; }
+    .comment-date { color: var(--muted); font-size: .72rem; font-weight: 500; margin-left: 4px; white-space: nowrap; }
+    .note-pill.hide { border-color: #fecaca; color: var(--danger); }
+    .note-pill.hide:hover { background: #fef2f2; }
+    .shelf-hidden { position: relative; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 2px; background: #e4e4e7; box-shadow: 1px 2px 6px rgba(24,24,27,.18); flex: 0 0 auto; }
+    .shelf-hidden.spine { width: 34px; height: var(--h, 228px); }
+    .shelf-hidden.cover { height: var(--h, 160px); width: calc(var(--h, 160px) * .68); border-radius: 3px; }
+    .shelf-hidden .sh-blur { position: absolute; inset: -8px; background: linear-gradient(135deg, #cbd5e1, #94a3b8 45%, #cbd5e1); filter: blur(6px); opacity: .9; }
+    .shelf-hidden .sh-mark { position: relative; z-index: 1; font-size: .78rem; font-weight: 800; color: #475569; background: rgba(255,255,255,.78); border-radius: 999px; padding: 1px 6px; line-height: 1.5; }
+    .shelf-hidden.cover .sh-mark { font-size: 1.35rem; padding: 5px 10px; }
+    .masked-detail-cover { width: 104px !important; height: 156px !important; flex: 0 0 104px; }
+    .shelf-hidden-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 2; background: #FEECEC; color: #B91C1C; border: 1px solid #FCA5A5; border-radius: 999px; padding: 0 6px; font-size: .58rem; font-weight: 800; line-height: 1.6; white-space: nowrap; }
+    .spine-btn.is-hidden-admin img, .spine-btn.is-hidden-admin .spine-fallback, .cover-btn.is-hidden-admin img, .cover-btn.is-hidden-admin .cover-fallback-card { filter: grayscale(.6) opacity(.75); }
   </style>
   <!-- GitHub Pages 등 google.script.run 이 없는 환경에서 Apps Script JSON API 로 연결하는 어댑터 -->
   <script>
@@ -1357,7 +1406,8 @@
         'adminClearAllDemo', 'adminClearAllRecords', 'getBookSourceStatus',
         'saveProfileStyle', 'toggleNoteHeart', 'adminAddTeacher', 'adminRemoveTeacher',
         'registerOrLoginProfile', 'changeUserPin', 'adminGetUserPins', 'adminResetUserPin',
-        'openEmojiTicket', 'claimEmojiTicket', 'requestTeacherApproval'
+        'openEmojiTicket', 'claimEmojiTicket', 'requestTeacherApproval',
+        'updateMyProfileInfo', 'adminUpdateUserInfo', 'adminToggleHidden'
       ];
 
       function callApi(action, args) {
@@ -1578,6 +1628,10 @@
     loginError: '',
     loginNick: '',
     teacherRequestBusy: false,
+    /* v5.8 내 정보 수정 (접기/펼치기 · 저장 중 · 오류) */
+    infoEditOpen: false,
+    infoSaving: false,
+    infoError: '',
     directRole: 'student',
     directBusy: false,
     _medalCache: null,
@@ -1613,11 +1667,13 @@
   function failText(err) {
     return (err && err.message) ? err.message : String(err || '알 수 없는 오류');
   }
+  /* v5.8 날짜 표시 — KST 기준 올해면 '12월 28일', 해가 바뀌면 '2026년 12월 28일' */
   function formatDateKo(v) {
     if (!v) return '';
-    var d = new Date(v);
-    if (isNaN(d.getTime())) return String(v).slice(0, 10);
-    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    var p = kstDateParts(v);
+    if (!p) return String(v).slice(0, 10);
+    var today = kstDateParts(new Date().toISOString()) || {};
+    return ((today.year && p.year !== today.year) ? (p.year + '년 ') : '') + p.month + '월 ' + p.day + '일';
   }
   function hasRichText(html) {
     return String(html || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().length > 0;
@@ -2163,6 +2219,7 @@
     if (state._notedBookCache && state._notedBookCache.data === state.data) return state._notedBookCache.map;
     var map = {};
     (state.data.notes || []).forEach(function (n) {
+      if (n.isHidden && !state.adminPin) return;
       var who = String(n.authorNickname || '').trim();
       var isbn = String(n.isbn || (n.book && n.book.isbn13) || '').trim();
       if (!who || !isbn) return;
@@ -2197,7 +2254,21 @@
   }
   window.__spineFallbackHtml = spineFallbackHtml;
 
+  /* v5.8 숨김 처리된 책장 도서 — 서버가 도서 정보를 비워 내려보냈다. 일반 화면은 블러·회색 가림막 */
+  function hiddenShelfHtml(it, mode) {
+    var hmm = (it.book && it.book.heightMm) || 228;
+    if (mode === 'cover') {
+      var ch = Math.round(145 + ((clampNum(hmm, 200, 260) - 200) / 60) * 30);
+      return '<span class="shelf-hidden cover" style="--h:' + ch + 'px"><span class="sh-blur" aria-hidden="true"></span><span class="sh-mark" aria-hidden="true">🙈</span></span>';
+    }
+    var h = Math.round(clampNum(hmm, 200, 260));
+    return '<span class="shelf-hidden spine" style="--h:' + h + 'px"><span class="sh-blur" aria-hidden="true"></span><span class="sh-mark" aria-hidden="true">?</span></span>';
+  }
+
   function spineHtml(it) {
+    if (it.isHidden && !state.adminPin) {
+      return '<button type="button" class="spine-btn is-hidden" data-action="open-item" data-item-id="' + esc(it.itemId) + '" title="숨김 처리된 도서" aria-label="숨김 처리된 도서 상세 보기">' + hiddenShelfHtml(it, 'spine') + '</button>';
+    }
     var b = it.book || {};
     var h = Math.round(clampNum(b.heightMm || 228, 200, 260));
     var title = b.title || '제목 없음';
@@ -2213,9 +2284,10 @@
       inner = spineFallbackHtml(title, pub, h);
     }
     var noteMeta = noted ? (' · 독서노트 ' + noted.count + '개' + (noted.heart ? ' · 선생님 추천' : '')) : '';
-    return '<button type="button" class="spine-btn' + (noted ? ' has-note' : '') + pop + '" data-action="open-item" data-item-id="' + esc(it.itemId) + '" ' +
+    var hiddenAdmin = !!(it.isHidden && state.adminPin);
+    return '<button type="button" class="spine-btn' + (noted ? ' has-note' : '') + (hiddenAdmin ? ' is-hidden-admin' : '') + pop + '" data-action="open-item" data-item-id="' + esc(it.itemId) + '" ' +
       'title="' + esc(title + noteMeta) + '" aria-label="' + esc(title) + ' 책 상세 보기' + (noted ? ' (독서노트 ' + noted.count + '개' + (noted.heart ? ', 선생님 추천' : '') + ')' : '') + '">' +
-      noteBadgeHtml(noted, 'spine') + inner + '</button>';
+      noteBadgeHtml(noted, 'spine') + (hiddenAdmin ? '<span class="shelf-hidden-badge" aria-hidden="true">숨김</span>' : '') + inner + '</button>';
   }
 
   function coverFallbackHtml(title, authors, h) {
@@ -2229,6 +2301,9 @@
   window.__coverFallbackHtml = coverFallbackHtml;
 
   function coverHtml(it) {
+    if (it.isHidden && !state.adminPin) {
+      return '<button type="button" class="cover-btn is-hidden" data-action="open-item" data-item-id="' + esc(it.itemId) + '" title="숨김 처리된 도서" aria-label="숨김 처리된 도서 상세 보기">' + hiddenShelfHtml(it, 'cover') + '</button>';
+    }
     var b = it.book || {};
     var h = Math.round(145 + ((clampNum(b.heightMm || 228, 200, 260) - 200) / 60) * 30);
     var title = b.title || '제목 없음';
@@ -2244,9 +2319,10 @@
       inner = coverFallbackHtml(title, authors, h);
     }
     var noteMeta = noted ? (' · 독서노트 ' + noted.count + '개' + (noted.heart ? ' · 선생님 추천' : '')) : '';
-    return '<button type="button" class="cover-btn' + (noted ? ' has-note' : '') + pop + '" data-action="open-item" data-item-id="' + esc(it.itemId) + '" ' +
+    var hiddenAdmin = !!(it.isHidden && state.adminPin);
+    return '<button type="button" class="cover-btn' + (noted ? ' has-note' : '') + (hiddenAdmin ? ' is-hidden-admin' : '') + pop + '" data-action="open-item" data-item-id="' + esc(it.itemId) + '" ' +
       'title="' + esc(title + noteMeta) + '" aria-label="' + esc(title) + ' 책 상세 보기' + (noted ? ' (독서노트 ' + noted.count + '개' + (noted.heart ? ', 선생님 추천' : '') + ')' : '') + '">' +
-      noteBadgeHtml(noted, 'cover') + inner + '</button>';
+      noteBadgeHtml(noted, 'cover') + (hiddenAdmin ? '<span class="shelf-hidden-badge" aria-hidden="true">숨김</span>' : '') + inner + '</button>';
   }
 
   function shelfBlockHtml(g) {
@@ -2256,7 +2332,7 @@
     var adminBtns = '';
     if (state.adminPin && g.items.length) {
       adminBtns = '<div class="shelf-head-actions">' +
-        '<button type="button" class="shelf-admin-btn" data-action="admin-rename-open" data-label="' + esc(g.label) + '" data-sid="' + esc(g.studentId || '') + '">이름 바꾸기</button>' +
+        '<button type="button" class="shelf-admin-btn" data-action="admin-rename-open" data-label="' + esc(g.label) + '" data-sid="' + esc(g.studentId || '') + '">정보 수정</button>' +
         '<button type="button" class="shelf-admin-btn danger" data-action="admin-student-delete" data-label="' + esc(g.label) + '" data-sid="' + esc(g.studentId || '') + '">전체 책장 삭제</button>' +
         '</div>';
     }
@@ -2293,6 +2369,7 @@
       return map[isbn];
     }
     items.forEach(function (it) {
+      if (it.isHidden) return;
       var b = it.book || {};
       var p = ensure(it.isbn13 || b.isbn13);
       if (!p) return;
@@ -2302,6 +2379,7 @@
       if (who && !p.readers[who]) { p.readers[who] = 1; p.readerCount++; }
     });
     notes.forEach(function (n) {
+      if (n.isHidden) return;
       var p = ensure(n.isbn);
       if (!p) return;
       p.noteCount++;
@@ -2398,7 +2476,7 @@
   }
 
   function shelfSideHtml() {
-    var notes = state.data.notes || [];
+    var notes = (state.data.notes || []).filter(function (n) { return !(n.isHidden && !state.adminPin); });
     var h = '<aside class="shelf-side" aria-label="최근 독서노트와 사용 방법">';
     h += '<section class="side-card">' +
       '<div class="side-card-head"><h2 class="side-title">최근 독서노트</h2>' +
@@ -2457,20 +2535,33 @@
   }
   function noteCardHtml(n) {
     var color = n.avatarColor || pastelFor(n.authorNickname);
+    var isAdmin = !!state.adminPin;
+    var hidden = !!n.isHidden;
+    var masked = hidden && !isAdmin;
     var cmts = (state.data.comments || []).filter(function (c) { return c.noteId === n.noteId; });
     var flash = (state.highlightNoteId && state.highlightNoteId === n.noteId) ? ' flash' : '';
     var deepLink = (state.deepLinkNoteId && state.deepLinkNoteId === n.noteId) ? ' deeplink-hl' : '';
-    var h = '<article class="note-card' + flash + deepLink + '" data-note-id="' + esc(n.noteId) + '">';
+    var h = '<article class="note-card' + flash + deepLink + (hidden ? ' is-hidden-item' : '') + '" data-note-id="' + esc(n.noteId) + '">';
     h += '<div class="note-head">' + avatarHtml(n.authorNickname, color, 'sm') +
       '<span class="note-author">' + esc(n.authorNickname) + '</span>' +
       '<span class="note-date">' + esc(formatDateKo(n.createdAt)) + '</span>';
-    if (canEditNote(n)) {
+    if (hidden) h += '<span class="hidden-badge">숨김됨</span>';
+    if (!masked && canEditNote(n)) {
       h += '<div class="note-actions">' +
-        '<button type="button" class="note-pill" data-action="note-edit" data-note-id="' + esc(n.noteId) + '" aria-label="독서노트 수정">수정</button>' +
-        '<button type="button" class="note-pill danger" data-action="note-delete" data-note-id="' + esc(n.noteId) + '" aria-label="독서노트 삭제">삭제</button>' +
+        '<button type="button" class="note-pill" data-action="note-edit" data-note-id="' + esc(n.noteId) + '" aria-label="독서노트 수정">수정</button>';
+      if (isAdmin) {
+        h += '<button type="button" class="note-pill' + (hidden ? '' : ' hide') + '" data-action="note-hide" data-note-id="' + esc(n.noteId) + '" data-hidden="' + (hidden ? '0' : '1') + '" aria-label="' + (hidden ? '독서노트 숨김 해제' : '독서노트 숨김') + '">' + (hidden ? '숨김 해제' : '숨김') + '</button>';
+      }
+      h += '<button type="button" class="note-pill danger" data-action="note-delete" data-note-id="' + esc(n.noteId) + '" aria-label="독서노트 삭제">삭제</button>' +
         '</div>';
     }
     h += '</div>';
+    if (masked) {
+      /* v5.8 숨김 처리된 독서노트 — 서버가 원문을 비워 내려보냈고, 화면에는 빨간 안내만 보인다 */
+      h += '<div class="hidden-red-note">부적절한 내용으로 숨김 처리된 독서노트예요.</div>';
+      h += '</article>';
+      return h;
+    }
     h += '<div class="note-book">' + esc(n.bookTitle || '책 제목 없음') + '</div>';
     if (n.noteTitle) h += '<h2 class="note-title">' + esc(n.noteTitle) + '</h2>';
     if (hasRichText(n.reviewHtml)) h += sectionBlock('독후감', n.reviewHtml);
@@ -2485,10 +2576,23 @@
     }
     if (cmts.length) {
       h += '<div class="note-comments">' + cmts.map(function (c) {
-        return '<div class="comment-line">' +
-          '<span class="comment-body"><b>' + esc(c.authorNickname) + '</b> ' + esc(c.content) + '</span>' +
-          ((state.adminPin && c.commentId) ? '<button type="button" class="comment-del" data-action="comment-delete" data-comment-id="' + esc(c.commentId) + '" aria-label="댓글 삭제">삭제</button>' : '') +
-          '</div>';
+        var cHidden = !!c.isHidden;
+        var cMasked = cHidden && !isAdmin;
+        var body;
+        if (cMasked) {
+          body = '<span class="comment-body"><span class="hidden-red-note small">부적절한 내용으로 숨김 처리된 댓글예요.</span></span>';
+        } else {
+          body = '<span class="comment-body"><b>' + esc(c.authorNickname) + '</b>' +
+            (cHidden ? ' <span class="hidden-badge sm">숨김됨</span>' : '') + ' ' + esc(c.content) +
+            (c.createdAt ? ' <span class="comment-date">' + esc(formatDateKo(c.createdAt)) + '</span>' : '') + '</span>';
+        }
+        var btns = '';
+        if (isAdmin && c.commentId) {
+          btns += '<button type="button" class="comment-mod' + (cHidden ? '' : ' hide') + '" data-action="comment-hide" data-comment-id="' + esc(c.commentId) + '" data-hidden="' + (cHidden ? '0' : '1') + '" aria-label="' + (cHidden ? '댓글 숨김 해제' : '댓글 숨김') + '">' + (cHidden ? '숨김 해제' : '숨김') + '</button>' +
+            '<button type="button" class="comment-del" data-action="comment-delete" data-comment-id="' + esc(c.commentId) + '" aria-label="댓글 삭제">삭제</button>';
+        }
+        return '<div class="comment-line' + (cHidden ? ' is-hidden-comment' : '') + '">' + body +
+          (btns ? '<span class="comment-mods">' + btns + '</span>' : '') + '</div>';
       }).join('') + '</div>';
     }
     h += '<div class="comment-form">' +
@@ -2893,11 +2997,23 @@
     var reqAt = String(prof.teacherRequestedAt || '');
     var role = state.loginRole || (u && u.role) || 'student';
     var rank = medalForLabel(u.label);
+    /* v5.8 현재 내 정보(학년·반·번호) — Profiles 컬럼 우선, 없으면 userKey 파싱 */
+    var myKeyNo = parseStudentKey(u.id);
+    var myGcn = {
+      grade: normGradeClassNum(prof.grade || u.grade || myKeyNo.grade),
+      cls: normGradeClassNum(prof.cls !== undefined && prof.cls !== '' ? prof.cls : (u.cls || myKeyNo.cls)),
+      num: normGradeClassNum(prof.num || u.num || myKeyNo.num)
+    };
+    var myGcnText = (myGcn.grade || myGcn.cls || myGcn.num)
+      ? ((myGcn.grade ? myGcn.grade + '학년 ' : '') + (myGcn.cls ? myGcn.cls + '반 ' : '') + (myGcn.num ? myGcn.num + '번' : ''))
+      : '';
+    var isTeacherAcc = u.role === 'teacher';
     h += '<div class="profile-card">' + avatarHtml(u.label, u.color || pastelFor(u.label), 'lg', u.id) +
       '<div style="min-width:0;">' +
         '<div class="profile-name">' + esc(u.label) + '</div>' +
         '<div class="profile-role"><span class="role-chip">' + (u.role === 'teacher' ? '교사' : '학생') + ' 책장</span>' +
           (verified ? '<span class="role-chip verified">· 👩‍🏫 선생님 인증 완료</span>' : '') + '</div>' +
+        (myGcnText && !isTeacherAcc ? '<div class="profile-gcn">' + esc(myGcnText) + '</div>' : '') +
         (pendingTeacher ? '<div class="profile-pending">⏳ 선생님 승인 대기 중' + (reqAt ? ' · ✅ 승인 요청 완료' : '') + '</div>' : '') +
         (rank ? '<div class="profile-rank-chip">현재 독서노트 ' + rank.rank + '위 ' + rank.medal + '</div>' : '') +
       '</div>' +
@@ -2915,40 +3031,47 @@
     }
     var profPin = prof;
     var hasPinNow = !!(u && profPin.hasPin);
-    var pinReady = hasPinNow && /^\d{4}$/.test(String(u.userPin || ''));
-    h += '<label class="field-label">구분</label>' +
-      '<div class="seg">' +
-        '<button type="button" class="seg-btn' + (role === 'student' ? ' active' : '') + '" data-action="login-role" data-role="student">학생</button>' +
-        '<button type="button" class="seg-btn' + (role === 'teacher' ? ' active' : '') + '" data-action="login-role" data-role="teacher">교사</button>' +
-      '</div>';
-    h += '<label class="field-label" for="inNick">책장에 표시할 닉네임</label>' +
-      '<input class="warm-input" id="inNick" type="text" maxlength="24" autocomplete="off" placeholder="예: 책벌레, 사서쌤" value="' + esc(u ? u.label : '') + '">';
+    /* v5.8 내 정보 수정 — 닉네임·학년·반·번호는 현재 4자리 비밀번호를 다시 입력해야 바꿀 수 있다 */
+    var dupNote = '이미 같은 이름이 있어요. 동명이인이라면 학년·반·번호를 함께 확인해 주세요.';
+    h += '<section class="info-edit-card' + (state.infoEditOpen ? ' open' : '') + '" id="infoEditSection">' +
+      '<button type="button" class="info-edit-head" data-action="info-edit-toggle" aria-expanded="' + (state.infoEditOpen ? 'true' : 'false') + '" aria-controls="infoEditBody">' +
+        '<span class="info-edit-title">✏️ 내 정보 수정</span>' +
+        '<span class="info-edit-summary">' + esc(u.label) + (myGcnText && !isTeacherAcc ? ' · ' + esc(myGcnText) : '') + '</span>' +
+        '<span class="info-edit-caret">' + (state.infoEditOpen ? '닫기 ▴' : '수정하기 ▾') + '</span>' +
+      '</button>';
+    if (state.infoEditOpen) {
+      h += '<div class="info-edit-body" id="infoEditBody">' +
+        '<p class="info-edit-help">닉네임' + (isTeacherAcc ? '' : '·학년·반·번호') + '를 바꾸려면 <b>현재 4자리 비밀번호</b>를 한 번 더 입력해 주세요.</p>' +
+        '<label class="field-label" for="infoPin">현재 4자리 비밀번호</label>' +
+        '<input class="warm-input pin-input" id="infoPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="지금 비밀번호 4자리" aria-label="현재 4자리 비밀번호">' +
+        '<label class="field-label" for="infoNick">닉네임</label>' +
+        '<input class="warm-input" id="infoNick" type="text" maxlength="24" autocomplete="off" placeholder="닉네임" value="' + esc(u.label) + '">' +
+        '<div class="nick-dup-hint" id="infoDupHint" role="status" style="display:none;">' + esc(dupNote) + '</div>';
+      if (!isTeacherAcc) {
+        h += '<label class="field-label">학년 · 반 · 번호</label>' +
+          '<div class="grade-row">' +
+            '<input class="warm-input" id="infoGrade" type="number" inputmode="numeric" placeholder="학년" min="1" max="3" value="' + esc(myGcn.grade) + '">' +
+            '<input class="warm-input" id="infoClass" type="number" inputmode="numeric" placeholder="반" min="1" max="15" value="' + esc(myGcn.cls) + '">' +
+            '<input class="warm-input" id="infoNum" type="number" inputmode="numeric" placeholder="번호" min="1" max="40" value="' + esc(myGcn.num) + '">' +
+          '</div>' +
+          '<p class="field-note" style="margin-top:0;">비워 둔 칸은 지금 값 그대로 유지돼요.</p>';
+      }
+      h += '<div class="info-edit-error" id="infoError" role="alert" style="display:' + (state.infoError ? 'block' : 'none') + ';">' + esc(state.infoError || '') + '</div>' +
+        '<button type="button" class="btn-dark wide info-save-btn" data-action="info-save"' + (state.infoSaving ? ' disabled' : '') + '>' + (state.infoSaving ? '저장 중...' : '수정 저장') + '</button>' +
+        '</div>';
+    }
+    h += '</section>';
     /* v5.1 내 4자리 비밀번호(PIN) */
     h += '<label class="field-label" for="inPin">내 4자리 비밀번호</label>';
-    if (pinReady) {
-      h += '<div class="pin-protected-row"><span class="pin-protected-badge">🔒 비밀번호 보호 중</span>' +
-        '<button type="button" class="text-btn pin-change-toggle" data-action="pin-change-toggle">' + (state.pinChangeOpen ? '비밀번호 변경 닫기' : '비밀번호 변경 (4자리)') + '</button></div>';
-      if (state.pinChangeOpen) {
-        h += '<div class="pin-change-box">' +
-          '<input class="warm-input pin-input" id="inOldPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="지금 비밀번호 4자리" aria-label="지금 4자리 비밀번호">' +
-          '<input class="warm-input pin-input" id="inNewPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="새 비밀번호 4자리" aria-label="새 4자리 비밀번호">' +
-          '<button type="button" class="btn-soft pin-change-btn" data-action="change-pin">비밀번호 바꾸기</button></div>';
-      }
-    } else {
-      if (hasPinNow) h += '<div class="pin-protected-row"><span class="pin-protected-badge">🔒 비밀번호 보호 중</span></div>';
-      h += '<input class="warm-input pin-input" id="inPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="숫자 4자리" aria-label="내 4자리 비밀번호">';
+    h += '<div class="pin-protected-row"><span class="pin-protected-badge">' + (hasPinNow ? '🔒 비밀번호 보호 중' : '🔑 비밀번호 미설정') + '</span>' +
+      '<button type="button" class="text-btn pin-change-toggle" data-action="pin-change-toggle">' + (state.pinChangeOpen ? '비밀번호 변경 닫기' : (hasPinNow ? '비밀번호 변경 (4자리)' : '4자리 비밀번호 설정')) + '</button></div>';
+    if (state.pinChangeOpen) {
+      h += '<div class="pin-change-box">' +
+        '<input class="warm-input pin-input" id="inOldPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="지금 비밀번호 4자리" aria-label="지금 4자리 비밀번호">' +
+        '<input class="warm-input pin-input" id="inNewPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="새 비밀번호 4자리" aria-label="새 4자리 비밀번호">' +
+        '<button type="button" class="btn-soft pin-change-btn" data-action="change-pin">비밀번호 바꾸기</button></div>';
     }
     h += '<p class="field-note pin-note">' + esc(PIN_HELP_TEXT) + '</p>';
-    h += '<div id="studentFields" style="display:' + (role === 'teacher' ? 'none' : 'block') + ';">' +
-      '<label class="field-label">학년 · 반 · 번호 (선택 사항 — 비워 둬도 됩니다)</label>' +
-      '<div class="grade-row">' +
-        '<input class="warm-input" id="inGrade" type="number" inputmode="numeric" placeholder="학년" min="1" max="3" value="' + esc(u && u.grade ? u.grade : '') + '">' +
-        '<input class="warm-input" id="inClass" type="number" inputmode="numeric" placeholder="반" min="1" max="15" value="' + esc(u && u.cls ? u.cls : '') + '">' +
-        '<input class="warm-input" id="inNum" type="number" inputmode="numeric" placeholder="번호" min="1" max="40" value="' + esc(u && u.num ? u.num : '') + '">' +
-      '</div></div>';
-    h += '<p class="field-note" id="teacherNote" style="display:' + (role === 'teacher' ? 'block' : 'none') + '; margin-top:10px;">선생님은 이름(닉네임)만 입력하면 됩니다. 가입 후 사서 선생님이 관리자 이용자 페이지에서 확인·승인하면 선생님 권한이 열려요.</p>';
-    /* v5.5 프로필 색상 스와치는 아래 ‘내 프로필 꾸미기’로 이동했다 (띠지·이모티콘과 한곳에서 ‘꾸미기 저장’) */
-    h += '<button type="button" class="btn-dark wide" data-action="save-profile">프로필 저장</button>';
     h += decoSectionHtml(u);
     h += myNotesSectionHtml(u);
     h += exportSectionHtml(u);
@@ -3831,7 +3954,7 @@
       } else {
         buttons += '<button type="button" class="user-btn teacher' + (s.pendingTeacher ? ' approve' : '') + '" data-action="admin-teacher-add" data-label="' + esc(s.label) + '" data-user-key="' + esc(s.profileUserKey || s.teacherUserKey || '') + '">선생님 승인</button>';
       }
-      buttons += '<button type="button" class="user-btn" data-action="admin-user-rename" data-label="' + esc(s.label) + '" data-sid="' + esc(sid) + '">이름 수정</button>';
+      buttons += '<button type="button" class="user-btn" data-action="admin-user-rename" data-label="' + esc(s.label) + '" data-sid="' + esc(sid) + '" data-key="' + esc(key) + '">정보 수정</button>';
       buttons += '<button type="button" class="user-btn danger" data-action="admin-student-delete" data-label="' + esc(s.label) + '" data-sid="' + esc(sid) + '">삭제</button>';
       return '<div class="user-row' + (s.pendingTeacher ? ' is-pending' : '') + '">' +
         '<button type="button" class="user-avatar-btn" data-action="open-student" data-sid="' + esc(sid) + '" data-label="' + esc(s.label) + '" aria-label="' + esc(s.label) + ' 학생 페이지 열기" title="' + esc(s.label) + ' 학생 페이지 열기">' +
@@ -4079,6 +4202,22 @@
 
     var isOwner = !!(state.currentUser && state.currentUser.id === item.studentId);
     var canEdit = !!(state.adminPin || isOwner);
+    var isAdminView = !!state.adminPin;
+    var hiddenItem = !!item.isHidden;
+    /* v5.8 숨김 처리된 도서 — 일반 화면에는 도서 정보 없이 빨간 안내만 */
+    if (hiddenItem && !isAdminView) {
+      return '<div class="modal-bg" data-detail-bg="1"><div class="modal detail" role="dialog" aria-modal="true">' +
+        '<button type="button" class="modal-x" data-action="close-detail" aria-label="닫기">×</button>' +
+        '<div class="detail-top">' +
+          '<div class="detail-cover-wrap"><span class="shelf-hidden cover masked-detail-cover" style="--h:156px"><span class="sh-blur" aria-hidden="true"></span><span class="sh-mark" aria-hidden="true">🙈</span></span></div>' +
+          '<div class="detail-info">' +
+            '<h2>숨김 처리된 도서</h2>' +
+            '<p class="detail-meta">' + esc(item.studentLabel || '') + ' · ' + (item.status === 'READING' ? '읽고 있음' : '다 읽음') + '</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hidden-red-note">부적절한 도서로 숨김 처리된 항목이에요.</div>' +
+        '</div></div>';
+    }
     var relatedNotes = (state.data.notes || []).filter(function (n) { return n.isbn === item.isbn13; });
     var metaBits = [];
     if (b.authors) metaBits.push(b.authors);
@@ -4092,7 +4231,7 @@
           (b.coverUrl ? '<img class="detail-cover" src="' + esc(b.coverUrl) + '" alt="' + esc(b.title || '') + ' 표지" onerror="this.remove()">' : '') +
         '</div>' +
         '<div class="detail-info">' +
-          '<h2>' + esc(b.title || '(제목 없음)') + '</h2>' +
+          '<h2>' + esc(b.title || '(제목 없음)') + (hiddenItem ? ' <span class="hidden-badge">숨김됨</span>' : '') + '</h2>' +
           '<p class="detail-meta">' + esc(metaBits.join(' · ')) + (b.kdc ? ' · KDC ' + esc(b.kdc) : '') + '</p>' +
           '<p class="detail-isbn">ISBN ' + esc(item.isbn13 || '-') + '</p>';
     if (canEdit) {
@@ -4119,6 +4258,7 @@
     h += '<div class="detail-actions">' +
       '<button type="button" class="btn-green" data-action="note-for-book" data-item-id="' + esc(item.itemId) + '">이 책으로 글 쓰기</button>' +
       (canEdit ? '<button type="button" class="btn-danger-soft" data-action="ask-delete-item" data-item-id="' + esc(item.itemId) + '">책장에서 삭제</button>' : '') +
+      (isAdminView ? '<button type="button" class="btn-danger-soft" data-action="item-hide" data-item-id="' + esc(item.itemId) + '" data-hidden="' + (hiddenItem ? '0' : '1') + '">' + (hiddenItem ? '도서 숨김 해제' : '도서 숨김') + '</button>' : '') +
       '</div>';
 
     h += '<h3 class="detail-notes-head">이 책의 독서노트 <span>' + relatedNotes.length + '</span></h3>';
@@ -4209,21 +4349,43 @@
     saveDraftFromEditor();
   }
 
-  /* ---------- 학생 이름 바꾸기 모달 ---------- */
+  /* ---------- v5.8 이용자 정보 수정 모달 (닉네임 + 학년·반·번호) ---------- */
   function renameModalHtml() {
     var rt = state.renameTarget || {};
-    return '<div class="modal-bg" data-rename-bg="1"><div class="modal small" role="dialog" aria-modal="true" aria-label="학생 이름 바꾸기">' +
+    var isTeacher = rt.role === 'teacher';
+    var g = (rt.gcn && rt.gcn.grade) || '', c = (rt.gcn && rt.gcn.cls) || '', n = (rt.gcn && rt.gcn.num) || '';
+    var dupNote = '이미 같은 이름이 있어요. 동명이인이라면 학년·반·번호를 함께 확인해 주세요.';
+    var h = '<div class="modal-bg" data-rename-bg="1"><div class="modal small" role="dialog" aria-modal="true" aria-label="이용자 정보 수정">' +
       '<button type="button" class="modal-x" data-action="rename-close" aria-label="닫기">×</button>' +
-      '<div class="modal-head"><h3>학생 이름 바꾸기</h3></div>' +
-      '<p class="confirm-sub">‘' + esc(rt.label || '') + '’ 학생의 새 닉네임을 입력해 주세요. 책장·독서노트·댓글에 보이는 이름이 함께 바꿔요.</p>' +
-      '<input class="warm-input" id="renameInput" type="text" maxlength="24" autocomplete="off" placeholder="새 닉네임" value="' + esc(rt.label || '') + '">' +
-      '<div class="modal-actions">' +
+      '<div class="modal-head"><h3>이용자 정보 수정</h3></div>' +
+      '<p class="confirm-sub">‘' + esc(rt.label || '') + '’ 이용자의 닉네임' + (isTeacher ? '' : '과 학년·반·번호') + '를 고칠 수 있어요. 책장·독서노트·댓글에 보이는 이름도 함께 바뀌어요.</p>' +
+      '<label class="field-label" for="renameInput">닉네임</label>' +
+      '<input class="warm-input" id="renameInput" type="text" maxlength="24" autocomplete="off" placeholder="닉네임" value="' + esc(rt.label || '') + '">' +
+      '<div class="nick-dup-hint" id="renameDupHint" role="status" style="display:none;">' + esc(dupNote) + '</div>';
+    if (!isTeacher) {
+      h += '<label class="field-label">학년 · 반 · 번호 <span class="field-optional">(선택 — 비워 둔 칸은 그대로 유지)</span></label>' +
+        '<div class="grade-row">' +
+          '<input class="warm-input" id="renameGrade" type="number" inputmode="numeric" placeholder="학년" min="1" max="3" value="' + esc(g) + '">' +
+          '<input class="warm-input" id="renameClass" type="number" inputmode="numeric" placeholder="반" min="1" max="15" value="' + esc(c) + '">' +
+          '<input class="warm-input" id="renameNum" type="number" inputmode="numeric" placeholder="번호" min="1" max="40" value="' + esc(n) + '">' +
+        '</div>';
+    }
+    h += '<div class="modal-actions">' +
         '<button type="button" class="btn-soft" data-action="rename-close">취소</button>' +
         '<button type="button" class="btn-dark" data-action="rename-save">저장</button>' +
       '</div></div></div>';
+    return h;
   }
-  function openRename(label, sid) {
-    state.renameTarget = { label: String(label || ''), studentId: String(sid || '') };
+  function openRename(label, sid, profileKey) {
+    var info = null;
+    allUsersList().forEach(function (x) { if (!info && x.label === String(label || '')) info = x; });
+    var gcn = info ? userGcn(info) : { grade: '', cls: '', num: '' };
+    state.renameTarget = {
+      label: String(label || ''), studentId: String(sid || ''),
+      profileKey: String(profileKey || (info && info.profileUserKey) || sid || ''),
+      role: (info && info.role === 'teacher') ? 'teacher' : 'student',
+      gcn: gcn
+    };
     renderModal();
     setTimeout(function () {
       var el = document.getElementById('renameInput');
@@ -4234,28 +4396,41 @@
     state.renameTarget = null;
     renderModal();
   }
+  function refreshRenameDupHint() {
+    var el = document.getElementById('renameInput');
+    var hint = document.getElementById('renameDupHint');
+    if (!el || !hint) return;
+    var rt = state.renameTarget || {};
+    var cnt = infoDupCount(el.value, rt.profileKey || '');
+    hint.style.display = cnt > 0 ? 'block' : 'none';
+  }
   function saveRename() {
     var rt = state.renameTarget;
     if (!rt) return;
     var el = document.getElementById('renameInput');
     var next = el ? String(el.value || '').replace(/\s+/g, ' ').trim() : '';
-    if (!next) { toast('새 닉네임을 입력해 주세요.'); return; }
+    if (!next) { toast('닉네임을 입력해 주세요.'); return; }
     if (next.length > 24) next = next.slice(0, 24);
-    if (next === rt.label) { closeRename(); return; }
+    var g = '', c = '', n = '';
+    if (rt.role !== 'teacher') {
+      var ge = document.getElementById('renameGrade'), ce = document.getElementById('renameClass'), ne = document.getElementById('renameNum');
+      g = ge ? String(ge.value || '').trim() : ''; c = ce ? String(ce.value || '').trim() : ''; n = ne ? String(ne.value || '').trim() : '';
+    }
     var oldLabel = rt.label;
     google.script.run
       .withSuccessHandler(function (res) {
         state.data = normalizeData(res);
         state.renameTarget = null;
-        if (state.currentUser && state.currentUser.label === oldLabel) {
-          state.currentUser.label = next;
+        var up = res.updatedUser || {};
+        if (state.currentUser && state.currentUser.id === (rt.profileKey || rt.studentId)) {
+          state.currentUser.label = String(up.nickname || next);
           try { localStorage.setItem(USER_KEY, JSON.stringify(state.currentUser)); } catch (e) {}
         }
         render();
-        toast('‘' + oldLabel + '’ → ‘' + next + '’ 이름을 바꿨어요.');
+        toast('‘' + oldLabel + '’ → ‘' + next + '’ 정보를 수정했어요.' + (res.duplicateWarning ? ' (같은 이름을 쓰는 이용자가 있어요)' : ''));
       })
-      .withFailureHandler(function (err) { toast('이름을 바꾸지 못했어요. (' + failText(err) + ')'); })
-      .adminRenameStudent(state.adminPin || '', rt.studentId || '', next, oldLabel);
+      .withFailureHandler(function (err) { toast('정보를 수정하지 못했어요. (' + failText(err) + ')'); })
+      .adminUpdateUserInfo({ pin: state.adminPin || '', userKey: rt.profileKey || rt.studentId || '', newNickname: next, grade: g, cls: c, num: n, oldNickname: oldLabel });
   }
 
   /* ---------- v5.1 학생 페이지 (책장 헤더에서 진입 · 서버 요청 없이 프런트 필터링만) ---------- */
@@ -4537,7 +4712,7 @@
         state.loaded = false;
         render();
       })
-      .getAppData();
+      .getAppData(state.adminPin || '');
   }
 
   function loadStoredUser() {
@@ -4683,6 +4858,116 @@
       .registerOrLoginProfile(payload);
   }
 
+  /* ---------- v5.8 내 정보 수정 (현재 4자리 비밀번호 재입력) ---------- */
+  function toggleInfoEdit() {
+    state.infoEditOpen = !state.infoEditOpen;
+    if (!state.infoEditOpen) state.infoError = '';
+    render();
+    if (state.infoEditOpen) {
+      setTimeout(function () {
+        var el = document.getElementById('infoPin');
+        if (el) { try { el.focus(); } catch (e) {} }
+      }, 40);
+    }
+  }
+  function infoDupCount(nick, selfKey) {
+    var target = String(nick || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!target) return 0;
+    var profiles = (state.data && state.data.profiles) || {};
+    var self = String(selfKey || '');
+    var n = 0;
+    Object.keys(profiles).forEach(function (k) {
+      if (String(k) === self) return;
+      var p = profiles[k] || {};
+      if (String(p.nickname || '').trim().toLowerCase() === target) n++;
+    });
+    return n;
+  }
+  function refreshInfoDupHint() {
+    var el = document.getElementById('infoNick');
+    var hint = document.getElementById('infoDupHint');
+    if (!el || !hint) return;
+    var u = state.currentUser;
+    var cnt = infoDupCount(el.value, u ? u.id : '');
+    hint.style.display = cnt > 0 ? 'block' : 'none';
+  }
+  function saveMyInfo() {
+    var u = state.currentUser;
+    if (!u || state.infoSaving) return;
+    var pinEl = document.getElementById('infoPin');
+    var nickEl = document.getElementById('infoNick');
+    var errEl = document.getElementById('infoError');
+    function showErr(msg) {
+      state.infoError = msg;
+      if (errEl) { errEl.textContent = msg; errEl.style.display = msg ? 'block' : 'none'; }
+      toast(msg);
+    }
+    var pin = pinEl ? String(pinEl.value || '').replace(/\D/g, '').slice(0, 4) : '';
+    var nick = nickEl ? nickEl.value.replace(/\s+/g, ' ').trim() : '';
+    if (!/^\d{4}$/.test(pin)) {
+      showErr('현재 4자리 비밀번호를 입력해 주세요.');
+      if (pinEl) { try { pinEl.focus(); } catch (e) {} }
+      return;
+    }
+    if (!nick) { showErr('닉네임을 입력해 주세요.'); return; }
+    if (nick.length > 24) nick = nick.slice(0, 24);
+    var g = '', c = '', n = '';
+    if (u.role !== 'teacher') {
+      var ge = document.getElementById('infoGrade'), ce = document.getElementById('infoClass'), ne = document.getElementById('infoNum');
+      g = ge ? String(ge.value || '').trim() : ''; c = ce ? String(ce.value || '').trim() : ''; n = ne ? String(ne.value || '').trim() : '';
+      if (g && !/^\d{1,2}$/.test(g)) { showErr('학년은 숫자로 입력해 주세요.'); return; }
+      if (c && !/^\d{1,2}$/.test(c)) { showErr('반은 숫자로 입력해 주세요.'); return; }
+      if (n && !/^\d{1,2}$/.test(n)) { showErr('번호는 숫자로 입력해 주세요.'); return; }
+    }
+    state.infoSaving = true;
+    state.infoError = '';
+    if (errEl) { errEl.style.display = 'none'; }
+    var btn = document.querySelector('[data-action="info-save"]');
+    if (btn) { btn.disabled = true; btn.textContent = '저장 중...'; }
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.infoSaving = false;
+        state.data = normalizeData(res);
+        var up = res.updatedProfile || {};
+        var newLabel = String(up.nickname || nick);
+        state.currentUser.label = newLabel;
+        if (state.currentUser.role !== 'teacher') {
+          state.currentUser.grade = String(up.grade || '');
+          state.currentUser.cls = String(up.cls || '');
+          state.currentUser.num = String(up.num || '');
+        }
+        try { localStorage.setItem(USER_KEY, JSON.stringify(state.currentUser)); } catch (e) {}
+        state.infoEditOpen = false;
+        state.infoError = '';
+        state.decoDraftKey = '';
+        render();
+        if (res.duplicateWarning) toast('내 정보를 수정했어요. 같은 이름을 쓰는 이용자가 있어요 — 동명이인이라면 학년·반·번호를 함께 확인해 주세요.');
+        else toast('내 정보를 수정했어요.');
+      })
+      .withFailureHandler(function (err) {
+        state.infoSaving = false;
+        showErr(failText(err));
+        var b = document.querySelector('[data-action="info-save"]');
+        if (b) { b.disabled = false; b.textContent = '수정 저장'; }
+      })
+      .updateMyProfileInfo({ userKey: u.id, currentPin: pin, newNickname: nick, grade: g, cls: c, num: n });
+  }
+
+  /* ---------- v5.8 관리자 숨김 / 숨김 해제 ---------- */
+  function doAdminToggleHidden(targetType, targetId, isHidden) {
+    if (!state.adminPin) { toast('관리자 모드에서만 숨김 처리할 수 있어요.'); return; }
+    if (!targetId) return;
+    google.script.run
+      .withSuccessHandler(function (res) {
+        state.data = normalizeData(res);
+        render();
+        var tg = res.hiddenToggle || {};
+        toast(tg.isHidden ? '숨김 처리했어요.' : '숨김을 해제했어요.');
+      })
+      .withFailureHandler(function (err) { toast('숨김 처리하지 못했어요. (' + failText(err) + ')'); })
+      .adminToggleHidden({ pin: state.adminPin || '', targetType: targetType, targetId: targetId, isHidden: isHidden });
+  }
+
   /* v5.5 ‘로그인’ 탭 — 닉네임 + 4자리 비밀번호만으로 로그인 (학년·반·번호 불필요) */
   function loginSubmit() {
     if (state.authBusy) return;
@@ -4784,15 +5069,16 @@
     if (x.grade && x.cls && x.num) return x.grade + '-' + x.cls + '-' + x.num;
     return '';
   }
+  /* v5.8 날짜·시각 표시 — KST 기준 올해면 '12월 29일 01:19', 해가 바뀌면 '2026년 12월 29일 01:19' */
   function formatDateTimeKo(v) {
     if (!v) return '';
+    var p = kstDateParts(v);
+    if (!p) return String(v).slice(0, 16);
     var d = new Date(v);
-    if (isNaN(d.getTime())) return String(v).slice(0, 16);
-    try {
-      return d.toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Seoul' });
-    } catch (e) {
-      return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-    }
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    var hh = pad2(k.getUTCHours()), mm = pad2(k.getUTCMinutes());
+    var today = kstDateParts(new Date().toISOString()) || {};
+    return ((today.year && p.year !== today.year) ? (p.year + '년 ') : '') + p.month + '월 ' + p.day + '일 ' + hh + ':' + mm;
   }
   /* v5.5 이용자 직접 등록 — 학생 / 교사 선택 토글 (입력값 유지용 DOM 토글) */
   function pickDirectRole(role) {
@@ -4934,8 +5220,9 @@
         state.userPins = null;
         state.pinReveal = {};
         state.userPinsError = '';
-        render();
         toast('관리자 모드가 켜졌습니다.');
+        /* v5.8 관리자 시점 데이터(숨김 항목 원문 포함)를 다시 받아온다 */
+        loadData();
       })
       .withFailureHandler(function (err) { toast('확인하지 못했습니다. (' + failText(err) + ')'); })
       .verifyAdminPin(pin);
@@ -4948,8 +5235,9 @@
     state.userPinsError = '';
     state.pinReveal = {};
     if (state.view === 'users') state.view = 'profile';
-    render();
     toast('관리자 모드를 해제했습니다.');
+    /* v5.8 관리자 해제 → 숨김 항목은 다시 마스킹된 데이터로 */
+    loadData();
   }
 
   /* ---------- 관리자: 학생 전체 삭제 · 예시/전체 초기화 ---------- */
@@ -5732,6 +6020,11 @@
       case 'question-tab': state.questionTab = el.getAttribute('data-tab') || 'character'; renderModal(); break;
       case 'question-pick': pickQuestion(el.getAttribute('data-question') || ''); break;
       case 'admin-rename-open': openRename(el.getAttribute('data-label'), el.getAttribute('data-sid')); break;
+      case 'info-edit-toggle': toggleInfoEdit(); break;
+      case 'info-save': saveMyInfo(); break;
+      case 'note-hide': doAdminToggleHidden('note', el.getAttribute('data-note-id') || '', el.getAttribute('data-hidden') === '1'); break;
+      case 'comment-hide': doAdminToggleHidden('comment', el.getAttribute('data-comment-id') || '', el.getAttribute('data-hidden') === '1'); break;
+      case 'item-hide': doAdminToggleHidden('item', el.getAttribute('data-item-id') || '', el.getAttribute('data-hidden') === '1'); break;
       case 'rename-close': closeRename(); break;
       case 'rename-save': saveRename(); break;
       case 'admin-student-delete': askAdminStudentDelete(el.getAttribute('data-label'), el.getAttribute('data-sid')); break;
@@ -5797,7 +6090,7 @@
       case 'admin-teacher-add': doAdminAddTeacher(el.getAttribute('data-label') || '', '', el.getAttribute('data-user-key') || ''); break;
       case 'admin-teacher-add-form': addTeacherFromForm(); break;
       case 'admin-teacher-remove': askAdminRemoveTeacher(el.getAttribute('data-user-key') || '', el.getAttribute('data-label') || ''); break;
-      case 'admin-user-rename': openRename(el.getAttribute('data-label') || '', el.getAttribute('data-sid') || ''); break;
+      case 'admin-user-rename': openRename(el.getAttribute('data-label') || '', el.getAttribute('data-sid') || '', el.getAttribute('data-key') || ''); break;
       case 'pin-change-toggle': togglePinChange(); break;
       case 'change-pin': changeMyPin(); break;
       case 'user-pin-toggle': toggleUserPinReveal(el.getAttribute('data-key') || ''); break;
@@ -5821,7 +6114,7 @@
     } else if (t.id === 'pinInput') {
       e.preventDefault();
       doAdminOn();
-    } else if (t.id === 'renameInput') {
+    } else if (t.id === 'renameInput' || t.id === 'renameGrade' || t.id === 'renameClass' || t.id === 'renameNum') {
       e.preventDefault();
       saveRename();
     } else if (t.id === 'teacherNickInput' || t.id === 'teacherNoteInput') {
@@ -5847,8 +6140,11 @@
       state.loginNick = t.value || '';
       return;
     }
-    // v5.1 개인 4자리 비밀번호 입력은 숫자만 4자리까지 (v5.5 로그인·직접 등록 비밀번호 포함)
-    if (t && (t.id === 'inPin' || t.id === 'inOldPin' || t.id === 'inNewPin' || t.id === 'loginPin' || t.id === 'directPin')) {
+    /* v5.8 내 정보 수정 · 이용자 정보 수정 — 닉네임 중복 참고 안내 */
+    if (t && t.id === 'infoNick') { refreshInfoDupHint(); return; }
+    if (t && t.id === 'renameInput') { refreshRenameDupHint(); return; }
+    // v5.1 개인 4자리 비밀번호 입력은 숫자만 4자리까지 (v5.5 로그인·직접 등록 비밀번호 포함 · v5.8 내 정보 수정 포함)
+    if (t && (t.id === 'inPin' || t.id === 'inOldPin' || t.id === 'inNewPin' || t.id === 'loginPin' || t.id === 'directPin' || t.id === 'infoPin')) {
       var digits = String(t.value || '').replace(/\D/g, '').slice(0, 4);
       if (digits !== String(t.value || '')) {
         t.value = digits;
