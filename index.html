@@ -1394,49 +1394,79 @@
     .shelf-hidden-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 2; background: #FEECEC; color: #B91C1C; border: 1px solid #FCA5A5; border-radius: 999px; padding: 0 6px; font-size: .58rem; font-weight: 800; line-height: 1.6; white-space: nowrap; }
     .spine-btn.is-hidden-admin img, .spine-btn.is-hidden-admin .spine-fallback, .cover-btn.is-hidden-admin img, .cover-btn.is-hidden-admin .cover-fallback-card { filter: grayscale(.6) opacity(.75); }
 
-    /* ---------- v5.8.4 월별 독서 아카이브 — 프로필의 스위스 아카이브 인덱스 그리드 ---------- */
-    .arc-card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 4px; margin: 0 0 22px; overflow: hidden; }
-    .arc-top { display: flex; align-items: baseline; gap: 8px; padding: 15px 16px 0; }
-    .arc-kicker { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: .14em; color: #94A3B8; text-transform: uppercase; }
-    .arc-title { font-size: .95rem; font-weight: 800; letter-spacing: -.03em; color: #0F172A; word-break: keep-all; }
-    .arc-bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid #E5E7EB; }
-    .arc-nav { display: inline-flex; align-items: center; gap: 2px; }
-    .arc-arrow { width: 28px; height: 28px; border: 1px solid #E5E7EB; border-radius: 4px; background: #fff; color: #334155; font-family: inherit; font-size: 17px; line-height: 1; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-    .arc-arrow:hover:not(:disabled) { background: #F8FAFC; }
-    .arc-arrow:disabled { opacity: .28; cursor: default; }
-    .arc-month { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 16px; font-weight: 700; letter-spacing: -.02em; color: #0F172A; font-variant-numeric: tabular-nums; padding: 0 8px; min-width: 86px; text-align: center; }
-    .arc-meta { margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; font-weight: 600; color: #64748B; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .arc-all-btn { border: 1px solid #E5E7EB; background: #fff; color: #475569; border-radius: 4px; font-family: inherit; font-size: 11px; font-weight: 700; padding: 5px 9px; cursor: pointer; line-height: 1.3; white-space: nowrap; }
-    .arc-all-btn:hover { background: #F8FAFC; }
-    .arc-all-btn.active { background: #0F172A; border-color: #0F172A; color: #fff; }
-    .arc-pills { display: flex; gap: 6px; padding: 9px 16px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid #E5E7EB; }
-    .arc-pills::-webkit-scrollbar { display: none; }
-    .arc-pill { flex: 0 0 auto; border: 1px solid #E5E7EB; background: #fff; color: #64748B; border-radius: 999px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; padding: 4px 10px; cursor: pointer; font-variant-numeric: tabular-nums; line-height: 1.4; }
-    .arc-pill:hover { background: #F8FAFC; }
-    .arc-pill.active { background: #0F172A; border-color: #0F172A; color: #fff; }
-    .arc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .arc-cell { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 5 / 6; min-width: 0; padding: 24px 10px 12px; border: none; border-right: 1px solid #E5E7EB; border-bottom: 1px solid #E5E7EB; background: #FFFFFF; cursor: pointer; font-family: inherit; overflow: hidden; }
-    .arc-cell:nth-child(4n) { border-right: none; }
-    .arc-cell:hover { background: #FAFAFA; }
-    .arc-num { position: absolute; top: 8px; left: 9px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; font-weight: 600; color: #94A3B8; letter-spacing: .02em; font-variant-numeric: tabular-nums; line-height: 1; }
-    .arc-thumb { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; min-width: 0; }
-    .arc-thumb img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 1px; box-shadow: 0 3px 8px rgba(15, 23, 42, .16); transition: transform .16s ease; }
-    .arc-cell:hover .arc-thumb img { transform: translateY(-2px); }
-    .arc-fallback { width: 62%; max-width: 64px; height: 86%; border-radius: 2px; padding: 8px 6px; display: flex; align-items: flex-start; justify-content: flex-start; overflow: hidden; box-shadow: 0 3px 8px rgba(15, 23, 42, .16); text-align: left; }
-    .arc-fallback span { font-size: .6rem; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; word-break: keep-all; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
-    .arc-dot { position: absolute; top: 8px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: #1DE9B6; box-shadow: 0 0 5px rgba(29, 233, 182, .65); }
-    .arc-dot.is-teacher { background: #FF5252; box-shadow: 0 0 5px rgba(255, 82, 82, .65); }
-    .arc-empty { padding: 30px 16px; text-align: center; font-size: .84rem; font-weight: 600; color: #94A3B8; word-break: keep-all; border-bottom: 1px solid #E5E7EB; }
-    .arc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 16px 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 9.5px; font-weight: 600; letter-spacing: .04em; color: #94A3B8; text-transform: uppercase; }
-    .arc-legend { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; text-transform: none; letter-spacing: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif; font-size: .66rem; color: #64748B; }
-    .arc-legend-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #1DE9B6; box-shadow: 0 0 4px rgba(29, 233, 182, .6); }
-    .arc-legend-dot.is-teacher { margin-left: 6px; background: #FF5252; box-shadow: 0 0 4px rgba(255, 82, 82, .6); }
+    /* ---------- v5.8.4 독서 캘린더 — 밀리의 서재 '독서 캘린더' 감성의 하얀 에어리 캘린더 (전용 탭 '캘린더') ---------- */
+    .view-calendar { max-width: 720px; margin: 0 auto; padding: 30px 20px 150px; }
+    .cal-page-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -.04em; margin: 0 0 16px; color: var(--ink); }
+    .cal-panel { background: #FFFFFF; }
+    .cal-monthnav { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 0 0; }
+    .cal-navbtn { width: 36px; height: 36px; border: none; background: transparent; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #18181B; font-family: inherit; font-size: 15px; line-height: 1; cursor: pointer; padding: 0; }
+    .cal-navbtn:hover { background: #F4F4F5; }
+    .cal-month { font-size: 1.18rem; font-weight: 800; letter-spacing: -.02em; color: #18181B; font-variant-numeric: tabular-nums; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; white-space: nowrap; }
+    .cal-count { text-align: center; font-size: 2rem; font-weight: 800; letter-spacing: -.05em; color: #18181B; margin: 18px 0 16px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .cal-count small { font-size: 1.05rem; font-weight: 800; letter-spacing: -.02em; margin-left: 1px; }
+    .cal-filters { display: flex; justify-content: center; gap: 8px; margin: 0 0 16px; flex-wrap: wrap; }
+    .cal-pill { border: 1.5px solid #E4E4E7; background: #fff; color: #71717A; border-radius: 999px; padding: 8px 16px; font-family: inherit; font-size: .86rem; font-weight: 600; letter-spacing: -.01em; cursor: pointer; white-space: nowrap; line-height: 1.25; transition: border-color .15s ease, color .15s ease; }
+    .cal-pill.active { border-color: #18181B; color: #18181B; font-weight: 800; }
+    .cal-weekbar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #F4F4F5; border-radius: 10px; padding: 8px 0; margin: 0 0 4px; }
+    .cal-weekbar span { text-align: center; font-size: .74rem; font-weight: 600; color: #8A8A93; letter-spacing: .02em; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .cal-day { position: relative; display: flex; align-items: flex-start; justify-content: center; min-width: 0; height: 62px; padding: 8px 3px 4px; border: none; border-bottom: 1px solid #F1F5F9; background: #FFFFFF; font-family: inherit; color: inherit; }
+    button.cal-day { cursor: pointer; }
+    .cal-day.is-blank { pointer-events: none; }
+    .cal-num { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 999px; font-size: .84rem; font-weight: 700; color: #BDBDBD; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -.01em; }
+    .cal-num.is-today { background: #18181B; color: #FFFFFF; }
+    .cal-day.is-active { align-items: center; padding: 3px 4px; }
+    .cal-day.is-active:hover { background: #FAFAFA; }
+    .cal-cover { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+    .cal-cover img { max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, .10); background: #F4F4F5; transition: transform .14s ease; }
+    .cal-day.is-active:hover .cal-cover img { transform: translateY(-1px); }
+    .cal-fallback { width: 72%; max-width: 44px; height: 88%; border-radius: 4px; padding: 4px 3px; display: flex; align-items: flex-start; justify-content: flex-start; overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, .10); text-align: left; }
+    .cal-fallback span { font-size: .44rem; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; word-break: keep-all; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+    .cal-badge { position: absolute; right: -3px; bottom: -3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #18181B; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; letter-spacing: 0; box-shadow: 0 0 0 1.5px #fff; }
+    .cal-note-dot { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: #1DE9B6; box-shadow: 0 0 0 1.5px #fff, 0 0 6px rgba(29, 233, 182, .75); }
+    .cal-note-dot.is-teacher { background: #FF5252; box-shadow: 0 0 0 1.5px #fff, 0 0 6px rgba(255, 82, 82, .75); }
+    .cal-empty-note { text-align: center; padding: 26px 12px 4px; font-size: .86rem; font-weight: 600; color: #94A3B8; word-break: keep-all; }
+    .cal-compare { margin-top: 26px; }
+    .cal-cmp-head { font-size: 1.22rem; font-weight: 800; letter-spacing: -.03em; color: #18181B; word-break: keep-all; }
+    .cal-cmp-head b { font-weight: 800; }
+    .cal-cmp-sub { font-size: .84rem; font-weight: 600; color: #8A8A93; margin-top: 6px; word-break: keep-all; }
+    .cal-cmp-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .cal-cmp-row { display: flex; align-items: center; gap: 10px; }
+    .cal-cmp-label { flex: 0 0 30px; font-size: .84rem; font-weight: 700; color: #52525B; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cal-cmp-track { flex: 1 1 auto; height: 26px; background: #F1F1F2; border-radius: 9px; overflow: hidden; min-width: 0; }
+    .cal-cmp-fill { height: 100%; border-radius: 9px; background: #BDBDBD; transition: width .3s ease; }
+    .cal-cmp-fill.is-this { background: linear-gradient(90deg, #9FF2DE, #1DE9B6); }
+    .cal-cmp-val { flex: 0 0 auto; min-width: 30px; text-align: right; font-size: .86rem; font-weight: 700; color: #94A3B8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cal-cmp-val.is-this { color: #18181B; font-weight: 800; }
+    .cal-day-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .cal-day-item { display: flex; align-items: center; gap: 10px; border: 1px solid #F1F5F9; background: #fff; border-radius: 12px; padding: 8px 10px; cursor: pointer; font-family: inherit; text-align: left; width: 100%; }
+    .cal-day-item:hover { background: #FAFAFA; }
+    .cal-day-thumb { flex: 0 0 34px; width: 34px; height: 46px; border-radius: 4px; background: #F4F4F5; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
+    .cal-day-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cal-day-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .cal-day-info b { font-size: .9rem; font-weight: 700; color: var(--ink); word-break: keep-all; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .cal-day-info em { font-style: normal; font-size: .72rem; font-weight: 600; color: #8A8A93; }
     @media (min-width: 640px) {
-      .arc-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-      .arc-cell:nth-child(4n) { border-right: 1px solid #E5E7EB; }
-      .arc-cell:nth-child(6n) { border-right: none; }
-      .arc-cell { aspect-ratio: 4 / 5; }
+      .cal-day { height: 92px; padding: 10px 6px 4px; }
+      .cal-num { font-size: .9rem; min-width: 26px; height: 26px; }
+      .cal-day.is-active { padding: 5px 8px; }
+      .cal-fallback { max-width: 58px; padding: 6px 5px; }
+      .cal-fallback span { font-size: .54rem; }
     }
+    @media (max-width: 560px) {
+      .view-calendar { padding: 24px 14px 140px; }
+    }
+    @media (max-width: 380px) {
+      .nav-btn { padding: 0 13px; font-size: .9rem; }
+      .nav-btn.icon { width: 40px; }
+    }
+    /* 프로필 페이지의 독서 캘린더 바로가기 한 줄 */
+    .cal-shortcut { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 14px; padding: 13px 16px; margin: 0 0 22px; cursor: pointer; font-family: inherit; text-align: left; transition: background .15s ease, border-color .15s ease; }
+    .cal-shortcut:hover { background: #FAFAFA; border-color: #D4D4D8; }
+    .cal-shortcut-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    .cal-shortcut-main b { font-size: .92rem; font-weight: 800; letter-spacing: -.02em; color: #18181B; word-break: keep-all; }
+    .cal-shortcut-meta { font-size: .78rem; font-weight: 600; color: #8A8A93; white-space: nowrap; }
+    .cal-shortcut-arrow { flex: 0 0 auto; font-size: 1rem; font-weight: 700; color: #18181B; }
   </style>
   <!-- GitHub Pages 등 google.script.run 이 없는 환경에서 Apps Script JSON API 로 연결하는 어댑터 -->
   <script>
@@ -1686,8 +1716,10 @@
     directBusy: false,
     _medalCache: null,
     _notedBookCache: null,
-    /* v5.8.4 월별 독서 아카이브 — 선택한 달('YYYY.MM') 또는 'all', 빈 값이면 이번 달(없으면 최신 달) */
-    archiveMonth: '',
+    /* v5.8.4 독서 캘린더 — 선택한 달('YYYY-MM', 빈 값이면 이번 달) · 필터('all'|'shelf'|'notes') · 하루 목록 모달 */
+    calMonth: '',
+    calFilter: 'all',
+    calDay: null,
     /* v5.8.2 캐시 즉시 표시 — 백그라운드 최신화 상태 · 캐시 지문 · 지연된 딥링크 */
     cacheFingerprint: '',
     refreshing: false,
@@ -2996,134 +3028,244 @@
     h += '</section>';
     return h;
   }
-  /* ---------- v5.8.4 월별 독서 아카이브 — 내 책장·독서노트를 KST 월(YYYY.MM)로 묶어 스위스 인덱스 그리드로 ---------- */
-  function archiveMonthKeyOf(v) {
+  /* ---------- v5.8.4 독서 캘린더 — 내 책장·독서노트를 KST 날짜별로 묶어 밀리 '독서 캘린더' 감성으로 보여 준다 ---------- */
+  function calMonthKeyOf(v) {
     var p = kstDateParts(v);
-    return p ? (p.year + '.' + pad2(p.month)) : '';
+    return p ? (p.year + '-' + pad2(p.month)) : '';
   }
-  function arcFallbackHtml(title, authors) {
+  function calShiftMonth(mk, delta) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(mk || ''));
+    if (!m) return mk;
+    var y = parseInt(m[1], 10), mo = parseInt(m[2], 10) + delta;
+    while (mo < 1) { mo += 12; y--; }
+    while (mo > 12) { mo -= 12; y++; }
+    return y + '-' + pad2(mo);
+  }
+  function calYearMonthOf(mk) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(mk || ''));
+    return m ? { y: parseInt(m[1], 10), m: parseInt(m[2], 10) } : { y: 2026, m: 1 };
+  }
+  function calMonthTitle(mk) {
+    var ym = calYearMonthOf(mk);
+    return ym.y + '년 ' + ym.m + '월';
+  }
+  function calFallbackHtml(title, authors) {
     var c = spinePaletteFor(String(title || '') + '|' + String(authors || ''));
-    return '<span class="arc-fallback" style="background:' + c.bg + ';color:' + c.fg + '"><span>' + esc(title || '제목 없음') + '</span></span>';
+    return '<span class="cal-fallback" style="background:' + c.bg + ';color:' + c.fg + '"><span>' + esc(title || '제목 없음') + '</span></span>';
   }
-  window.__arcFallbackHtml = arcFallbackHtml;
-  /* 내 책장 도서(studentId) + 내 독서노트(authorNickname)를 KST 기준 월별로 묶는다. 숨김 항목은 일반 화면에서 뺀다. */
-  function archiveDataFor(u) {
-    var byMonth = {}, keys = [];
-    if (!u) return { months: [], byMonth: {} };
-    function ensure(mk) {
-      if (!byMonth[mk]) { byMonth[mk] = { key: mk, cells: [], byIsbn: {}, noteCount: 0 }; keys.push(mk); }
-      return byMonth[mk];
-    }
+  window.__calFallbackHtml = calFallbackHtml;
+  /* 내 책장 도서(studentId) + 내 독서노트(authorNickname)를 KST 날짜(YYYY-MM-DD)별로 병합 — 같은 날 같은 책은 하나로 합친다. */
+  function calendarDataFor(u) {
+    var days = {}, itemByIsbn = {};
+    if (!u) return { days: {}, months: [] };
     (state.data.items || []).forEach(function (it) {
       if (String(it.studentId || '') !== String(u.id)) return;
       if (it.isHidden && !state.adminPin) return;
       var isbn = String(it.isbn13 || (it.book && it.book.isbn13) || '').trim();
-      var mk = archiveMonthKeyOf(it.createdAt);
-      if (!mk || !isbn) return;
-      var m = ensure(mk);
-      if (m.byIsbn[isbn]) return;
+      if (isbn && it.itemId) itemByIsbn[isbn] = it.itemId;
+    });
+    function addEntry(date, isbn, patch) {
+      if (!date || !isbn) return;
+      if (!days[date]) days[date] = { entries: [], byIsbn: {} };
+      var d = days[date], e = d.byIsbn[isbn];
+      if (!e) {
+        e = { isbn: isbn, title: '', authors: '', coverUrl: '', itemId: '', noteId: '', item: false, note: false, teacherLiked: false, createdAt: '' };
+        d.byIsbn[isbn] = e;
+        d.entries.push(e);
+      }
+      if (patch.title) e.title = patch.title;
+      if (patch.authors) e.authors = patch.authors;
+      if (patch.coverUrl) e.coverUrl = patch.coverUrl;
+      if (patch.itemId) e.itemId = patch.itemId;
+      if (patch.noteId) e.noteId = patch.noteId;
+      if (patch.item) e.item = true;
+      if (patch.note) e.note = true;
+      if (patch.teacherLiked) e.teacherLiked = true;
+      if (patch.createdAt && (!e.createdAt || String(patch.createdAt) < e.createdAt)) e.createdAt = patch.createdAt;
+    }
+    (state.data.items || []).forEach(function (it) {
+      if (String(it.studentId || '') !== String(u.id)) return;
+      if (it.isHidden && !state.adminPin) return;
       var b = it.book || {};
-      var cell = { isbn: isbn, title: b.title || '제목 없음', authors: b.authors || '', coverUrl: b.coverUrl || '', itemId: it.itemId || '', note: null, noteId: '', teacherLiked: false, createdAt: it.createdAt || '' };
-      m.byIsbn[isbn] = cell;
-      m.cells.push(cell);
+      var isbn = String(it.isbn13 || b.isbn13 || '').trim();
+      var dt = kstDateParts(it.createdAt);
+      if (!dt || !isbn) return;
+      addEntry(dt.date, isbn, { title: b.title || '제목 없음', authors: b.authors || '', coverUrl: b.coverUrl || '', itemId: it.itemId || '', item: true, createdAt: it.createdAt || '' });
     });
     (state.data.notes || []).forEach(function (n) {
       if (String(n.authorNickname || '').trim() !== String(u.label || '').trim()) return;
       if (n.isHidden && !state.adminPin) return;
-      var isbn = String(n.isbn || (n.book && n.book.isbn13) || '').trim();
-      var mk = archiveMonthKeyOf(n.createdAt);
-      if (!mk || !isbn) return;
-      var m = ensure(mk);
-      m.noteCount++;
-      var cell = m.byIsbn[isbn];
-      if (!cell) {
-        var b = n.book || {};
-        cell = { isbn: isbn, title: n.bookTitle || b.title || '제목 없음', authors: b.authors || '', coverUrl: b.coverUrl || '', itemId: '', note: null, noteId: '', teacherLiked: false, createdAt: n.createdAt || '' };
-        m.byIsbn[isbn] = cell;
-        m.cells.push(cell);
-      }
-      cell.note = n;
-      if (!cell.noteId) cell.noteId = n.noteId || '';
-      if (n.teacherLiked === true) cell.teacherLiked = true;
+      var b = n.book || {};
+      var isbn = String(n.isbn || b.isbn13 || '').trim();
+      var dt = kstDateParts(n.createdAt);
+      if (!dt || !isbn) return;
+      addEntry(dt.date, isbn, { title: n.bookTitle || b.title || '제목 없음', authors: b.authors || '', coverUrl: b.coverUrl || '', itemId: itemByIsbn[isbn] || '', noteId: n.noteId || '', note: true, teacherLiked: n.teacherLiked === true, createdAt: n.createdAt || '' });
     });
-    keys.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });   /* 최신 달이 먼저 */
-    keys.forEach(function (k) {
-      byMonth[k].cells.sort(function (a, b) { return String(a.createdAt).localeCompare(String(b.createdAt)); });
+    Object.keys(days).forEach(function (date) {
+      days[date].entries.sort(function (a, b) { return String(a.createdAt).localeCompare(String(b.createdAt)); });
     });
-    return { months: keys, byMonth: byMonth };
+    var monthSet = {};
+    Object.keys(days).forEach(function (date) { monthSet[date.slice(0, 7)] = 1; });
+    return { days: days, months: Object.keys(monthSet).sort().reverse() };
   }
-  function openArchiveCell(itemId, noteId) {
+  function calEntryMatches(e, filter) {
+    if (filter === 'shelf') return e.item === true;
+    if (filter === 'notes') return e.note === true;
+    return true;
+  }
+  function calFilteredEntries(data, date, filter) {
+    var d = data.days[date];
+    if (!d) return [];
+    return d.entries.filter(function (e) { return calEntryMatches(e, filter); });
+  }
+  function calMonthCount(data, mk, filter) {
+    var isbns = {};
+    Object.keys(data.days).forEach(function (date) {
+      if (date.slice(0, 7) !== mk) return;
+      data.days[date].entries.forEach(function (e) { if (calEntryMatches(e, filter)) isbns[e.isbn] = 1; });
+    });
+    return Object.keys(isbns).length;
+  }
+  function calMonthNoteCount(data, mk, filter) {
+    if (filter === 'shelf') return 0;
+    var n = 0;
+    Object.keys(data.days).forEach(function (date) {
+      if (date.slice(0, 7) !== mk) return;
+      data.days[date].entries.forEach(function (e) { if (e.note) n++; });
+    });
+    return n;
+  }
+  function calDayModalHtml() {
+    var cd = state.calDay || {};
+    var parts = String(cd.date || '').split('-');
+    var wd = ['일', '월', '화', '수', '목', '금', '토'];
+    var dow = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)).getDay();
+    var title = parseInt(parts[1], 10) + '월 ' + parseInt(parts[2], 10) + '일 ' + wd[dow] + '요일';
+    var h = '<div class="modal-bg" data-cal-bg="1"><div class="modal small" role="dialog" aria-modal="true">' +
+      '<button type="button" class="modal-x" data-action="cal-close" aria-label="닫기">×</button>' +
+      '<div class="modal-head"><h3>' + esc(title) + '</h3></div>' +
+      '<div class="cal-day-list">';
+    (cd.entries || []).forEach(function (e) {
+      var meta = [e.item ? '책장 등록' : '', e.note ? '독서노트' : '', e.teacherLiked ? '선생님 추천' : ''].filter(Boolean).join(' · ');
+      h += '<button type="button" class="cal-day-item" data-action="cal-open-entry" data-item-id="' + esc(e.itemId || '') + '" data-note-id="' + esc(e.noteId || '') + '">' +
+        '<span class="cal-day-thumb">' + (e.coverUrl ? '<img src="' + esc(e.coverUrl) + '" alt="" onerror="this.remove()">' : '') + '</span>' +
+        '<span class="cal-day-info"><b>' + esc(e.title) + '</b><em>' + esc(meta) + '</em></span></button>';
+    });
+    h += '</div></div></div>';
+    return h;
+  }
+  function openCalDay(date) {
+    var u = state.currentUser;
+    if (!u || !date) return;
+    var data = calendarDataFor(u);
+    var filter = state.calFilter || 'all';
+    var entries = calFilteredEntries(data, date, filter);
+    if (!entries.length) return;
+    if (entries.length === 1) { openCalEntry(entries[0].itemId, entries[0].noteId); return; }
+    state.calDay = { date: date, entries: entries };
+    renderModal();
+  }
+  function openCalEntry(itemId, noteId) {
+    state.calDay = null;
+    renderModal();
     if (itemId && findItem(itemId)) { openDetail(itemId); return; }
     if (noteId) { openNoteFromDetail(noteId); return; }
     if (itemId) openDetail(itemId);
   }
-  function readingArchiveHtml(u) {
-    if (!u) return '';
-    var data = archiveDataFor(u);
-    var months = data.months;
-    var curK = archiveMonthKeyOf(new Date().toISOString());
-    var sel = state.archiveMonth || '';
-    if (sel !== 'all' && months.indexOf(sel) < 0) sel = (months.indexOf(curK) >= 0) ? curK : (months[0] || '');
-    var cells = [], noteCount = 0, label = curK;
-    if (sel === 'all') {
-      label = 'ALL';
-      months.forEach(function (mk) {
-        data.byMonth[mk].cells.forEach(function (c) { cells.push(c); });
-        noteCount += data.byMonth[mk].noteCount;
-      });
-    } else if (sel) {
-      label = sel;
-      cells = data.byMonth[sel].cells.slice();
-      noteCount = data.byMonth[sel].noteCount;
+  function viewCalendar() {
+    var u = state.currentUser;
+    if (!u) {
+      return '<div class="view-calendar"><h1 class="cal-page-title">독서 캘린더</h1>' +
+        emptyStateHtml('로그인하면 독서 캘린더가 열려요.', '프로필 탭에서 로그인해 주세요.') + '</div>';
     }
-    var idx = months.indexOf(sel);
-    /* months 는 최신이 먼저 — 왼쪽(‹)이 더 오래된 달, 오른쪽(›)이 더 최근 달 */
-    var olderKey = (idx >= 0 && idx < months.length - 1) ? months[idx + 1] : '';
-    var newerKey = (idx > 0) ? months[idx - 1] : '';
-    var bookCount = cells.length;
+    var data = calendarDataFor(u);
+    var nowK = calMonthKeyOf(new Date().toISOString());
+    var mk = /^\d{4}-\d{2}$/.test(String(state.calMonth || '')) ? state.calMonth : nowK;
+    var filter = state.calFilter === 'shelf' || state.calFilter === 'notes' ? state.calFilter : 'all';
+    var ym = calYearMonthOf(mk);
+    var firstDow = new Date(ym.y, ym.m - 1, 1).getDay();
+    var daysInMonth = new Date(ym.y, ym.m, 0).getDate();
+    var totalCount = calMonthCount(data, mk, filter);
+    var todayK = (kstDateParts(new Date().toISOString()) || {}).date || '';
 
-    var h = '<section class="arc-card" id="readingArchive" aria-label="월별 독서 아카이브">';
-    h += '<div class="arc-top"><span class="arc-kicker">Reading Index</span><span class="arc-title">월별 독서 아카이브</span></div>';
-    h += '<div class="arc-bar">' +
-      '<div class="arc-nav">' +
-        '<button type="button" class="arc-arrow" data-action="arc-month" data-month="' + esc(olderKey) + '"' + (olderKey ? '' : ' disabled') + ' aria-label="이전 달">‹</button>' +
-        '<span class="arc-month">' + esc(label) + '</span>' +
-        '<button type="button" class="arc-arrow" data-action="arc-month" data-month="' + esc(newerKey) + '"' + (newerKey ? '' : ' disabled') + ' aria-label="다음 달">›</button>' +
-      '</div>' +
-      '<span class="arc-meta">' + bookCount + '권 · ' + noteCount + '노트</span>' +
-      '<button type="button" class="arc-all-btn' + (sel === 'all' ? ' active' : '') + '" data-action="arc-month" data-month="all" aria-pressed="' + (sel === 'all' ? 'true' : 'false') + '">전체</button>' +
-    '</div>';
-    if (months.length) {
-      h += '<div class="arc-pills" role="group" aria-label="월 선택">';
-      months.forEach(function (mk) {
-        h += '<button type="button" class="arc-pill' + (sel === mk ? ' active' : '') + '" data-action="arc-month" data-month="' + esc(mk) + '" aria-pressed="' + (sel === mk ? 'true' : 'false') + '">' + esc(mk) + '</button>';
-      });
-      h += '<button type="button" class="arc-pill' + (sel === 'all' ? ' active' : '') + '" data-action="arc-month" data-month="all" aria-pressed="' + (sel === 'all' ? 'true' : 'false') + '">전체</button>';
-      h += '</div>';
+    var h = '<div class="view-calendar"><h1 class="cal-page-title">독서 캘린더</h1><div class="cal-panel">';
+    h += '<div class="cal-monthnav">' +
+      '<button type="button" class="cal-navbtn" data-action="cal-month" data-dir="-1" aria-label="이전 달">◀</button>' +
+      '<span class="cal-month">' + esc(calMonthTitle(mk)) + '</span>' +
+      '<button type="button" class="cal-navbtn" data-action="cal-month" data-dir="1" aria-label="다음 달">▶</button>' +
+      '</div>';
+    h += '<div class="cal-count">' + totalCount + '<small>권</small></div>';
+    h += '<div class="cal-filters" role="group" aria-label="달력 필터">' +
+      [['all', '전체'], ['shelf', '책장 등록'], ['notes', '독서노트']].map(function (f) {
+        return '<button type="button" class="cal-pill' + (filter === f[0] ? ' active' : '') + '" data-action="cal-filter" data-filter="' + f[0] + '" aria-pressed="' + (filter === f[0] ? 'true' : 'false') + '">' + f[1] + '</button>';
+      }).join('') + '</div>';
+    h += '<div class="cal-weekbar" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>';
+    var cells = [];
+    for (var b = 0; b < firstDow; b++) cells.push('<div class="cal-day is-blank" aria-hidden="true"></div>');
+    for (var d = 1; d <= daysInMonth; d++) {
+      var date = mk + '-' + pad2(d);
+      var entries = calFilteredEntries(data, date, filter);
+      var isToday = date === todayK;
+      if (entries.length) {
+        var e0 = entries[0];
+        var anyNote = false, anyLiked = false;
+        entries.forEach(function (en) { if (en.note) anyNote = true; if (en.teacherLiked) anyLiked = true; });
+        var tip = ym.m + '월 ' + d + '일 · ' + entries.map(function (en) { return en.title + (en.note ? ' (독서노트)' : ''); }).join(', ');
+        var thumb = e0.coverUrl
+          ? '<img src="' + esc(e0.coverUrl) + '" alt="' + esc(e0.title) + ' 표지" loading="lazy" data-title="' + esc(e0.title) + '" data-authors="' + esc(e0.authors) + '" onerror="this.onerror=null;this.outerHTML=window.__calFallbackHtml(this.dataset.title,this.dataset.authors)">'
+          : calFallbackHtml(e0.title, e0.authors);
+        cells.push('<button type="button" class="cal-day is-active" data-action="cal-open" data-date="' + esc(date) + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + ' · 자세히 보기">' +
+          '<span class="cal-cover">' + thumb +
+            (anyNote ? '<span class="cal-note-dot' + (anyLiked ? ' is-teacher' : '') + '" aria-hidden="true"></span>' : '') +
+            (entries.length > 1 ? '<span class="cal-badge" aria-hidden="true">' + entries.length + '</span>' : '') +
+          '</span></button>');
+      } else {
+        cells.push('<div class="cal-day"><span class="cal-num' + (isToday ? ' is-today' : '') + '">' + d + '</span></div>');
+      }
     }
-    if (cells.length) {
-      h += '<div class="arc-grid">';
-      cells.forEach(function (c, i) {
-        var num = '#' + (i < 9 ? '0' : '') + (i + 1);
-        var tip = c.title + (c.note ? ' · 독서노트' : '') + (c.teacherLiked ? ' · 선생님 추천' : '');
-        var thumb = c.coverUrl
-          ? '<span class="arc-thumb"><img src="' + esc(c.coverUrl) + '" alt="' + esc(c.title) + ' 표지" loading="lazy" data-title="' + esc(c.title) + '" data-authors="' + esc(c.authors) + '" onerror="this.onerror=null;this.parentNode.outerHTML=window.__arcFallbackHtml(this.dataset.title,this.dataset.authors)"></span>'
-          : arcFallbackHtml(c.title, c.authors);
-        h += '<button type="button" class="arc-cell" data-action="arc-open" data-item-id="' + esc(c.itemId || '') + '" data-note-id="' + esc(c.noteId || '') + '" title="' + esc(tip) + '" aria-label="' + esc(c.title) + ' ' + (c.itemId ? '책 상세 보기' : '독서노트 보기') + '">' +
-          '<span class="arc-num">' + num + '</span>' +
-          (c.note ? '<span class="arc-dot' + (c.teacherLiked ? ' is-teacher' : '') + '" aria-hidden="true"></span>' : '') +
-          thumb +
-          '</button>';
-      });
-      h += '</div>';
-    } else {
-      h += '<div class="arc-empty">아직 기록이 없어요</div>';
-    }
-    h += '<div class="arc-foot"><span>Booklog Index</span>' +
-      '<span class="arc-legend"><i class="arc-legend-dot"></i>독서노트 <i class="arc-legend-dot is-teacher"></i>추천</span>' +
-      '<span>' + esc(label) + (bookCount ? ' · ' + bookCount + '권' : '') + '</span></div>';
-    h += '</section>';
+    var tail = (7 - ((firstDow + daysInMonth) % 7)) % 7;
+    for (var t = 0; t < tail; t++) cells.push('<div class="cal-day is-blank" aria-hidden="true"></div>');
+    h += '<div class="cal-grid">' + cells.join('') + '</div>';
+    if (totalCount === 0) h += '<div class="cal-empty-note">아직 기록이 없어요</div>';
+
+    /* 이번 달 vs 지난달 비교 바 */
+    var prevMk = calShiftMonth(mk, -1);
+    var prevCount = calMonthCount(data, prevMk, filter);
+    var prevYm = calYearMonthOf(prevMk);
+    var maxV = Math.max(totalCount, prevCount, 1);
+    var thisW = Math.round(totalCount / maxV * 100);
+    var prevW = Math.round(prevCount / maxV * 100);
+    var headLabel = (mk === nowK) ? '이번 달' : (ym.m + '월');
+    var sub;
+    if (totalCount === 0 && prevCount === 0) sub = '이번 달 독서를 시작해 보세요!';
+    else if (totalCount > 0 && prevCount === 0) sub = '지난달보다 ' + totalCount + '권 더 읽었어요';
+    else if (totalCount === 0) sub = '지난달에는 ' + prevCount + '권 읽었어요';
+    else if (totalCount > prevCount) sub = '지난달보다 ' + (totalCount - prevCount) + '권 더 읽었어요';
+    else if (totalCount < prevCount) sub = '지난달보다 ' + (prevCount - totalCount) + '권 적게 읽었어요';
+    else sub = '지난달과 같은 ' + totalCount + '권이에요';
+    h += '<div class="cal-compare">' +
+      '<div class="cal-cmp-head">' + esc(headLabel) + ' <b>' + totalCount + '권</b> 기록했어요</div>' +
+      '<div class="cal-cmp-sub">' + esc(sub) + '</div>' +
+      '<div class="cal-cmp-rows">' +
+        '<div class="cal-cmp-row"><span class="cal-cmp-label">' + ym.m + '월</span><div class="cal-cmp-track"><div class="cal-cmp-fill is-this" style="width:' + thisW + '%"></div></div><span class="cal-cmp-val is-this">' + totalCount + '권</span></div>' +
+        '<div class="cal-cmp-row"><span class="cal-cmp-label">' + prevYm.m + '월</span><div class="cal-cmp-track"><div class="cal-cmp-fill" style="width:' + prevW + '%"></div></div><span class="cal-cmp-val">' + prevCount + '권</span></div>' +
+      '</div></div>';
+    h += '</div></div>';
     return h;
+  }
+  /* 프로필 페이지 — 독서 캘린더 바로가기 한 줄 (전체 달력은 '캘린더' 탭에서) */
+  function calendarShortcutHtml(u) {
+    if (!u) return '';
+    var data = calendarDataFor(u);
+    var nowK = calMonthKeyOf(new Date().toISOString());
+    var mk = nowK;
+    if (!calMonthCount(data, nowK, 'all') && data.months.length) mk = data.months[0];
+    var books = calMonthCount(data, mk, 'all');
+    var notes = calMonthNoteCount(data, mk, 'all');
+    var m = calYearMonthOf(mk).m;
+    return '<button type="button" class="cal-shortcut" data-action="nav" data-view="calendar" aria-label="독서 캘린더 열기">' +
+      '<span class="cal-shortcut-main"><b>' + m + '월 독서 캘린더</b><span class="cal-shortcut-meta">' + books + '권 · ' + notes + '노트</span></span>' +
+      '<span class="cal-shortcut-arrow" aria-hidden="true">→</span></button>';
   }
 
   function viewProfile() {
@@ -3205,8 +3347,8 @@
         (rank ? '<div class="profile-rank-chip">현재 독서노트 ' + rank.rank + '위 ' + rank.medal + '</div>' : '') +
       '</div>' +
       '<button type="button" class="text-btn profile-logout" data-action="logout"><span class="logout-full">다른 이름으로 로그인</span><span class="logout-short">계정 전환</span></button></div>';
-    /* v5.8.4 내 프로필 바로 아래 — 월별 독서 아카이브(스위스 인덱스 그리드) */
-    h += readingArchiveHtml(u);
+    /* v5.8.4 내 프로필 바로 아래 — 독서 캘린더 탭 바로가기 한 줄 */
+    h += calendarShortcutHtml(u);
     /* v5.5 교사 가입 직후 ‘선생님 승인 요청’ — 승인 전에만 보인다 */
     if (pendingTeacher) {
       h += '<div class="teacher-request-box">' +
@@ -4730,6 +4872,7 @@
     var h = '<nav class="bottom-nav" aria-label="주요 메뉴">';
     h += '<button type="button" class="nav-btn' + (active === 'shelf' ? ' active' : '') + '" data-action="nav" data-view="shelf">책장</button>';
     h += '<button type="button" class="nav-btn' + (active === 'notes' ? ' active' : '') + '" data-action="nav" data-view="notes">독서노트</button>';
+    if (state.currentUser) h += '<button type="button" class="nav-btn' + (active === 'calendar' ? ' active' : '') + '" data-action="nav" data-view="calendar">캘린더</button>';
     h += '<button type="button" class="nav-btn icon' + (active === 'search' ? ' active' : '') + '" data-action="nav" data-view="search" aria-label="책 검색">' + iconSearch() + '</button>';
     h += '<button type="button" class="nav-btn icon' + (active === 'profile' ? ' active' : '') + '" data-action="nav" data-view="profile" aria-label="프로필">' + iconUser() + '</button>';
     h += '</nav>';
@@ -4749,6 +4892,7 @@
 
   function renderModal() {
     var root = document.getElementById('modalRoot');
+    if (state.calDay) { root.innerHTML = calDayModalHtml(); return; }
     if (state.ticketModal) { root.innerHTML = ticketModalHtml(); scheduleEmojiOpticalCenter(); return; }
     if (state.questionModal) { root.innerHTML = questionModalHtml(); return; }
     if (state.renameTarget) { root.innerHTML = renameModalHtml(); return; }
@@ -4783,6 +4927,7 @@
     } else {
       var banner = adminBannerHtml();
       if (state.view === 'notes') app.innerHTML = banner + viewNotes();
+      else if (state.view === 'calendar') app.innerHTML = banner + viewCalendar();
       else if (state.view === 'search') app.innerHTML = banner + viewSearch();
       else if (state.view === 'profile') app.innerHTML = banner + viewProfile();
       else if (state.view === 'users') app.innerHTML = banner + viewUsers();
@@ -4817,6 +4962,8 @@
   function setView(view) {
     state.pendingDeepLink = '';
     if (view === 'users' && !state.adminPin) { toast('관리자 비밀번호 인증 후에만 열 수 있어요.'); view = 'profile'; }
+    if (view === 'calendar' && !state.currentUser) view = 'profile';
+    if (view === 'calendar' && state.view !== 'calendar') state.calMonth = '';
     if (view !== 'student') state.studentPage = null;
     if (state.view === 'editor' && view !== 'editor') {
       saveDraftFromEditor();
@@ -4827,6 +4974,7 @@
     state.questionModal = false;
     state.renameTarget = null;
     state.ticketModal = null;
+    state.calDay = null;
     state.view = view;
     if (view === 'profile') {
       state.loginRole = state.currentUser ? (state.currentUser.role || 'student') : (state.loginRole || 'student');
@@ -5454,7 +5602,9 @@
         state.loginRole = finalRole;
         state.pinChangeOpen = false;
         state.decoDraftKey = '';
-        state.archiveMonth = '';
+        state.calMonth = '';
+        state.calFilter = 'all';
+        state.calDay = null;
         state.loginError = '';
         ensureUserColor();
         if (lp.pendingTeacher) toast('로그인했어요! 사서 선생님 승인을 기다리는 교사 계정이에요.');
@@ -5656,7 +5806,9 @@
     state.authBusy = false;
     state.teacherRequestBusy = false;
     state.decoDraftKey = '';
-    state.archiveMonth = '';
+    state.calMonth = '';
+    state.calFilter = 'all';
+    state.calDay = null;
     render();
     toast('로그아웃했습니다.');
   }
@@ -6456,6 +6608,7 @@
         else if (e.target.getAttribute('data-question-bg') === '1') closeQuestions();
         else if (e.target.getAttribute('data-rename-bg') === '1') closeRename();
         else if (e.target.getAttribute('data-ticket-bg') === '1') closeTicketModal();
+        else if (e.target.getAttribute('data-cal-bg') === '1') { state.calDay = null; renderModal(); }
       }
       return;
     }
@@ -6553,8 +6706,11 @@
       case 'open-student': openStudentPage(el.getAttribute('data-sid') || '', el.getAttribute('data-label') || ''); break;
       case 'student-back': studentBack(); break;
       case 'student-tab': setStudentTab(el.getAttribute('data-tab') || ''); break;
-      case 'arc-month': state.archiveMonth = el.getAttribute('data-month') || ''; render(); break;
-      case 'arc-open': openArchiveCell(el.getAttribute('data-item-id') || '', el.getAttribute('data-note-id') || ''); break;
+      case 'cal-month': state.calMonth = calShiftMonth(state.calMonth || calMonthKeyOf(new Date().toISOString()), parseInt(el.getAttribute('data-dir') || '0', 10) || 0); render(); break;
+      case 'cal-filter': state.calFilter = el.getAttribute('data-filter') || 'all'; render(); break;
+      case 'cal-open': openCalDay(el.getAttribute('data-date') || ''); break;
+      case 'cal-close': state.calDay = null; renderModal(); break;
+      case 'cal-open-entry': openCalEntry(el.getAttribute('data-item-id') || '', el.getAttribute('data-note-id') || ''); break;
     }
   }
 
