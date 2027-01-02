@@ -520,6 +520,24 @@
     .tf-tilde { color: var(--muted); font-size: .82rem; font-weight: 600; }
     .tf-hint { flex: 1 0 100%; margin: 0; font-size: .74rem; color: var(--muted); font-weight: 500; line-height: 1.45; }
     .tf-hint.tf-warn { color: #b45309; font-weight: 600; }
+    /* ---------- v5.9 교사 전용 필터 — 생기부 독서기록 저장(CSV · 형식 복사) 액션 줄 ---------- */
+    .tf-export {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px;
+      padding-top: 12px; border-top: 1px solid rgba(24, 24, 27, .07);
+    }
+    .tf-export-count { margin-right: auto; font-size: .78rem; font-weight: 600; color: #71717a; white-space: nowrap; }
+    .tf-export-count b { font-weight: 800; color: var(--ink); }
+    .tf-export-count.is-empty b { color: var(--muted); }
+    .tf-export-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tf-export-btn {
+      border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft);
+      border-radius: 999px; padding: 8px 14px; font-family: inherit; font-size: .8rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; line-height: 1.2;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .tf-export-btn:hover { background: #faf8f5; }
+    .tf-export-btn.tf-export-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .tf-export-btn.tf-export-primary:hover { background: #2e2e33; border-color: #2e2e33; }
     @media (max-width: 560px) {
       .teacher-filter-card { border-radius: 16px; }
       .teacher-filter-card > summary { padding: 13px 14px; }
@@ -2852,12 +2870,249 @@
     }
     return true;
   }
+  /* ---------- v5.9 교사 전용 필터 — 생기부 독서기록 저장 (현재 학년·학급·기간 필터 기준 · 프런트 전용) ----------
+   * · 승인된 선생님·관리자 모드에서만 동작한다(액션 줄은 teacherFilterCardHtml 안에서만 그리고, 실행 함수도 teacherFilterVisible 가드).
+   * · Notes(독서노트)와 ShelfItems(다 읽은 책)를 합쳐 학생별 고유 도서 목록을 만든다.
+   *   숨김(isHidden) 기록·선생님 글·예시 데이터는 제외한다.
+   * · 생기부 형식: 책 제목(저자) — 저자의 '(지은이)'·'지음'·'저' 같은 꼬리말은 떼어 낸다. */
+  function saenggibuText(v) { return String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function saenggibuAuthorPiece(piece) {
+    var s = saenggibuText(piece);
+    if (!s) return '';
+    var prev;
+    do {
+      prev = s;
+      s = s.replace(/\s*\((?:지은이|지은|글쓴이|글|저자|지음|저|그림|옮긴이|옮김|역자|역|편저|편저자|엮음|감수|해설)\)\s*$/, '').trim();
+      s = s.replace(/\s+(?:지은이|지음|글쓴이|저자|저|역자|옮긴이|옮김|편저|엮음)$/, '').trim();
+    } while (s && s !== prev);
+    return s;
+  }
+  function saenggibuAuthor(raw) {
+    var s = saenggibuText(raw);
+    if (!s) return '';
+    return s.split(/\s*[,，;\/]\s*/).map(saenggibuAuthorPiece).filter(function (x) { return !!x; }).join('·');
+  }
+  function saenggibuLabelIsTeacher(label) {
+    var l = saenggibuText(label);
+    if (!l) return false;
+    if (findTeacherEntry('', l)) return true;
+    var profiles = (state.data && state.data.profiles) || {};
+    for (var k in profiles) {
+      if (!Object.prototype.hasOwnProperty.call(profiles, k)) continue;
+      var p = profiles[k] || {};
+      if (String(p.nickname || '').trim() !== l) continue;
+      if (p.role === 'teacher' || p.isTeacherVerified === true) return true;
+    }
+    return false;
+  }
+  function saenggibuLabelIsDemo(label) {
+    return DEMO_USER_RE.test(saenggibuText(label));
+  }
+  /** 학생 라벨의 학년·반·번호 — 프로필(userKey 포함) → 책장(studentId) 순으로 해석 */
+  function saenggibuGcnFor(label, studentId) {
+    var labelT = saenggibuText(label);
+    var g = '', c = '', n = '';
+    var profiles = (state.data && state.data.profiles) || {};
+    var prof = null, pk = '';
+    for (var k in profiles) {
+      if (!Object.prototype.hasOwnProperty.call(profiles, k)) continue;
+      var p = profiles[k];
+      if (p && String(p.nickname || '').trim() === labelT) { prof = p; pk = k; break; }
+    }
+    if (prof) {
+      g = normGradeClassNum(prof.grade);
+      c = normGradeClassNum(prof.cls !== undefined && prof.cls !== '' ? prof.cls : prof.classNum);
+      n = normGradeClassNum(prof.num);
+    }
+    var keys = [prof && prof.userKey, pk, studentId];
+    if (!g || !c || !n) {
+      var items = (state.data && state.data.items) || [];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (!it || String(it.studentLabel || '').trim() !== labelT) continue;
+        if (it.studentId) keys.push(it.studentId);
+        if (g && c && n) break;
+      }
+    }
+    for (var j = 0; j < keys.length; j++) {
+      if (!keys[j]) continue;
+      var x = parseStudentKey(keys[j]);
+      if (!g) g = normGradeClassNum(x.grade);
+      if (!c) c = normGradeClassNum(x.cls);
+      if (!n) n = normGradeClassNum(x.num);
+    }
+    return { grade: g, cls: c, num: n };
+  }
+  function saenggibuDateInFilter(dp, t) {
+    if (t.term === 'term1') return !!(dp && dp.month >= 3 && dp.month <= 7);
+    if (t.term === 'term2') return !!(dp && (dp.month >= 8 || dp.month <= 2));
+    if (t.term === 'custom' && (t.from || t.to)) {
+      if (!dp) return false;
+      if (t.from && dp.date < t.from) return false;
+      if (t.to && dp.date > t.to) return false;
+    }
+    return true;
+  }
+  function saenggibuMatchesFilter(gcn, dp, t) {
+    if (t.grade !== 'all' && gcn.grade !== t.grade) return false;
+    if (t.cls !== 'all' && gcn.cls !== t.cls) return false;
+    return saenggibuDateInFilter(dp, t);
+  }
+  /** 현재 필터 기준 생기부 행 — 학생별 { label, grade, cls, num, books:[{title, author, date}] } */
+  function saenggibuRows(t) {
+    t = t || noteTeacherFilterState();
+    var byLabel = {}, rows = [];
+    function ensure(label, studentId) {
+      var key = saenggibuText(label);
+      if (!key) return null;
+      if (!byLabel[key]) {
+        byLabel[key] = { label: key, studentId: '', books: [] };
+        rows.push(byLabel[key]);
+      }
+      if (studentId && !byLabel[key].studentId) byLabel[key].studentId = String(studentId);
+      return byLabel[key];
+    }
+    function addBook(s, title, author, dp, isbn) {
+      var titleT = saenggibuText(title);
+      if (!titleT) return;
+      var authorT = saenggibuAuthor(author);
+      var tkey = titleT.toLowerCase();
+      var isbnT = saenggibuText(isbn);
+      var date = (dp && dp.date) ? dp.date : '';
+      for (var i = 0; i < s.books.length; i++) {
+        var b = s.books[i];
+        if (b.tkey !== tkey && !(isbnT && b.isbn && b.isbn === isbnT)) continue;
+        if (!b.author && authorT) b.author = authorT;
+        if (!b.isbn && isbnT) b.isbn = isbnT;
+        if (!b.date && date) b.date = date;
+        return;
+      }
+      s.books.push({ title: titleT, author: authorT, tkey: tkey, isbn: isbnT, date: date });
+    }
+    var notes = (state.data && state.data.notes) || [];
+    notes.forEach(function (n) {
+      if (!n || n.isHidden) return;
+      var label = saenggibuText(n.authorNickname);
+      if (!label || saenggibuLabelIsTeacher(label) || saenggibuLabelIsDemo(label)) return;
+      if (!teacherNoteMatches(n, t)) return;
+      var b = n.book || {};
+      var s = ensure(label, '');
+      if (!s) return;
+      addBook(s, n.bookTitle || b.title || '', b.authors || '', kstDateParts(n.createdAt), n.isbn || b.isbn13 || '');
+    });
+    var items = (state.data && state.data.items) || [];
+    items.forEach(function (it) {
+      if (!it || it.isHidden || it.status === 'READING') return;
+      var label = saenggibuText(it.studentLabel);
+      if (!label || saenggibuLabelIsTeacher(label) || saenggibuLabelIsDemo(label)) return;
+      var gcn = saenggibuGcnFor(label, it.studentId);
+      var dp = kstDateParts(it.readDate || it.createdAt);
+      if (!saenggibuMatchesFilter(gcn, dp, t)) return;
+      var b = it.book || {};
+      var s = ensure(label, it.studentId);
+      if (!s) return;
+      addBook(s, b.title || '', b.authors || '', dp, b.isbn13 || it.isbn13 || '');
+    });
+    rows.forEach(function (s) {
+      var gcn = saenggibuGcnFor(s.label, s.studentId);
+      s.grade = gcn.grade; s.cls = gcn.cls; s.num = gcn.num;
+      s.books.sort(function (a, b) {
+        if (a.date !== b.date) { if (!a.date) return 1; if (!b.date) return -1; return a.date < b.date ? -1 : 1; }
+        return a.title.localeCompare(b.title, 'ko');
+      });
+    });
+    function hasFull(s) { return !!(s.grade && s.cls && s.num); }
+    rows.sort(function (a, b) {
+      var ha = hasFull(a), hb = hasFull(b);
+      if (ha !== hb) return ha ? -1 : 1;
+      if (ha) {
+        var dg = (parseInt(a.grade, 10) || 0) - (parseInt(b.grade, 10) || 0);
+        if (dg) return dg;
+        var dc = (parseInt(a.cls, 10) || 0) - (parseInt(b.cls, 10) || 0);
+        if (dc) return dc;
+        var dn = (parseInt(a.num, 10) || 0) - (parseInt(b.num, 10) || 0);
+        if (dn) return dn;
+      } else {
+        var pa = [a.grade, a.cls, a.num], pb = [b.grade, b.cls, b.num];
+        for (var i = 0; i < 3; i++) {
+          var d = (parseInt(pa[i], 10) || 9999) - (parseInt(pb[i], 10) || 9999);
+          if (d) return d;
+        }
+      }
+      return a.label.localeCompare(b.label, 'ko');
+    });
+    return rows;
+  }
+  function saenggibuBookCount(rows) {
+    var n = 0;
+    (rows || []).forEach(function (r) { n += (r.books || []).length; });
+    return n;
+  }
+  function saenggibuGcnLabel(r) {
+    var parts = [r.grade, r.cls, r.num].filter(function (x) { return !!x; });
+    return parts.length ? parts.join('-') : '-';
+  }
+  function saenggibuBookText(b) { return b.title + (b.author ? '(' + b.author + ')' : ''); }
+  function saenggibuBooksText(r) { return (r.books || []).map(saenggibuBookText).join(', '); }
+  function saenggibuBuildCsv(rows) {
+    var out = [['학년-반-번호', '이름(닉네임)', '권수', '생기부 독서기록']];
+    (rows || []).forEach(function (r) {
+      out.push([saenggibuGcnLabel(r), r.label, String((r.books || []).length), saenggibuBooksText(r)]);
+    });
+    return out.map(function (row) { return row.map(csvCell).join(','); }).join('\r\n');
+  }
+  function saenggibuBuildClipboard(rows) {
+    return (rows || []).map(function (r) {
+      var gcn = [r.grade, r.cls, r.num].filter(function (x) { return !!x; }).join('-');
+      return (gcn ? gcn + ' ' : '') + r.label + ' | ' + saenggibuBooksText(r);
+    }).join('\n');
+  }
+  function saenggibuFileName(t) {
+    var d = new Date();
+    var year = String(d.getFullYear());
+    var grade = t.grade === 'all' ? '전체학년' : t.grade + '학년';
+    var cls = t.cls === 'all' ? '전체반' : t.cls + '반';
+    var term = '전체기간';
+    if (t.term === 'term1') term = '1학기';
+    else if (t.term === 'term2') term = '2학기';
+    else if (t.term === 'custom') term = (t.from || t.to) ? ((t.from || '') + (t.to ? '~' + t.to : '')) : '직접선택';
+    return '생기부_독서기록_' + year + '_' + grade + cls + '_' + term + '.csv';
+  }
+  function exportSaenggibuCsv() {
+    if (!teacherFilterVisible()) return;
+    var tf = noteTeacherFilterState();
+    var rows = saenggibuRows(tf);
+    if (!rows.length) { toast('저장할 독서기록이 없어요.'); return; }
+    try {
+      var csv = '\uFEFF' + saenggibuBuildCsv(rows);
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = safeFileName(saenggibuFileName(tf));
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+      toast('생기부 CSV 저장 완료 · ' + rows.length + '명 · ' + saenggibuBookCount(rows) + '권');
+    } catch (err) {
+      toast('CSV를 만들지 못했어요. (' + failText(err) + ')');
+    }
+  }
+  function copySaenggibuText() {
+    if (!teacherFilterVisible()) return;
+    var rows = saenggibuRows(noteTeacherFilterState());
+    if (!rows.length) { toast('저장할 독서기록이 없어요.'); return; }
+    var text = saenggibuBuildClipboard(rows);
+    plainCopy(text, function () { toast('생기부 형식 ' + rows.length + '명 복사했어요!'); });
+  }
   /** v5.6.1 필터 접기/펼치기 summary 우측 문구 — 조건이 없으면 '표시 N건', 있으면 '1학년 · 2반 · 표시 N건' */
   function filterSummaryText(parts, count, unit) {
     return (parts.length ? esc(parts.join(' · ')) + ' · ' : '') + '표시 <b' + (unit === '명' ? ' id="usersGcnCount"' : '') + '>' + count + '</b>' + esc(unit);
   }
   function teacherFilterCardHtml(shownCount, t) {
     var active = teacherNoteFilterActive(t);
+    var sgRows = saenggibuRows(t);
     function pill(action, val, label, sel) {
       return '<button type="button" class="tf-pill' + (sel ? ' active' : '') + '" data-action="' + action + '" data-value="' + esc(val) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + esc(label) + '</button>';
     }
@@ -2903,6 +3158,13 @@
         '</div>';
     }
     h += '</div></div>' +
+      '<div class="tf-export">' +
+        '<span class="tf-export-count' + (sgRows.length ? '' : ' is-empty') + '" id="tfExportCount">대상 <b>' + sgRows.length + '</b>명 · <b>' + saenggibuBookCount(sgRows) + '</b>권</span>' +
+        '<div class="tf-export-btns">' +
+          '<button type="button" class="tf-export-btn tf-export-primary" data-action="saenggibu-csv">생기부 CSV 저장</button>' +
+          '<button type="button" class="tf-export-btn" data-action="saenggibu-copy">생기부 형식 복사</button>' +
+        '</div>' +
+      '</div>' +
       '<div class="tf-foot"><button type="button" class="tf-reset" data-action="teacher-filter-reset"' + (active ? '' : ' disabled') + '>초기화</button></div>' +
       '</div></details>';
     return h;
@@ -6671,6 +6933,8 @@
         render();
         break;
       case 'teacher-filter-reset': resetTeacherNoteFilter(); break;
+      case 'saenggibu-csv': exportSaenggibuCsv(); break;
+      case 'saenggibu-copy': copySaenggibuText(); break;
       case 'note-edit': openEditor({ noteId: el.getAttribute('data-note-id') }); break;
       case 'note-delete': askDeleteNote(el.getAttribute('data-note-id')); break;
       case 'comment-submit': submitComment(el.getAttribute('data-note-id')); break;
