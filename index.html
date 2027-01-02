@@ -520,7 +520,7 @@
     .tf-tilde { color: var(--muted); font-size: .82rem; font-weight: 600; }
     .tf-hint { flex: 1 0 100%; margin: 0; font-size: .74rem; color: var(--muted); font-weight: 500; line-height: 1.45; }
     .tf-hint.tf-warn { color: #b45309; font-weight: 600; }
-    /* ---------- v5.9 교사 전용 필터 — 생기부 독서기록 저장(CSV · 형식 복사) 액션 줄 ---------- */
+    /* ---------- v5.9 교사 전용 필터 — 생기부 독서기록 저장(엑셀 .xlsx · 형식 복사) 액션 줄 ---------- */
     .tf-export {
       display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px;
       padding-top: 12px; border-top: 1px solid rgba(24, 24, 27, .07);
@@ -538,6 +538,7 @@
     .tf-export-btn:hover { background: #faf8f5; }
     .tf-export-btn.tf-export-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
     .tf-export-btn.tf-export-primary:hover { background: #2e2e33; border-color: #2e2e33; }
+    .tf-export-btn:disabled { opacity: .6; cursor: progress; }
     @media (max-width: 560px) {
       .teacher-filter-card { border-radius: 16px; }
       .teacher-filter-card > summary { padding: 13px 14px; }
@@ -3054,12 +3055,36 @@
   }
   function saenggibuBookText(b) { return b.title + (b.author ? '(' + b.author + ')' : ''); }
   function saenggibuBooksText(r) { return (r.books || []).map(saenggibuBookText).join(', '); }
-  function saenggibuBuildCsv(rows) {
+  function saenggibuBuildAoa(rows) {
     var out = [['학년-반-번호', '이름(닉네임)', '권수', '생기부 독서기록']];
     (rows || []).forEach(function (r) {
-      out.push([saenggibuGcnLabel(r), r.label, String((r.books || []).length), saenggibuBooksText(r)]);
+      out.push([saenggibuGcnLabel(r), r.label, (r.books || []).length, saenggibuBooksText(r)]);
     });
-    return out.map(function (row) { return row.map(csvCell).join(','); }).join('\r\n');
+    return out;
+  }
+  /* SheetJS(xlsx)는 '생기부 엑셀 저장'을 처음 누를 때만 CDN에서 불러온다 — 첫 화면 로딩 속도 유지. */
+  var XLSX_CDN_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+  var xlsxLibPromise = null;
+  function loadXlsxLib() {
+    if (window.XLSX && window.XLSX.utils) return Promise.resolve(window.XLSX);
+    if (xlsxLibPromise) return xlsxLibPromise;
+    xlsxLibPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = XLSX_CDN_URL;
+      s.async = true;
+      s.onload = function () {
+        if (window.XLSX && window.XLSX.utils) { resolve(window.XLSX); return; }
+        xlsxLibPromise = null;
+        reject(new Error('XLSX unavailable'));
+      };
+      s.onerror = function () {
+        xlsxLibPromise = null;
+        if (s.parentNode) s.parentNode.removeChild(s);
+        reject(new Error('XLSX load failed'));
+      };
+      document.head.appendChild(s);
+    });
+    return xlsxLibPromise;
   }
   function saenggibuBuildClipboard(rows) {
     return (rows || []).map(function (r) {
@@ -3076,28 +3101,39 @@
     if (t.term === 'term1') term = '1학기';
     else if (t.term === 'term2') term = '2학기';
     else if (t.term === 'custom') term = (t.from || t.to) ? ((t.from || '') + (t.to ? '~' + t.to : '')) : '직접선택';
-    return '생기부_독서기록_' + year + '_' + grade + cls + '_' + term + '.csv';
+    return '생기부_독서기록_' + year + '_' + grade + cls + '_' + term + '.xlsx';
   }
-  function exportSaenggibuCsv() {
+  var saenggibuXlsxBusy = false;
+  function exportSaenggibuXlsx() {
     if (!teacherFilterVisible()) return;
     var tf = noteTeacherFilterState();
     var rows = saenggibuRows(tf);
     if (!rows.length) { toast('저장할 독서기록이 없어요.'); return; }
-    try {
-      var csv = '\uFEFF' + saenggibuBuildCsv(rows);
-      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = safeFileName(saenggibuFileName(tf));
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
-      toast('생기부 CSV 저장 완료 · ' + rows.length + '명 · ' + saenggibuBookCount(rows) + '권');
-    } catch (err) {
-      toast('CSV를 만들지 못했어요. (' + failText(err) + ')');
+    if (saenggibuXlsxBusy) return;
+    saenggibuXlsxBusy = true;
+    var btn = document.querySelector('[data-action="saenggibu-xlsx"]');
+    if (btn) btn.disabled = true;
+    function done() {
+      saenggibuXlsxBusy = false;
+      var cur = document.querySelector('[data-action="saenggibu-xlsx"]');
+      if (cur) cur.disabled = false;
     }
+    loadXlsxLib().then(function (XLSX) {
+      try {
+        var ws = XLSX.utils.aoa_to_sheet(saenggibuBuildAoa(rows));
+        ws['!cols'] = [{ wch: 14 }, { wch: 16 }, { wch: 8 }, { wch: 60 }];
+        var wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '생기부 독서기록');
+        XLSX.writeFile(wb, safeFileName(saenggibuFileName(tf)));
+        toast('생기부 엑셀 저장 완료 · ' + rows.length + '명 · ' + saenggibuBookCount(rows) + '권');
+      } catch (err) {
+        toast('엑셀을 만들지 못했어요. (' + failText(err) + ')');
+      }
+      done();
+    }, function () {
+      done();
+      toast('엑셀 모듈을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.');
+    });
   }
   function copySaenggibuText() {
     if (!teacherFilterVisible()) return;
@@ -3161,7 +3197,7 @@
       '<div class="tf-export">' +
         '<span class="tf-export-count' + (sgRows.length ? '' : ' is-empty') + '" id="tfExportCount">대상 <b>' + sgRows.length + '</b>명 · <b>' + saenggibuBookCount(sgRows) + '</b>권</span>' +
         '<div class="tf-export-btns">' +
-          '<button type="button" class="tf-export-btn tf-export-primary" data-action="saenggibu-csv">생기부 CSV 저장</button>' +
+          '<button type="button" class="tf-export-btn tf-export-primary" data-action="saenggibu-xlsx">생기부 엑셀 저장</button>' +
           '<button type="button" class="tf-export-btn" data-action="saenggibu-copy">생기부 형식 복사</button>' +
         '</div>' +
       '</div>' +
@@ -6933,7 +6969,7 @@
         render();
         break;
       case 'teacher-filter-reset': resetTeacherNoteFilter(); break;
-      case 'saenggibu-csv': exportSaenggibuCsv(); break;
+      case 'saenggibu-xlsx': exportSaenggibuXlsx(); break;
       case 'saenggibu-copy': copySaenggibuText(); break;
       case 'note-edit': openEditor({ noteId: el.getAttribute('data-note-id') }); break;
       case 'note-delete': askDeleteNote(el.getAttribute('data-note-id')); break;
