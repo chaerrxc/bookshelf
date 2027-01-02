@@ -961,6 +961,24 @@
     /* ---------- shelf view mode toggle (책등 보기 / 앞표지 보기) ---------- */
     .shelf-topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 2px 14px; }
     .shelf-tabs { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 1px 1px 2px; }
+    .shelf-top-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin-left: auto; }
+    /* v5.8.5 오늘의 책 처방전 연결 — 헤더 도구 줄 오른쪽의 얇은 테두리 pill (처방전 쪽 '북로그 ↗' 와 짝) */
+    .rx-link {
+      display: inline-flex; align-items: center; gap: 3px; height: 38px; padding: 0 12px 0 13px;
+      border-radius: 999px; border: 1px solid var(--line-strong); background: #fff; color: var(--ink-soft);
+      font-size: .8rem; font-weight: 700; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; flex: none;
+      transition: background .14s ease, color .14s ease, border-color .14s ease;
+    }
+    .rx-link:hover { background: var(--card); color: var(--ink); border-color: #c9c4ba; }
+    .rx-link .rx-arrow { font-size: 11px; line-height: 1; color: #8a8a93; margin-top: -1px; }
+    .rx-link:hover .rx-arrow { color: var(--ink); }
+    @media (max-width: 620px) {
+      /* 좁은 화면에서는 탭 줄이 가로로 잘리지 않게 한 줄을 다 쓰고, 보기 전환·책 처방전 링크는 아랫줄 오른쪽에 모은다 */
+      .shelf-topbar { flex-wrap: wrap; row-gap: 8px; }
+      .shelf-tabs { flex: 1 1 100%; }
+      .shelf-top-actions { width: 100%; justify-content: flex-end; margin-left: 0; }
+      .rx-link { height: 34px; padding: 0 11px 0 12px; font-size: .78rem; }
+    }
     .shelf-tabs::-webkit-scrollbar { display: none; }
     .shelf-tab { flex: 0 0 auto; border: none; border-radius: 999px; background: var(--card); color: #52525b; font-family: inherit; font-size: .9rem; font-weight: 600; padding: 9px 15px; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease; }
     .shelf-tab:hover { background: #ece9e3; }
@@ -2521,12 +2539,16 @@
       '<button type="button" class="shelf-tab' + (tab === 'reading' ? ' active' : '') + '" role="tab" aria-selected="' + (tab === 'reading') + '" data-action="shelf-tab" data-tab="reading">읽고 있는 책<sup>' + reading.length + '</sup></button>' +
       '<button type="button" class="shelf-tab' + (tab === 'popular' ? ' active' : '') + '" role="tab" aria-selected="' + (tab === 'popular') + '" data-action="shelf-tab" data-tab="popular">인기 도서<sup>' + popular.length + '</sup></button>' +
       '</div>';
+    html += '<div class="shelf-top-actions">';
     if (tab !== 'popular') {
       html += '<div class="view-toggle" role="group" aria-label="책장 보기 방식">' +
         '<button type="button" class="view-toggle-btn' + (!coverMode ? ' active' : '') + '" data-action="shelf-mode" data-mode="spine" aria-label="책등 보기" title="책등 보기" aria-pressed="' + (!coverMode) + '">' + iconSpineView() + '</button>' +
         '<button type="button" class="view-toggle-btn' + (coverMode ? ' active' : '') + '" data-action="shelf-mode" data-mode="cover" aria-label="앞표지 보기" title="앞표지 보기" aria-pressed="' + coverMode + '">' + iconCoverView() + '</button>' +
         '</div>';
     }
+    /* v5.8.5 오늘의 책 처방전 역링크 — 새 창에서 열기 */
+    html += '<a class="rx-link" href="https://chaerrxc.github.io/book-prescription/" target="_blank" rel="noopener" aria-label="오늘의 책 처방전 새 창에서 열기" title="오늘의 책 처방전 — 문장 자판기 &amp; 북큐레이션"><span>책 처방전</span><span class="rx-arrow" aria-hidden="true">↗</span></a>';
+    html += '</div>';
     html += '</div>';
 
     if (tab === 'read') {
